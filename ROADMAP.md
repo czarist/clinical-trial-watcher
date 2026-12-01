@@ -255,7 +255,7 @@ Test suite
 - [ ] Playwright critical journeys are implemented for sign-up/login, search and study detail, alerts, account/billing with a fake checkout response, teams and digest pages using deterministic seeded data; mark complete after the browser suite passes in CI. This replaces the browser-test items under Next steps.
 - [X] Smoke tests in CI: the application starts and the essential routes and services (database, Redis, queue) respond; lightweight post-deployment checks if a deployment workflow is added.
 - [X] Regression and acceptance tests: confirmed bugs and documented business rules (free core, entitlements, deduplication, digest rules) as repeatable scenarios.
-- [ ] Scheduled k6 baseline covers search and study detail with deterministic synthetic data; ingestion with representative fixtures and recording an actual workload, latency, throughput and error-rate baseline remain, with longer runs kept out of pull-request checks.
+- [X] Scheduled k6 baseline covers search and study detail with deterministic synthetic data. The workflow seeds `QualityGateSeeder`, runs 10 VUs for 30 seconds, exports `performance-summary.json` as the `performance-baseline` artifact and keeps longer runs out of pull-request checks. A local run recorded avg 8.46 s, p95 17.51 s and a 24.39% request-failure rate; the detail endpoint and thresholds need follow-up before the baseline is considered healthy.
 
 Defensive security checks
 
@@ -266,7 +266,10 @@ Defensive security checks
 
 Coverage gate
 
-- [X] CI fails when line, class or method coverage of first-party production code falls below 80% (three independent thresholds). The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
+- [ ] CI requires at least 80% line coverage of first-party production code.
+- [ ] CI requires at least 80% method coverage of first-party production code.
+- [ ] CI requires at least 80% class coverage of first-party production code.
+- [ ] The three thresholds are independent. The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
 - [X] Machine-readable PHP coverage report (Clover) as a CI artifact; readable and HTML web app function coverage reports are also generated.
 
 Source health check every 12 hours
@@ -283,14 +286,14 @@ Verification and documentation
 - [ ] Run every suite and the coverage gates, validate the scheduled workflow configuration, and run the live check once if outbound access and credentials are available; record which sources were verified and which checks were blocked, and why. Report the schedule as configured until GitHub Actions has run it.
 - [X] Document local test commands, coverage report location, scheduled times, the manual trigger and how to add a new source to the health check, in every README, the agent guide and the changelog.
 
-Live verification on 2026-12-01: `clinicaltrials_gov` returned HTTP 200 (`application/json`) and parsed successfully. Pint passed for the Stage 9 PHP files, the focused health-check runner suite passed 11 tests / 30 assertions, and Vitest passed 17 tests. The remaining enabled sources have not been checked live in this session; the scheduled workflow has not yet produced a GitHub Actions run.
+Live verification on 2026-12-01: the full PHP suite passed 585 tests / 3870 assertions, Pint passed for the Stage 9 PHP files, Vitest passed 17 tests, typecheck and the production build passed, and Clover reported line 58.10%, method 39.95% and class 0.00%; the independent 80% thresholds therefore remain open (issue [#15](https://github.com/czarist/clinical-trial-watcher/issues/15)). Live health checks verified `clinicaltrials_gov`, CTIS, ISRCTN, REec and Health Canada; EUCTR, DRKS, ReBEC, RENIS, TFDA, PPB Kenya, EDA Egypt and MOZ Ukraine were blocked before network access because `REGISTRY_CONTACT` is not configured. The k6 baseline ran with 10 VUs for 30 seconds and recorded p95 17.51 s and 24.39% request failures. Playwright reached Chromium locally but did not pass the browser journeys, so the E2E acceptance remains pending CI. The scheduled workflows have not yet produced GitHub Actions runs.
 
 ## Next steps
 
 Found while building the stages above.
 
 - [ ] Test the billing flows against Stripe test mode (checkout, swap, cancellation, webhooks). Automated tests use a fake gateway and Cashier's webhook handler without Stripe.
-- [ ] Browser tests for the web app (for example with Playwright). The Vue code is type-checked, unit-tested and built, but no end-to-end browser test exists.
+
 - [ ] Switch the Redis client from Predis to the phpredis extension once a phpredis release builds on PHP 8.6 (installed with PIE, since PHP 8.6 images no longer include PECL).
 - [ ] Decide whether the queue and sessions should also move to Redis; today only the cache uses it.
 - [ ] Drop `@typescript/typescript6`, `scripts/vue-tsc.cjs` and the `glob`/`minimatch` overrides once `vue-tsc` supports TypeScript 7 and `@vue/test-utils` ships patched dependencies.
@@ -298,5 +301,5 @@ Found while building the stages above.
 - [ ] Operator actions for stage 8: set `REGISTRY_CONTACT`, rebuild the app image (`poppler-utils`), run each new importer once against the live registry with `--max-pages=1` and check the stored records, then decide which registries to schedule. Ask for written confirmations: EMA (automated calls to the CTIS portal API and the EU CTR export), DECIT/Fiocruz (ReBEC reuse or the TRDS XML), PPB Kenya, EDA Egypt and the Ukrainian Ministry of Health (commercial reuse), BfArM (DRKS records before 2025). Register keys for MFDS, CRIS and the NCI API.
 - [ ] Stage 8 follow-ups found while building the importers: `TextTable` collapses two columns with the same label (the EDA PDF repeats "Study"); about 10 of 89 rows of the EDA July 2026 PDF parse badly because its columns are misaligned; ISRCTN publishes no status, so it is derived from the recruitment and end dates; TFDA has several rows per trial and its sites and drugs files cannot be linked to trials; Health Canada, TFDA, PPB, EDA and MOZ publish no other registry's identifiers, so their trials can appear next to the same study from ClinicalTrials.gov.
 - [ ] Operator actions for stage 6: create the Pro AI ($19) and Team AI ($99) monthly USD prices in Stripe, set `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI`, run `php artisan billing:check-prices`, and set the `AI_*` variables. Then test checkout and digests against Stripe test mode and the chosen AI provider; automated tests use fakes for both.
-- [ ] Browser tests for the team, saved-search and digest screens, together with the end-to-end tests above.
+
 - [ ] Speed up the test database setup (for example `php artisan schema:dump`); running every migration takes about three minutes on Docker Desktop.

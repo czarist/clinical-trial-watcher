@@ -17,13 +17,27 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     libicu-dev \
     libsqlite3-dev \
-    libmagickwand-dev --no-install-recommends \
+    libmagickwand-dev \
+    build-essential \
+    autoconf \
+    pkg-config \
+    --no-install-recommends \
     poppler-utils \
     netcat-openbsd  # para esperar o MySQL no entrypoint
 
 # Instala extensões do PHP que Laravel geralmente usa
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip
+
+# Coverage instrumentation for local and Docker-based test runs
+RUN git clone --depth=1 https://github.com/krakjoe/pcov.git /tmp/pcov \
+    && cd /tmp/pcov \
+    && phpize \
+    && ./configure --enable-pcov \
+    && make -j2 \
+    && make install \
+    && docker-php-ext-enable pcov \
+    && rm -rf /tmp/pcov
 
 # Installs Node.js 26 LTS and npm 12.2.3
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
