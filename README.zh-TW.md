@@ -332,6 +332,8 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 
 ```sh
 docker-compose exec app php artisan test
+docker-compose exec app php artisan test --coverage-clover=storage/app/coverage.xml --coverage-text
+docker-compose exec app php scripts/check-coverage.php storage/app/coverage.xml 80
 docker-compose exec app ./vendor/bin/pint --test
 docker-compose run --rm node npm run typecheck
 docker-compose run --rm node npm test
