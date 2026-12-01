@@ -18,6 +18,9 @@ jobs:
     name: Check live registry sources
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # .env.example sets CACHE_STORE=redis and REDIS_HOST=redis. This job has no Redis service.
+      CACHE_STORE: array
 
     steps:
       - uses: actions/checkout@v5
