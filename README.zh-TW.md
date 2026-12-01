@@ -343,6 +343,10 @@ npm run test:e2e
 npm run test:performance
 ```
 
+本機瀏覽器測試應將 `E2E_BASE_URL` 指向獨立的 QA 伺服器，並使用不同於 PHPUnit 的 `clinical_saas_test` 的資料庫。載入資料前設定 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` 和 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`；這些是合成 ID，Playwright 會攔截結帳請求。依序執行 `DatabaseSeeder` 和 `QualityGateSeeder`。測試使用一個 worker 和英語瀏覽器語言。CI 失敗時將追蹤記錄、截圖與伺服器日誌保存為 `playwright-failures`，保留 7 天。此套件在 CI 中執行。
+
+透過環境變數設定 QA 時，請用 `php artisan serve --no-reload` 啟動伺服器，讓 HTTP 程序保留這些設定。
+
 健康檢查會透過已設定的正式來源 adapter 執行最小讀取、驗證回應結構，不會寫入研究資料。[registry-health.yml](.github/workflows/registry-health.yml) 每天於 UTC 00:00 和 12:00 執行，也可手動觸發。CI 會上傳 `storage/app/coverage.xml`，並執行 PHP 行、方法及類別覆蓋率 80% 的品質門檻；本地驗證結果分別為 94.22%、81.29% 和 90.74%，因此三個後端品質門檻均已通過。Web 函式覆蓋率另存於 `coverage/web/index.html`。
 
 Playwright 和 k6 僅能連線至可拋棄的 QA 環境。E2E 與效能 workflow 會在隔離的 MySQL 服務中載入合成資料；請勿在正式環境執行 `QualityGateSeeder`。執行 `npm run test:performance` 前請先安裝 k6。GitHub Actions 每週會將效能摘要保存為 `performance-baseline` artifact。
