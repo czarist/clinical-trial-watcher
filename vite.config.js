@@ -34,5 +34,11 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         include: ['resources/js/**/*.spec.ts'],
+        coverage: {
+            provider: 'v8',
+            reporter: ['text', 'json', 'html'],
+            reportsDirectory: 'coverage/web',
+            include: ['resources/js/**/*.{ts,vue}'],
+        },
     },
 });

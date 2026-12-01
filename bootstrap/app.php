@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Exceptions\ApplicationException;
 use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\SetRequestLocale;
+use App\Http\Middleware\SetSecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['permission' => EnsureUserHasPermission::class]);
         $middleware->throttleApi();
+        $middleware->append(SetSecurityHeaders::class);
         $middleware->api(prepend: [SetRequestLocale::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->preventRequestForgery(except: ['stripe/*']);
