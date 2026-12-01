@@ -12,6 +12,8 @@ final readonly class StudyPage
     public function __construct(
         public array $studies,
         public ?string $nextPageToken,
+        public ?int $statusCode = null,
+        public ?string $contentType = null,
     ) {}
 
     public function hasNextPage(): bool

@@ -36,6 +36,11 @@ final class RegistryFetcher
 {
     private bool $replay = false;
 
+    private bool $persistResponses = true;
+
+    /** @var array<string, array{status_code: ?int, content_type: ?string}> */
+    private array $lastResponses = [];
+
     /**
      * @param  array{times: int, sleep_ms: int, max_sleep_ms: int}  $retry
      */
@@ -72,14 +77,17 @@ final class RegistryFetcher
      * @param  array<string, scalar|null>  $query
      * @param  array<string, string>  $headers
      * @param  array<string, string>  $secretQuery  query parameters sent but never stored or logged (API keys
-     *                                             of registries that take them in the query string)
+     *                                              of registries that take them in the query string)
      *
      * @throws RegistryAccessRefused when the request must not be made
      * @throws RegistryRequestFailed when the registry cannot be read after the allowed retries
      */
     public function get(RegistrySource $source, string $url, array $query = [], array $headers = [], array $secretQuery = []): FetchedDocument
     {
-        return $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery);
+        return $this->rememberResponse(
+            $source->key(),
+            $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery),
+        );
     }
 
     /**
@@ -94,7 +102,41 @@ final class RegistryFetcher
      */
     public function post(RegistrySource $source, string $url, array $payload, array $headers = []): FetchedDocument
     {
-        return $this->request($source, $url, $payload, $headers, []);
+        return $this->rememberResponse($source->key(), $this->request($source, $url, $payload, $headers, []));
+    }
+
+    /** @return array{status_code: ?int, content_type: ?string}|null */
+    public function lastResponse(string $source): ?array
+    {
+        return $this->lastResponses[$source] ?? null;
+    }
+
+    public function forgetLastResponse(string $source): void
+    {
+        unset($this->lastResponses[$source]);
+    }
+
+    /** Run a request without storing or refreshing response bodies or metadata. */
+    public function withoutPersistingResponses(callable $callback): mixed
+    {
+        $previous = $this->persistResponses;
+        $this->persistResponses = false;
+
+        try {
+            return $callback();
+        } finally {
+            $this->persistResponses = $previous;
+        }
+    }
+
+    private function rememberResponse(string $source, FetchedDocument $document): FetchedDocument
+    {
+        $this->lastResponses[$source] = [
+            'status_code' => $document->statusCode,
+            'content_type' => $document->contentType,
+        ];
+
+        return $document;
     }
 
     /**
@@ -105,7 +147,7 @@ final class RegistryFetcher
     private function request(RegistrySource $source, string $url, ?array $payload, array $headers, array $secretQuery): FetchedDocument
     {
         $storeKey = $payload === null ? $url : $url.'#'.hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
-        $stored = $this->store->find($source->key(), $storeKey);
+        $stored = $this->persistResponses ? $this->store->find($source->key(), $storeKey) : null;
 
         if ($this->replay) {
             return $this->fromStore($stored, $url, fromCache: true) ?? throw RegistryRequestFailed::notCached($url);
@@ -171,7 +213,9 @@ final class RegistryFetcher
             }
 
             if ($response->status() === 304 && $stored !== null) {
-                $this->store->touch($stored);
+                if ($this->persistResponses) {
+                    $this->store->touch($stored);
+                }
 
                 return $this->fromStore($stored, $url, notModified: true) ?? throw RegistryRequestFailed::notCached($url);
             }
@@ -194,14 +238,22 @@ final class RegistryFetcher
                 throw RegistryRequestFailed::fromStatus($response->status());
             }
 
-            $this->store->put($source->key(), $storeKey, $response->body(), [
-                'status' => $response->status(),
-                'etag' => $response->header('ETag') ?: null,
-                'last_modified' => $response->header('Last-Modified') ?: null,
-                'content_type' => $response->header('Content-Type') ?: null,
-            ]);
+            if ($this->persistResponses) {
+                $this->store->put($source->key(), $storeKey, $response->body(), [
+                    'status' => $response->status(),
+                    'etag' => $response->header('ETag') ?: null,
+                    'last_modified' => $response->header('Last-Modified') ?: null,
+                    'content_type' => $response->header('Content-Type') ?: null,
+                ]);
+            }
 
-            return new FetchedDocument($url, $response->body(), $response->header('Content-Type') ?: null, CarbonImmutable::now());
+            return new FetchedDocument(
+                $url,
+                $response->body(),
+                $response->header('Content-Type') ?: null,
+                CarbonImmutable::now(),
+                statusCode: $response->status(),
+            );
         }
     }
 
@@ -210,7 +262,15 @@ final class RegistryFetcher
         $body = $page !== null ? $this->store->body($page) : null;
 
         return $body !== null
-            ? new FetchedDocument($url, $body, $page->content_type, CarbonImmutable::parse($page->fetched_at), $notModified, $fromCache)
+            ? new FetchedDocument(
+                $url,
+                $body,
+                $page->content_type,
+                CarbonImmutable::parse($page->fetched_at),
+                $notModified,
+                $fromCache,
+                $notModified ? 304 : $page->status,
+            )
             : null;
     }
 
