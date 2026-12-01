@@ -16,6 +16,7 @@ use App\Services\ClinicalTrials\Import\StudyRegistryClient;
 use App\Services\Registries\RegistrySource;
 use App\Services\Registries\SourceAccess;
 use Carbon\CarbonInterface;
+use Throwable;
 
 /**
  * A second registry for tests, identified by ISRCTN-style numbers. Its payloads are small
@@ -32,11 +33,14 @@ final class FakeRegistrySource implements RegistrySource, StudyPayloadMapper, St
 
     public static bool $allowed = true;
 
+    public static ?Throwable $exception = null;
+
     public static function reset(): void
     {
         self::$payloads = [];
         self::$method = AccessMethod::Api;
         self::$allowed = true;
+        self::$exception = null;
     }
 
     public function key(): string
@@ -71,6 +75,10 @@ final class FakeRegistrySource implements RegistrySource, StudyPayloadMapper, St
 
     public function fetchPage(int $pageSize, ?string $pageToken = null, ?CarbonInterface $updatedSince = null): StudyPage
     {
+        if (self::$exception !== null) {
+            throw self::$exception;
+        }
+
         if (! self::$allowed) {
             throw RegistryAccessRefused::notAllowed($this->name());
         }

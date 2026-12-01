@@ -335,11 +335,19 @@ docker-compose exec app php artisan test
 docker-compose exec app ./vendor/bin/pint --test
 docker-compose run --rm node npm run typecheck
 docker-compose run --rm node npm test
+docker-compose exec app php artisan registries:check-health
+npm run test:e2e:install
+npm run test:e2e
+npm run test:performance
 ```
+
+O health check faz uma leitura mínima pelos adapters configurados, valida a estrutura e não grava estudos. O workflow [registry-health.yml](.github/workflows/registry-health.yml) roda às 00:00 e às 12:00 UTC e também pode ser iniciado manualmente. O CI publica `storage/app/coverage.xml` e exige cobertura mínima de 80% em linhas, métodos e classes PHP; a cobertura de funções web fica em relatório separado em `coverage/web/index.html`.
+
+Playwright e k6 devem usar somente um ambiente QA descartável. Os workflows E2E e de performance criam dados sintéticos em um MySQL isolado; não execute `QualityGateSeeder` em produção. Instale o k6 antes de `npm run test:performance`. O resumo semanal de performance fica no artefato `performance-baseline` do GitHub Actions.
 
 - Os testes PHP rodam em um banco MySQL dedicado, `clinical_saas_test`, criado por `docker/mysql/init/` quando o volume do MySQL é criado pela primeira vez. Para um volume que já existe, crie-o uma vez: `docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`.
 - Os testes da importação usam `Http::fake()` com uma resposta gravada da API em `tests/Fixtures/`; os de cobrança usam `Tests\Fakes\FakeSubscriptionGateway` e os de digest `Tests\Fakes\FakeAiProvider`, com o e-mail simulado. Os testes nunca chamam o ClinicalTrials.gov, o Stripe nem um provedor de IA.
-- GitHub Actions: `.github/workflows/packages.yml` audita os lock files do Composer e do npm (o selo *packages*), e `.github/workflows/ci.yml` roda o Pint, os testes PHP, a checagem de tipos, os testes do Vue e o build em pushes e pull requests para a `main`, em tags e manualmente pela aba Actions. As branches seguem de `dev` para `hom` e para `main`.
+- GitHub Actions: `.github/workflows/packages.yml` audita os lock files do Composer e do npm (o selo *packages*), e `.github/workflows/ci.yml` roda Pint, testes PHP, checagem de tipos, testes Vue e build em pushes e pull requests para `main`, tags e execução manual. `.github/workflows/security.yml` executa CodeQL, Semgrep, Gitleaks e auditorias de dependências; `registry-health.yml` verifica as fontes duas vezes ao dia; `performance.yml` registra um baseline semanal com k6. As branches seguem de `dev` para `hom` e para `main`.
 
 O esquema do banco é definido apenas pelas migrations em `database/migrations/`. Crie uma migration nova para cada mudança; não edite migrations que já rodaram.
 

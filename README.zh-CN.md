@@ -335,11 +335,19 @@ docker-compose exec app php artisan test
 docker-compose exec app ./vendor/bin/pint --test
 docker-compose run --rm node npm run typecheck
 docker-compose run --rm node npm test
+docker-compose exec app php artisan registries:check-health
+npm run test:e2e:install
+npm run test:e2e
+npm run test:performance
 ```
+
+健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。CI 上传 `storage/app/coverage.xml`，并要求 PHP 行、方法和类覆盖率均达到 80%；Web 函数覆盖率单独报告在 `coverage/web/index.html`。
+
+Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow 会在隔离的 MySQL 服务中填充合成数据；不要在生产环境运行 `QualityGateSeeder`。运行 `npm run test:performance` 前请安装 k6。GitHub Actions 每周将性能摘要保存为 `performance-baseline` 构建产物。
 
 - PHP 测试运行在专用的 MySQL 数据库 `clinical_saas_test` 上，该数据库在首次创建 MySQL 卷时由 `docker/mysql/init/` 创建。对于已有的卷，请手动创建一次：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - 导入测试使用 `Http::fake()` 和 `tests/Fixtures/` 中录制的 API 响应；计费测试使用 `Tests\Fakes\FakeSubscriptionGateway`，摘要测试使用 `Tests\Fakes\FakeAiProvider`，邮件均为模拟发送。测试从不调用 ClinicalTrials.gov、Stripe 或 AI 服务商。
-- GitHub Actions：`.github/workflows/packages.yml` 审计 Composer 和 npm 的锁文件（即 *packages* 徽章），`.github/workflows/ci.yml` 在推送到 `main` 及向其发起拉取请求时、在打标签时，以及从 Actions 标签页手动触发时，运行 Pint、PHP 测试、类型检查、Vue 测试和构建。分支流转顺序为 `dev` → `hom` → `main`。
+- GitHub Actions：`.github/workflows/packages.yml` 审计 Composer 和 npm 锁文件（*packages* 徽章），`.github/workflows/ci.yml` 在推送或向 `main` 发起拉取请求、打标签及手动触发时运行 Pint、PHP 测试、类型检查、Vue 测试和构建。`.github/workflows/security.yml` 运行 CodeQL、Semgrep、Gitleaks 和依赖审计；`registry-health.yml` 每天检查来源两次；`performance.yml` 每周记录 k6 性能基线。分支流转为 `dev` → `hom` → `main`。
 
 数据库结构只由 `database/migrations/` 中的迁移定义。每次结构变更都要新增一个迁移；不要修改已经运行过的迁移。
 

@@ -335,11 +335,19 @@ docker-compose exec app php artisan test
 docker-compose exec app ./vendor/bin/pint --test
 docker-compose run --rm node npm run typecheck
 docker-compose run --rm node npm test
+docker-compose exec app php artisan registries:check-health
+npm run test:e2e:install
+npm run test:e2e
+npm run test:performance
 ```
+
+ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジをそれぞれ 80% 以上にします。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
+
+Playwright と k6 は破棄可能な QA 環境だけを対象にしてください。E2E と performance workflow は隔離された MySQL サービスに合成データを投入します。production では `QualityGateSeeder` を実行しないでください。`npm run test:performance` の前に k6 をインストールしてください。GitHub Actions は週次の performance summary を `performance-baseline` artifact として保存します。
 
 - PHP のテストは専用の MySQL データベース `clinical_saas_test` で実行されます。このデータベースは、MySQL ボリュームの初回作成時に `docker/mysql/init/` によって作成されます。既存のボリュームの場合は、一度だけ作成してください：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - インポートのテストは `Http::fake()` と `tests/Fixtures/` に記録された API レスポンスを使います。課金のテストは `Tests\Fakes\FakeSubscriptionGateway` を、ダイジェストのテストは `Tests\Fakes\FakeAiProvider` を使い、メールはフェイクにしています。テストが ClinicalTrials.gov、Stripe、AI プロバイダーを呼び出すことはありません。
-- GitHub Actions：`.github/workflows/packages.yml` は Composer と npm のロックファイルを監査し（*packages* バッジ）、`.github/workflows/ci.yml` は Pint、PHP のテスト、型チェック、Vue のテスト、ビルドを、`main` へのプッシュとプルリクエスト、タグ、そして Actions タブからの手動実行で実行します。ブランチは `dev` から `hom`、`main` へと進みます。
+- GitHub Actions：`.github/workflows/packages.yml` は Composer と npm のロックファイルを監査し（*packages* バッジ）、`.github/workflows/ci.yml` は `main` への push、pull request、タグ、手動実行で Pint、PHP テスト、型チェック、Vue テスト、ビルドを実行します。`.github/workflows/security.yml` は CodeQL、Semgrep、Gitleaks、依存関係監査を実行し、`registry-health.yml` は毎日 2 回ソースを確認、`performance.yml` は週次で k6 ベースラインを記録します。ブランチは `dev` → `hom` → `main` です。
 
 スキーマは `database/migrations/` のマイグレーションだけで定義されます。スキーマを変更するたびに新しいマイグレーションを追加し、実行済みのマイグレーションは編集しないでください。
 

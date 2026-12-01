@@ -1,0 +1,87 @@
+name: Performance baseline
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Critical endpoint performance
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: clinical_saas_test
+          MYSQL_USER: clinical_user
+          MYSQL_PASSWORD: clinical_pass
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: testing
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: clinical_saas_test
+      DB_USERNAME: clinical_user
+      DB_PASSWORD: clinical_pass
+      JWT_SECRET: testing-secret-with-at-least-32-characters
+      CACHE_STORE: array
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, pdo_mysql, bcmath, intl, zip, gd
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env
+      - run: php artisan key:generate --ansi
+      - run: php artisan migrate --force
+      - run: php artisan db:seed --force
+      - run: php artisan db:seed --class="Database\\Seeders\\QualityGateSeeder" --force
+
+      - name: Start application
+        run: php artisan serve --host=127.0.0.1 --port=8000 > /tmp/laravel.log 2>&1 &
+
+      - name: Wait for application
+        run: |
+          for attempt in {1..30}; do
+            curl --fail --silent http://127.0.0.1:8000/up >/dev/null && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Run k6 baseline
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '1.4.2'
+
+      - run: k6 run --summary-export=performance-summary.json scripts/performance/critical-endpoints.js
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          VUS: '10'
+          DURATION: '30s'
+
+      - name: Save performance baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-baseline
+          path: performance-summary.json
+          if-no-files-found: ignore
