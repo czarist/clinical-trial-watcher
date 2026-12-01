@@ -22,6 +22,7 @@ final readonly class FetchedDocument
         public CarbonInterface $fetchedAt,
         public bool $notModified = false,
         public bool $fromCache = false,
+        public ?int $statusCode = null,
     ) {}
 
     /** Path of a temporary file holding the body, for readers that need a file (ZIP, PDF). */

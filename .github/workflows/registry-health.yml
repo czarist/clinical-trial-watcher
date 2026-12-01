@@ -1,0 +1,52 @@
+name: Registry source health
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-source-health
+  cancel-in-progress: false
+
+jobs:
+  registry-health:
+    name: Check live registry sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, pdo_mysql, bcmath, intl, zip, gd
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-dev
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Check configured live sources
+        env:
+          REGISTRY_CONTACT: ${{ secrets.REGISTRY_CONTACT }}
+          REGISTRY_CRIS_SERVICE_KEY: ${{ secrets.REGISTRY_CRIS_SERVICE_KEY }}
+          REGISTRY_MFDS_SERVICE_KEY: ${{ secrets.REGISTRY_MFDS_SERVICE_KEY }}
+          REGISTRY_NCI_CTS_API_KEY: ${{ secrets.REGISTRY_NCI_CTS_API_KEY }}
+        run: php artisan registries:check-health

@@ -28,7 +28,7 @@ final class RegistryAccessRefused extends RuntimeException
 
     public static function byServer(string $source, int $status): self
     {
-        return new self("{$source} blocked the request (HTTP {$status}, login or captcha). ".self::ADVICE);
+        return new self("{$source} blocked the request (HTTP {$status}, login or captcha). ".self::ADVICE, $status);
     }
 
     public static function missingContact(): self

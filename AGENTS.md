@@ -213,7 +213,15 @@ For application changes, run the relevant test while developing and then the ful
 ```sh
 docker-compose exec -T app php artisan test --filter=YourTestClass
 docker-compose exec -T app php artisan test
+docker-compose exec -T app php artisan registries:check-health
+docker-compose run --rm node npm run test:coverage
+docker-compose run --rm node npm run test:e2e
+npm run test:performance
 ```
+
+Use `registries:check-health --source=<key>` to check one source. The runner only reads the configured production adapter and does not persist studies. Live health checks belong to `.github/workflows/registry-health.yml`, not pull-request CI.
+
+PHPUnit uses `clinical_saas_test`; never run separate PHPUnit processes concurrently against it because each feature class can run migrations. `scripts/check-coverage.php` enforces 80% line, method and class coverage from `storage/app/coverage.xml`. Browser and k6 checks must use a disposable QA database; `QualityGateSeeder` creates synthetic studies and changes the admin account to Team AI.
 
 Replace `YourTestClass` with an actual test class or method. Before running tests that migrate, refresh or write to a database, verify the effective test connection uses a dedicated test database. Configure it if needed for the task. Do not assume the `testing` environment name makes the normal database safe to reset.
 

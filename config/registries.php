@@ -173,4 +173,27 @@ return [
         'fill_ratio_drop' => 0.25,
     ],
 
+    /*
+    | Sources included in the scheduled live health check. Keep this list limited
+    | to operational sources: omit importers that need a key or written permission
+    | until that access has been granted and verified.
+    */
+    'health' => [
+        'enabled' => [
+            'clinicaltrials_gov',
+            'ctis',
+            'isrctn',
+            'euctr',
+            'drks',
+            'reec',
+            'rebec',
+            'renis',
+            'health_canada',
+            'tfda',
+            'ppb_kenya',
+            'eda_egypt',
+            'moz_ukraine',
+        ],
+    ],
+
 ];

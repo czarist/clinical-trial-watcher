@@ -8,8 +8,10 @@ use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 final class AuthenticationTest extends TestCase
 {
@@ -93,6 +95,21 @@ final class AuthenticationTest extends TestCase
         $this->withToken($token)->getJson('/api/auth/me')->assertUnauthorized();
     }
 
+    public function test_expired_tokens_are_rejected(): void
+    {
+        config(['jwt.ttl' => 1]);
+        $user = $this->userWithRole();
+
+        Carbon::setTestNow(Carbon::parse('2026-11-30 12:00:00'));
+        $token = JWTAuth::fromUser($user);
+
+        Carbon::setTestNow(Carbon::parse('2026-11-30 12:02:01'));
+
+        $this->withToken($token)->getJson('/api/auth/me')->assertUnauthorized();
+
+        Carbon::setTestNow();
+    }
+
     public function test_refresh_returns_a_new_token(): void
     {
         $user = $this->userWithRole();
@@ -126,6 +143,23 @@ final class AuthenticationTest extends TestCase
         $this->assertSame('Free', $user->plan->name);
         $this->assertFalse($user->onGenericTrial());
         Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_profile_updates_ignore_server_managed_fields(): void
+    {
+        $user = $this->userWithRole();
+
+        $this->actingAsApiUser($user)->putJson('/api/account/profile', [
+            'name' => 'Allowed Name',
+            'email' => $user->email,
+            'is_admin' => true,
+            'plan_id' => null,
+            'password' => 'attacker-password',
+        ])->assertOk()
+            ->assertJsonPath('data.name', 'Allowed Name');
+
+        $this->assertFalse($user->refresh()->is_admin);
+        $this->assertNotSame('attacker-password', $user->password);
     }
 
     public function test_registration_validates_input(): void

@@ -61,7 +61,12 @@ final readonly class ClinicalTrialsGovClient implements StudyRegistryClient
 
         $nextPageToken = $response->json('nextPageToken');
 
-        return new StudyPage(array_values($studies), is_string($nextPageToken) ? $nextPageToken : null);
+        return new StudyPage(
+            array_values($studies),
+            is_string($nextPageToken) ? $nextPageToken : null,
+            $response->status(),
+            $response->header('Content-Type'),
+        );
     }
 
     private static function isRetryable(\Throwable $exception): bool

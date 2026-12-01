@@ -61,7 +61,23 @@ final class RegistryFetcherTest extends TestCase
             && $request->header('User-Agent')[0] === 'ClinicalTrialWatcher/1.0 (+https://watcher.example/contact)');
         $page = RegistryPage::query()->sole();
         $this->assertSame('"v1"', $page->etag);
-        Storage::disk('local')->assertExists($page->storage_path);
+        $this->assertTrue(Storage::disk('local')->exists($page->storage_path));
+    }
+
+    public function test_it_exposes_status_and_content_type_for_health_reports(): void
+    {
+        Http::fake([
+            'registry.test/robots.txt' => Http::response('', 404),
+            'registry.test/trials*' => Http::response('<html>list</html>', 200, ['Content-Type' => 'text/html; charset=utf-8']),
+        ]);
+
+        $fetcher = $this->fetcher();
+        $fetcher->get($this->source, self::PAGE);
+
+        $this->assertSame([
+            'status_code' => 200,
+            'content_type' => 'text/html; charset=utf-8',
+        ], $fetcher->lastResponse(FakeRegistrySource::KEY));
     }
 
     public function test_an_unchanged_page_is_answered_from_the_stored_copy(): void
