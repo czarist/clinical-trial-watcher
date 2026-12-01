@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-健康檢查會透過已設定的正式來源 adapter 執行最小讀取、驗證回應結構，不會寫入研究資料。[registry-health.yml](.github/workflows/registry-health.yml) 每天於 UTC 00:00 和 12:00 執行，也可手動觸發。CI 會上傳 `storage/app/coverage.xml`，並要求 PHP 行、方法及類別覆蓋率皆至少 80%；Web 函式覆蓋率另存於 `coverage/web/index.html`。
+健康檢查會透過已設定的正式來源 adapter 執行最小讀取、驗證回應結構，不會寫入研究資料。[registry-health.yml](.github/workflows/registry-health.yml) 每天於 UTC 00:00 和 12:00 執行，也可手動觸發。CI 會上傳 `storage/app/coverage.xml`，並執行 PHP 行、方法及類別覆蓋率 80% 的品質門檻；本地驗證結果分別為 58.10%、39.95% 和 0.00%，因此品質門檻尚未通過。Web 函式覆蓋率另存於 `coverage/web/index.html`。
 
 Playwright 和 k6 僅能連線至可拋棄的 QA 環境。E2E 與效能 workflow 會在隔離的 MySQL 服務中載入合成資料；請勿在正式環境執行 `QualityGateSeeder`。執行 `npm run test:performance` 前請先安裝 k6。GitHub Actions 每週會將效能摘要保存為 `performance-baseline` artifact。
 
