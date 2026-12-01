@@ -266,7 +266,10 @@ Defensive security checks
 
 Coverage gate
 
-- [X] CI fails when line, class or method coverage of first-party production code falls below 80% (three independent thresholds). The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
+- [ ] CI requires at least 80% line coverage of first-party production code.
+- [ ] CI requires at least 80% method coverage of first-party production code.
+- [ ] CI requires at least 80% class coverage of first-party production code.
+- [ ] The three thresholds are independent. The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
 - [X] Machine-readable PHP coverage report (Clover) as a CI artifact; readable and HTML web app function coverage reports are also generated.
 
 Source health check every 12 hours
@@ -283,7 +286,7 @@ Verification and documentation
 - [ ] Run every suite and the coverage gates, validate the scheduled workflow configuration, and run the live check once if outbound access and credentials are available; record which sources were verified and which checks were blocked, and why. Report the schedule as configured until GitHub Actions has run it.
 - [X] Document local test commands, coverage report location, scheduled times, the manual trigger and how to add a new source to the health check, in every README, the agent guide and the changelog.
 
-Live verification on 2026-12-01: the full PHP suite passed 585 tests / 3870 assertions, Pint passed for the Stage 9 PHP files, Vitest passed 17 tests, typecheck and the production build passed, and the 80% PHP coverage gate was measured at line 58.10%, method 39.95% and class 0.00%. Live health checks verified `clinicaltrials_gov`, CTIS, ISRCTN, REec and Health Canada; EUCTR, DRKS, ReBEC, RENIS, TFDA, PPB Kenya, EDA Egypt and MOZ Ukraine were blocked before network access because `REGISTRY_CONTACT` is not configured. The k6 baseline ran with 10 VUs for 30 seconds and recorded p95 17.51 s and 24.39% request failures. Playwright reached Chromium locally but did not pass the browser journeys, so the E2E acceptance remains pending CI. The scheduled workflows have not yet produced GitHub Actions runs.
+Live verification on 2026-12-01: the full PHP suite passed 585 tests / 3870 assertions, Pint passed for the Stage 9 PHP files, Vitest passed 17 tests, typecheck and the production build passed, and Clover reported line 58.10%, method 39.95% and class 0.00%; the independent 80% thresholds therefore remain open (issue [#15](https://github.com/czarist/clinical-trial-watcher/issues/15)). Live health checks verified `clinicaltrials_gov`, CTIS, ISRCTN, REec and Health Canada; EUCTR, DRKS, ReBEC, RENIS, TFDA, PPB Kenya, EDA Egypt and MOZ Ukraine were blocked before network access because `REGISTRY_CONTACT` is not configured. The k6 baseline ran with 10 VUs for 30 seconds and recorded p95 17.51 s and 24.39% request failures. Playwright reached Chromium locally but did not pass the browser journeys, so the E2E acceptance remains pending CI. The scheduled workflows have not yet produced GitHub Actions runs.
 
 ## Next steps
 
