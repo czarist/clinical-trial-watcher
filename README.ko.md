@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-로컬 브라우저 테스트는 `E2E_BASE_URL`을 별도 QA 서버로 설정하고 PHPUnit의 `clinical_saas_test`와 다른 데이터베이스를 사용합니다. 시딩 전에 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai`와 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`를 설정합니다. 합성 ID이며 Playwright가 checkout을 가로챕니다. `DatabaseSeeder` 다음 `QualityGateSeeder`를 실행합니다. 테스트는 worker 1개와 영어 로케일을 사용합니다. CI 실패 시 trace, 스크린샷, 서버 로그를 `playwright-failures`에 7일간 보관합니다. 이 스위트는 CI에서 실행됩니다.
+로컬 브라우저 테스트는 `E2E_BASE_URL`을 별도 QA 서버로 설정하고 PHPUnit의 `clinical_saas_test`와 다른 데이터베이스를 사용합니다. 시딩 전에 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai`와 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`를 설정합니다. 합성 ID이며 Playwright가 checkout을 가로챕니다. `DatabaseSeeder` 다음 `QualityGateSeeder`를 실행합니다. 테스트는 worker 1개와 영어 로케일을 사용합니다. CI 실패 시 trace, 스크린샷, 서버 로그를 `playwright-failures`에 7일간 보관합니다. 이 스위트는 CI에서 실행되며 main에서 통과했습니다.
 
 환경 변수로 QA를 설정할 때는 `php artisan serve --no-reload`로 시작하여 HTTP 프로세스가 해당 설정을 유지하도록 하세요.
 

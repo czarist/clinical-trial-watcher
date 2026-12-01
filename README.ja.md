@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-ローカルのブラウザテストでは `E2E_BASE_URL` を独立した QA サーバーに設定し、PHPUnit の `clinical_saas_test` とは別のデータベースを使用します。シード前に `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` と `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai` を設定します。これらは合成 ID で、チェックアウトは Playwright が捕捉します。`DatabaseSeeder`、`QualityGateSeeder` の順に実行します。テストは 1 worker、英語ロケールで実行します。CI 失敗時のトレース、スクリーンショット、サーバーログは `playwright-failures` に 7 日間保存します。このスイートは CI で実行します。
+ローカルのブラウザテストでは `E2E_BASE_URL` を独立した QA サーバーに設定し、PHPUnit の `clinical_saas_test` とは別のデータベースを使用します。シード前に `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` と `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai` を設定します。これらは合成 ID で、チェックアウトは Playwright が捕捉します。`DatabaseSeeder`、`QualityGateSeeder` の順に実行します。テストは 1 worker、英語ロケールで実行します。CI 失敗時のトレース、スクリーンショット、サーバーログは `playwright-failures` に 7 日間保存します。このスイートは CI で実行し、main で通過しています。
 
 環境変数で QA を設定する場合は `php artisan serve --no-reload` で起動し、HTTP プロセスにその設定を引き継いでください。
 

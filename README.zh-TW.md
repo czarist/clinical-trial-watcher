@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-本機瀏覽器測試應將 `E2E_BASE_URL` 指向獨立的 QA 伺服器，並使用不同於 PHPUnit 的 `clinical_saas_test` 的資料庫。載入資料前設定 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` 和 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`；這些是合成 ID，Playwright 會攔截結帳請求。依序執行 `DatabaseSeeder` 和 `QualityGateSeeder`。測試使用一個 worker 和英語瀏覽器語言。CI 失敗時將追蹤記錄、截圖與伺服器日誌保存為 `playwright-failures`，保留 7 天。此套件在 CI 中執行。
+本機瀏覽器測試應將 `E2E_BASE_URL` 指向獨立的 QA 伺服器，並使用不同於 PHPUnit 的 `clinical_saas_test` 的資料庫。載入資料前設定 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` 和 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`；這些是合成 ID，Playwright 會攔截結帳請求。依序執行 `DatabaseSeeder` 和 `QualityGateSeeder`。測試使用一個 worker 和英語瀏覽器語言。CI 失敗時將追蹤記錄、截圖與伺服器日誌保存為 `playwright-failures`，保留 7 天。此套件在 CI 中執行，並已在 main 上通過。
 
 透過環境變數設定 QA 時，請用 `php artisan serve --no-reload` 啟動伺服器，讓 HTTP 程序保留這些設定。
 
