@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-The health check calls the configured production adapters with one minimal read, parses the returned payload and does not write studies. The GitHub Actions workflow [registry-health.yml](.github/workflows/registry-health.yml) runs it at 00:00 and 12:00 UTC and supports manual runs. CI uploads `storage/app/coverage.xml` and runs an 80% PHP line, method and class coverage gate; local verification measured 58.10%, 39.95% and 0.00%, so the gate is not currently met. Web function coverage is reported separately in `coverage/web/index.html`.
+The health check calls the configured production adapters with one minimal read, parses the returned payload and does not write studies. The GitHub Actions workflow [registry-health.yml](.github/workflows/registry-health.yml) runs it at 00:00 and 12:00 UTC and supports manual runs. CI uploads `storage/app/coverage.xml` and runs an 80% PHP line, method and class coverage gate; local verification measured 94.22%, 81.29% and 90.74%, so all three backend gates currently pass. Web function coverage is reported separately in `coverage/web/index.html`.
 
 Playwright and k6 target a disposable QA environment only. The E2E and performance workflows seed synthetic data in their isolated MySQL service; do not run `QualityGateSeeder` against a production database. Install k6 before `npm run test:performance`. GitHub Actions stores the weekly performance summary as the `performance-baseline` artifact.
 

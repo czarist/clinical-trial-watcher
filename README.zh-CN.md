@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；本地验证结果分别为 58.10%、39.95% 和 0.00%，因此质量门尚未通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
+健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；本地验证结果分别为 94.22%、81.29% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
 
 Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow 会在隔离的 MySQL 服务中填充合成数据；不要在生产环境运行 `QualityGateSeeder`。运行 `npm run test:performance` 前请安装 k6。GitHub Actions 每周将性能摘要保存为 `performance-baseline` 构建产物。
 
