@@ -56,27 +56,32 @@ jobs:
       - run: php artisan db:seed --force
       - run: php artisan db:seed --class="Database\\Seeders\\QualityGateSeeder" --force
 
-      - name: Start application
-        run: php artisan serve --host=127.0.0.1 --port=8000 > /tmp/laravel.log 2>&1 &
-
-      - name: Wait for application
-        run: |
-          for attempt in {1..30}; do
-            curl --fail --silent http://127.0.0.1:8000/up >/dev/null && exit 0
-            sleep 1
-          done
-          exit 1
-
-      - name: Run k6 baseline
+      - name: Install k6
         uses: grafana/setup-k6-action@v1
         with:
           k6-version: '1.4.2'
 
-      - run: k6 run --summary-export=performance-summary.json scripts/performance/critical-endpoints.js
+      - name: Run k6 baseline
         env:
           BASE_URL: http://127.0.0.1:8000
           VUS: '10'
           DURATION: '30s'
+        run: |
+          # Keep the server in this step. Actions stops background processes when a step ends.
+          php artisan serve --no-reload --host=127.0.0.1 --port=8000 > /tmp/laravel.log 2>&1 &
+          ready=0
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:8000/up >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/laravel.log
+            exit 1
+          fi
+          k6 run --summary-export=performance-summary.json scripts/performance/critical-endpoints.js
 
       - name: Save performance baseline
         if: always()
