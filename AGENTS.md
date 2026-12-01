@@ -219,7 +219,7 @@ docker-compose run --rm node npm run test:e2e
 npm run test:performance
 ```
 
-Use `registries:check-health --source=<key>` to check one source. The runner only reads the configured production adapter and does not persist studies. Live health checks belong to `.github/workflows/registry-health.yml`, not pull-request CI.
+Use `registries:check-health --source=<key>` to check one source. The runner only reads the configured production adapter and does not persist studies. Live health checks belong to `.github/workflows/registry-health.yml`, not pull-request CI. That job sets `CACHE_STORE=array` because `.env.example` points the cache at hostname `redis` and the job has no Redis service. In `performance.yml`, keep `php artisan serve --no-reload` in the same step as k6; Actions stops background processes when a step ends.
 
 PHPUnit uses `clinical_saas_test`; never run separate PHPUnit processes concurrently against it because each feature class can run migrations. `scripts/check-coverage.php` enforces 80% line, method and class coverage from `storage/app/coverage.xml`. Browser and k6 checks must use a disposable QA database; `QualityGateSeeder` creates synthetic studies and changes the admin account to Team AI.
 

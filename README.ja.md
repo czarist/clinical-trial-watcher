@@ -347,9 +347,9 @@ npm run test:performance
 
 環境変数で QA を設定する場合は `php artisan serve --no-reload` で起動し、HTTP プロセスにその設定を引き継いでください。
 
-ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジに 80% のゲートを適用します。ローカル検証では 94.22%、81.29%、90.74%であり、3つのバックエンドゲートはすべて通過しています。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
+ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。このジョブは Redis サービスを持たず、`.env.example` がキャッシュのホストを `redis` にしているため、`CACHE_STORE=array` を設定します。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジに 80% のゲートを適用します。main の CI（実行 46685531942）では 94.19%、81.20%、90.74%であり、3つのバックエンドゲートはすべて通過しています。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
 
-Playwright と k6 は破棄可能な QA 環境だけを対象にしてください。E2E と performance workflow は隔離された MySQL サービスに合成データを投入します。production では `QualityGateSeeder` を実行しないでください。`npm run test:performance` の前に k6 をインストールしてください。GitHub Actions は週次の performance summary を `performance-baseline` artifact として保存します。
+Playwright と k6 は破棄可能な QA 環境だけを対象にしてください。E2E と performance workflow は隔離された MySQL サービスに合成データを投入します。production では `QualityGateSeeder` を実行しないでください。`npm run test:performance` の前に k6 をインストールしてください。GitHub Actions は週次の performance summary を `performance-baseline` artifact として保存するよう設定されています（毎週月曜 UTC 05:00、または手動実行）。この workflow はまだ Actions で実行されていません。
 
 - PHP のテストは専用の MySQL データベース `clinical_saas_test` で実行されます。このデータベースは、MySQL ボリュームの初回作成時に `docker/mysql/init/` によって作成されます。既存のボリュームの場合は、一度だけ作成してください：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - インポートのテストは `Http::fake()` と `tests/Fixtures/` に記録された API レスポンスを使います。課金のテストは `Tests\Fakes\FakeSubscriptionGateway` を、ダイジェストのテストは `Tests\Fakes\FakeAiProvider` を使い、メールはフェイクにしています。テストが ClinicalTrials.gov、Stripe、AI プロバイダーを呼び出すことはありません。
