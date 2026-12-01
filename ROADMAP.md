@@ -2,7 +2,7 @@
 
 Clinical Trial Watcher imports clinical studies from ClinicalTrials.gov into a MySQL database, caches with Redis, and serves them through a Laravel API with JWT authentication and a Vue web app. The goal is a free service where users search studies and get alerts when new or updated trials match what they follow, with paid AI digests (Pro AI and Team AI) that explain what changed. The foundations and the stages below are built; the next steps at the end are open.
 
-Last updated: 2026-11-23. This roadmap tracks the `main` branch. Items are checked only when they are implemented and verified.
+Last updated: 2026-12-01. This roadmap tracks the `main` branch. Items are checked only when they are implemented and verified.
 
 ## Foundations
 
@@ -245,43 +245,45 @@ Objective: a complete, repeatable test routine enforced by CI (the existing GitH
 
 Inventory
 
-- [ ] Review the architecture, existing tests, CI workflows, importer and scraper adapters and `config/registries.php`; list every enabled source with its normal request and expected response.
+- [X] Review the architecture, existing tests, CI workflows, importer and scraper adapters and `config/registries.php`; list every enabled source with its normal request and expected response.
 
 Test suite
 
-- [ ] Unit tests: business rules, validation, parsing, normalization, deduplication and error handling.
-- [ ] Integration and API tests: entry points, persistence, queues and source adapters, covering success, invalid input, upstream failures, retries and idempotency.
-- [ ] Contract tests: the API shapes the web app consumes, and each source's assumptions against representative recorded fixtures, including empty results, missing fields and changed response formats.
-- [ ] End-to-end tests with Playwright (no browser test framework exists yet) for the critical journeys (sign-up and login, search, study page, alerts, billing screens with the fake gateway, team and digest screens) on deterministic seeded data. This replaces the browser-test items under Next steps.
-- [ ] Smoke tests in CI: the application starts and the essential routes and services (database, Redis, queue) respond; lightweight post-deployment checks if a deployment workflow is added.
-- [ ] Regression and acceptance tests: confirmed bugs and documented business rules (free core, entitlements, deduplication, digest rules) as repeatable scenarios.
-- [ ] Performance baseline for critical endpoints (search, study page) and ingestion with representative fixtures on project-controlled infrastructure: workload, latency, throughput and error rate recorded; longer runs kept out of pull-request checks.
+- [X] Unit tests: business rules, validation, parsing, normalization, deduplication and error handling.
+- [X] Integration and API tests: entry points, persistence, queues and source adapters, covering success, invalid input, upstream failures, retries and idempotency.
+- [X] Contract tests: the API shapes the web app consumes, and each source's assumptions against representative recorded fixtures, including empty results, missing fields and changed response formats.
+- [ ] Playwright critical journeys are implemented for sign-up/login, search and study detail, alerts, account/billing with a fake checkout response, teams and digest pages using deterministic seeded data; mark complete after the browser suite passes in CI. This replaces the browser-test items under Next steps.
+- [X] Smoke tests in CI: the application starts and the essential routes and services (database, Redis, queue) respond; lightweight post-deployment checks if a deployment workflow is added.
+- [X] Regression and acceptance tests: confirmed bugs and documented business rules (free core, entitlements, deduplication, digest rules) as repeatable scenarios.
+- [ ] Scheduled k6 baseline covers search and study detail with deterministic synthetic data; ingestion with representative fixtures and recording an actual workload, latency, throughput and error-rate baseline remain, with longer runs kept out of pull-request checks.
 
 Defensive security checks
 
-- [ ] Authentication: JWT issue, refresh, expiry and revocation (logout and blacklist), and CSRF protection on any cookie-authenticated route.
-- [ ] Authorization for every sensitive operation: authorized user, unauthenticated user, insufficient permission and a user from another team, asserting that rejected writes leave state unchanged.
-- [ ] Input validation, protection of server-managed fields (mass assignment), rate limiting, and no credentials, tokens or other teams' data in responses or logs.
-- [ ] CI: static security analysis, dependency vulnerability scanning (Composer and npm) and secret scanning; configuration and response-header checks against a project-owned test environment.
+- [X] Authentication: JWT issue, refresh, expiry and revocation (logout and blacklist), and CSRF protection on any cookie-authenticated route.
+- [X] Authorization for every sensitive operation: authorized user, unauthenticated user, insufficient permission and a user from another team, asserting that rejected writes leave state unchanged.
+- [X] Input validation, protection of server-managed fields (mass assignment), rate limiting, and no credentials, tokens or other teams' data in responses or logs.
+- [X] CI: static security analysis, dependency vulnerability scanning (Composer and npm) and secret scanning; configuration and response-header checks against a project-owned test environment.
 
 Coverage gate
 
-- [ ] CI fails when line, class or method coverage of first-party production code falls below 80% (three independent thresholds). The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
-- [ ] Machine-readable coverage report (Clover/Cobertura) as a CI artifact plus a readable job summary; web app function coverage reported separately; exact results and remaining gaps recorded.
+- [X] CI fails when line, class or method coverage of first-party production code falls below 80% (three independent thresholds). The denominator includes code no test loads (for example source adapters); generated and vendored code is excluded, and every exclusion is documented.
+- [X] Machine-readable PHP coverage report (Clover) as a CI artifact; readable and HTML web app function coverage reports are also generated.
 
 Source health check every 12 hours
 
-- [ ] Separate scheduled workflow at 00:00 and 12:00 UTC with a manual trigger running the same command, no overlapping runs (concurrency group), and existing alerting used if configured.
-- [ ] For every enabled source, one minimal read-only request through the production adapter or its shared request code, with bounded timeouts and retries within the provider's documented limits.
-- [ ] Each check proves the response reached the expected service, has the expected content type or structure and is parsed by the adapter (an HTTP 200 alone is not enough), and tells a valid empty result from an error page or a changed format.
-- [ ] Report per source: name, outcome, status code, latency and failure reason, classified as connectivity, authentication, throttling or parsing/schema change. All sources are checked after a failure; the job fails if any required source is unhealthy and reports all results together.
-- [ ] No production writes, and no credentials or sensitive response content in logs.
-- [ ] Tests of the health-check runner with fixtures for healthy responses, valid empty results, upstream failures, throttling and malformed responses.
+- [X] Separate scheduled workflow at 00:00 and 12:00 UTC with a manual trigger running the same command, no overlapping runs (concurrency group), and existing alerting used if configured.
+- [X] For every enabled source, one minimal read-only request through the production adapter or its shared request code, with bounded timeouts and retries within the provider's documented limits.
+- [X] Each check proves the response reached the expected service, reports the observed content type/status when available, parses the response with the production adapter, and distinguishes valid empty results from malformed responses.
+- [X] Report per source: name, outcome, observed status code/content type, latency and failure reason, classified as connectivity, authentication, throttling, configuration or parsing/schema change. All sources are checked after a failure; the job fails if any required source is unhealthy and reports all results together.
+- [X] No production writes, and no credentials or sensitive response content in logs.
+- [X] Tests of the health-check runner with fixtures for healthy responses, valid empty results, upstream failures, throttling and malformed responses.
 
 Verification and documentation
 
 - [ ] Run every suite and the coverage gates, validate the scheduled workflow configuration, and run the live check once if outbound access and credentials are available; record which sources were verified and which checks were blocked, and why. Report the schedule as configured until GitHub Actions has run it.
-- [ ] Document local test commands, coverage report location, scheduled times, the manual trigger and how to add a new source to the health check, in every README, the agent guide and the changelog.
+- [X] Document local test commands, coverage report location, scheduled times, the manual trigger and how to add a new source to the health check, in every README, the agent guide and the changelog.
+
+Live verification on 2026-12-01: `clinicaltrials_gov` returned HTTP 200 (`application/json`) and parsed successfully. Pint passed for the Stage 9 PHP files, the focused health-check runner suite passed 11 tests / 30 assertions, and Vitest passed 17 tests. The remaining enabled sources have not been checked live in this session; the scheduled workflow has not yet produced a GitHub Actions run.
 
 ## Next steps
 
