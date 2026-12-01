@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-La comprobación de salud realiza una lectura mínima con los adaptadores configurados, valida la estructura y no guarda estudios. El workflow [registry-health.yml](.github/workflows/registry-health.yml) se ejecuta a las 00:00 y 12:00 UTC y también admite ejecuciones manuales. CI publica `storage/app/coverage.xml` y ejecuta una puerta del 80 % para la cobertura PHP de líneas, métodos y clases; la verificación local midió 58,10 %, 39,95 % y 0,00 %, así que la puerta aún no se supera. La cobertura de funciones web se informa por separado en `coverage/web/index.html`.
+La comprobación de salud realiza una lectura mínima con los adaptadores configurados, valida la estructura y no guarda estudios. El workflow [registry-health.yml](.github/workflows/registry-health.yml) se ejecuta a las 00:00 y 12:00 UTC y también admite ejecuciones manuales. CI publica `storage/app/coverage.xml` y ejecuta una puerta del 80 % para la cobertura PHP de líneas, métodos y clases; la verificación local midió 94,22 %, 81,29 % y 90,74 %, por lo que las tres puertas de backend ya se superan. La cobertura de funciones web se informa por separado en `coverage/web/index.html`.
 
 Playwright y k6 deben usar únicamente un entorno QA desechable. Los workflows E2E y de rendimiento cargan datos sintéticos en un servicio MySQL aislado; no ejecutes `QualityGateSeeder` en producción. Instala k6 antes de `npm run test:performance`. El resumen semanal de rendimiento se guarda como artefacto `performance-baseline` de GitHub Actions.
 

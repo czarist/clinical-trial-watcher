@@ -38,8 +38,31 @@ foreach ($xml->xpath('//file/line[@type="stmt"]') as $lineMetric) {
 $methodTotal = (int) $rootMetrics['methods'];
 $methodCovered = (int) $rootMetrics['coveredmethods'];
 
-$classTotal = (int) $rootMetrics['classes'];
-$classCovered = (int) $rootMetrics['coveredclasses'];
+$classCoverage = [];
+
+foreach ($xml->xpath('//file/class') as $classMetric) {
+    $name = (string) $classMetric['name'];
+
+    if ($name === '') {
+        continue;
+    }
+
+    $metrics = $classMetric->xpath('./metrics')[0] ?? null;
+
+    if (! $metrics instanceof SimpleXMLElement) {
+        continue;
+    }
+
+    $covered = (int) $metrics['coveredmethods'] > 0
+        || (int) $metrics['coveredstatements'] > 0;
+
+    if (! array_key_exists($name, $classCoverage) || $covered) {
+        $classCoverage[$name] = $covered;
+    }
+}
+
+$classTotal = count($classCoverage);
+$classCovered = count(array_filter($classCoverage));
 
 $percentage = static fn (int $covered, int $total): float => $total === 0 ? 0.0 : ($covered / $total) * 100;
 

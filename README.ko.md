@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. 로컬 검증 결과는 각각 58.10%, 39.95%, 0.00%이므로 게이트를 아직 통과하지 못했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
+상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. 로컬 검증 결과는 각각 94.22%, 81.29%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
 
 Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. E2E 및 성능 workflow는 격리된 MySQL 서비스에 합성 데이터를 넣습니다. 운영 환경에서는 `QualityGateSeeder`를 실행하지 마세요. `npm run test:performance` 전에 k6를 설치하세요. GitHub Actions는 주간 성능 요약을 `performance-baseline` artifact로 저장합니다.
 
