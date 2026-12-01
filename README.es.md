@@ -343,7 +343,7 @@ npm run test:e2e
 npm run test:performance
 ```
 
-Para las pruebas locales de navegador, apunta `E2E_BASE_URL` a un servidor QA separado y usa una base distinta de `clinical_saas_test`, reservada a PHPUnit. Antes de cargar los datos, configura `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` y `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`; son IDs sintéticos y Playwright intercepta el checkout. Ejecuta `DatabaseSeeder` y después `QualityGateSeeder`. La suite usa un worker y el navegador en inglés. Los fallos de CI guardan trazas, capturas y el log del servidor en `playwright-failures` (7 días). La aceptación queda pendiente hasta que CI pase.
+Para las pruebas locales de navegador, apunta `E2E_BASE_URL` a un servidor QA separado y usa una base distinta de `clinical_saas_test`, reservada a PHPUnit. Antes de cargar los datos, configura `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` y `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`; son IDs sintéticos y Playwright intercepta el checkout. Ejecuta `DatabaseSeeder` y después `QualityGateSeeder`. La suite usa un worker y el navegador en inglés. Los fallos de CI guardan trazas, capturas y el log del servidor en `playwright-failures` (7 días). La suite se ejecuta en CI.
 
 Si proporcionas la configuración QA mediante variables de entorno, inicia el servidor con `php artisan serve --no-reload` para que el proceso HTTP conserve esa configuración.
 
