@@ -177,21 +177,34 @@ jobs:
             - run: npm run build
             - run: npx playwright install --with-deps chromium
 
-            - name: Start application
-              run: php artisan serve --host=127.0.0.1 --port=8000 > /tmp/laravel.log 2>&1 &
-
-            - name: Smoke application routes
-              run: |
-                  php artisan cache:put quality-gate:smoke connected 1
-                  php artisan queue:work --once --sleep=1 --tries=1
-                  for attempt in {1..30}; do
-                      curl --fail --silent --show-error http://127.0.0.1:8000/up >/dev/null && curl --fail --silent --show-error http://127.0.0.1:8000/api/plans >/dev/null && exit 0
-                      sleep 1
-                  done
-                  cat /tmp/laravel.log
-                  exit 1
-
             - name: Run Playwright journeys
               env:
                   E2E_BASE_URL: http://127.0.0.1:8000
-              run: npm run test:e2e
+              run: |
+                  # Keep the server in this step. Actions stops background processes when a step ends.
+                  php artisan serve --no-reload --host=127.0.0.1 --port=8000 > /tmp/laravel.log 2>&1 &
+                  php artisan tinker --execute="Illuminate\Support\Facades\Cache::put('quality-gate:smoke', 'connected', 60); if (Illuminate\Support\Facades\Cache::get('quality-gate:smoke') !== 'connected') { throw new RuntimeException('Cache smoke check failed'); }"
+                  php artisan queue:work --once --sleep=1 --tries=1
+                  ready=0
+                  for attempt in {1..30}; do
+                      if curl --fail --silent --show-error http://127.0.0.1:8000/up >/dev/null && curl --fail --silent --show-error http://127.0.0.1:8000/api/plans >/dev/null; then
+                          ready=1
+                          break
+                      fi
+                      sleep 1
+                  done
+                  if [ "$ready" -ne 1 ]; then
+                      cat /tmp/laravel.log
+                      exit 1
+                  fi
+                  npm run test:e2e
+
+            - name: Upload browser diagnostics
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: playwright-failures
+                  path: |
+                      test-results/
+                      /tmp/laravel.log
+                  retention-days: 7

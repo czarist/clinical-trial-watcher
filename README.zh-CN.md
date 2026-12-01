@@ -353,7 +353,7 @@ Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow �
 
 - PHP 测试运行在专用的 MySQL 数据库 `clinical_saas_test` 上，该数据库在首次创建 MySQL 卷时由 `docker/mysql/init/` 创建。对于已有的卷，请手动创建一次：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - 导入测试使用 `Http::fake()` 和 `tests/Fixtures/` 中录制的 API 响应；计费测试使用 `Tests\Fakes\FakeSubscriptionGateway`，摘要测试使用 `Tests\Fakes\FakeAiProvider`，邮件均为模拟发送。测试从不调用 ClinicalTrials.gov、Stripe 或 AI 服务商。
-- GitHub Actions：`.github/workflows/packages.yml` 审计 Composer 和 npm 锁文件（*packages* 徽章），`.github/workflows/ci.yml` 在推送或向 `main` 发起拉取请求、打标签及手动触发时运行 Pint、PHP 测试、类型检查、Vue 测试和构建。`.github/workflows/security.yml` 运行 CodeQL、Semgrep、Gitleaks 和依赖审计；`registry-health.yml` 每天检查来源两次；`performance.yml` 每周记录 k6 性能基线。分支流转为 `dev` → `hom` → `main`。
+- GitHub Actions：`.github/workflows/packages.yml` 审计 Composer 和 npm 锁文件（*packages* 徽章），`.github/workflows/ci.yml` 在推送或向 `main` 发起拉取请求、打标签及手动触发时运行 Pint、PHP 测试、类型检查、Vue 测试和构建。`.github/workflows/security.yml` 运行 CodeQL、Semgrep、Gitleaks 和依赖审计；`registry-health.yml` 每天检查来源两次；`performance.yml` 每周记录 k6 性能基线。分支流转为 `dev` → `hom` → `main`。2026-12-01，已修补的 Symfony 8.1 lock 通过了 `composer audit` 和 `npm audit`；main 上的 CI（运行 46700146269）、Packages（运行 46700146112）和 Security（运行 46700146046）均已通过。
 
 数据库结构只由 `database/migrations/` 中的迁移定义。每次结构变更都要新增一个迁移；不要修改已经运行过的迁移。
 

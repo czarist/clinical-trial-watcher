@@ -353,7 +353,7 @@ Playwright と k6 は破棄可能な QA 環境だけを対象にしてくださ�
 
 - PHP のテストは専用の MySQL データベース `clinical_saas_test` で実行されます。このデータベースは、MySQL ボリュームの初回作成時に `docker/mysql/init/` によって作成されます。既存のボリュームの場合は、一度だけ作成してください：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - インポートのテストは `Http::fake()` と `tests/Fixtures/` に記録された API レスポンスを使います。課金のテストは `Tests\Fakes\FakeSubscriptionGateway` を、ダイジェストのテストは `Tests\Fakes\FakeAiProvider` を使い、メールはフェイクにしています。テストが ClinicalTrials.gov、Stripe、AI プロバイダーを呼び出すことはありません。
-- GitHub Actions：`.github/workflows/packages.yml` は Composer と npm のロックファイルを監査し（*packages* バッジ）、`.github/workflows/ci.yml` は `main` への push、pull request、タグ、手動実行で Pint、PHP テスト、型チェック、Vue テスト、ビルドを実行します。`.github/workflows/security.yml` は CodeQL、Semgrep、Gitleaks、依存関係監査を実行し、`registry-health.yml` は毎日 2 回ソースを確認、`performance.yml` は週次で k6 ベースラインを記録します。ブランチは `dev` → `hom` → `main` です。
+- GitHub Actions：`.github/workflows/packages.yml` は Composer と npm のロックファイルを監査し（*packages* バッジ）、`.github/workflows/ci.yml` は `main` への push、pull request、タグ、手動実行で Pint、PHP テスト、型チェック、Vue テスト、ビルドを実行します。`.github/workflows/security.yml` は CodeQL、Semgrep、Gitleaks、依存関係監査を実行し、`registry-health.yml` は毎日 2 回ソースを確認、`performance.yml` は週次で k6 ベースラインを記録します。ブランチは `dev` → `hom` → `main` です。2026-12-01、修正済みの Symfony 8.1 lock は `composer audit` と `npm audit` を通過しました。main では CI（実行 46700146269）、Packages（実行 46700146112）、Security（実行 46700146046）が成功しています。
 
 スキーマは `database/migrations/` のマイグレーションだけで定義されます。スキーマを変更するたびに新しいマイグレーションを追加し、実行済みのマイグレーションは編集しないでください。
 

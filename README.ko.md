@@ -353,7 +353,7 @@ Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. 
 
 - PHP 테스트는 전용 MySQL 데이터베이스 `clinical_saas_test`에서 실행됩니다. 이 데이터베이스는 MySQL 볼륨을 처음 만들 때 `docker/mysql/init/`이 생성합니다. 기존 볼륨이라면 한 번만 직접 만드세요: `docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`.
 - 가져오기 테스트는 `tests/Fixtures/`에 기록된 API 응답과 함께 `Http::fake()`를 사용합니다. 결제 테스트는 `Tests\Fakes\FakeSubscriptionGateway`를, 다이제스트 테스트는 `Tests\Fakes\FakeAiProvider`를 사용하며, 메일은 가짜로 대체됩니다. 테스트는 ClinicalTrials.gov, Stripe, AI 제공자를 절대 호출하지 않습니다.
-- GitHub Actions: `.github/workflows/packages.yml`은 Composer와 npm 잠금 파일을 감사하고(*packages* 배지), `.github/workflows/ci.yml`은 `main` 푸시/풀 리퀘스트, 태그, 수동 실행 시 Pint, PHP 테스트, 타입 검사, Vue 테스트, 빌드를 실행합니다. `.github/workflows/security.yml`은 CodeQL, Semgrep, Gitleaks, 의존성 감사를 실행하며 `registry-health.yml`은 매일 두 번 소스를 점검하고 `performance.yml`은 매주 k6 기준선을 기록합니다. 브랜치는 `dev`에서 `hom`을 거쳐 `main`으로 흐릅니다.
+- GitHub Actions: `.github/workflows/packages.yml`은 Composer와 npm 잠금 파일을 감사하고(*packages* 배지), `.github/workflows/ci.yml`은 `main` 푸시/풀 리퀘스트, 태그, 수동 실행 시 Pint, PHP 테스트, 타입 검사, Vue 테스트, 빌드를 실행합니다. `.github/workflows/security.yml`은 CodeQL, Semgrep, Gitleaks, 의존성 감사를 실행하며 `registry-health.yml`은 매일 두 번 소스를 점검하고 `performance.yml`은 매주 k6 기준선을 기록합니다. 브랜치는 `dev`에서 `hom`을 거쳐 `main`으로 흐릅니다. 2026-12-01에 패치된 Symfony 8.1 lock이 `composer audit`과 `npm audit`을 통과했습니다. main에서 CI(실행 46700146269), Packages(실행 46700146112), Security(실행 46700146046)가 성공했습니다.
 
 스키마는 `database/migrations/`의 마이그레이션으로만 정의됩니다. 스키마를 변경할 때마다 새 마이그레이션을 추가하고, 이미 실행된 마이그레이션은 수정하지 마세요.
 

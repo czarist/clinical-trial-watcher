@@ -353,7 +353,7 @@ Playwright 和 k6 僅能連線至可拋棄的 QA 環境。E2E 與效能 workflow
 
 - PHP 測試在專用的 MySQL 資料庫 `clinical_saas_test` 上執行，此資料庫會在首次建立 MySQL volume 時由 `docker/mysql/init/` 建立。若使用既有的 volume，請手動建立一次：`docker-compose exec mysql mysql -uroot -proot -e "CREATE DATABASE clinical_saas_test; GRANT ALL ON clinical_saas_test.* TO 'clinical_user'@'%';"`。
 - 匯入測試使用 `Http::fake()` 搭配 `tests/Fixtures/` 中錄製的 API 回應；計費測試使用 `Tests\Fakes\FakeSubscriptionGateway`，摘要測試使用 `Tests\Fakes\FakeAiProvider`，電子郵件也都經過模擬。測試絕不會呼叫 ClinicalTrials.gov、Stripe 或 AI 供應商。
-- GitHub Actions：`.github/workflows/packages.yml` 稽核 Composer 與 npm 鎖定檔（*packages* 徽章），`.github/workflows/ci.yml` 在推送或對 `main` 發出 pull request、建立標籤及手動觸發時執行 Pint、PHP 測試、型別檢查、Vue 測試與建置。`.github/workflows/security.yml` 執行 CodeQL、Semgrep、Gitleaks 與依賴稽核；`registry-health.yml` 每天檢查來源兩次；`performance.yml` 每週記錄 k6 效能基準。分支流程為 `dev` → `hom` → `main`。
+- GitHub Actions：`.github/workflows/packages.yml` 稽核 Composer 與 npm 鎖定檔（*packages* 徽章），`.github/workflows/ci.yml` 在推送或對 `main` 發出 pull request、建立標籤及手動觸發時執行 Pint、PHP 測試、型別檢查、Vue 測試與建置。`.github/workflows/security.yml` 執行 CodeQL、Semgrep、Gitleaks 與依賴稽核；`registry-health.yml` 每天檢查來源兩次；`performance.yml` 每週記錄 k6 效能基準。分支流程為 `dev` → `hom` → `main`。2026-12-01，已修補的 Symfony 8.1 lock 通過了 `composer audit` 與 `npm audit`；main 上的 CI（執行 46700146269）、Packages（執行 46700146112）與 Security（執行 46700146046）皆已通過。
 
 資料庫結構僅由 `database/migrations/` 中的遷移定義。每次變更資料庫結構都要新增遷移；請勿編輯已執行過的遷移。
 
