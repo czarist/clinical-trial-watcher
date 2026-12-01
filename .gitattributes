@@ -12,3 +12,7 @@ CHANGELOG.md export-ignore
 
 # Recorded registry pages keep the original bytes, trailing spaces included.
 tests/Fixtures/** -whitespace
+
+# Agent skill tooling is auxiliary to the application and must not affect GitHub language detection.
+/.agents/** linguist-vendored linguist-detectable=false
+/.claude/** linguist-vendored linguist-detectable=false

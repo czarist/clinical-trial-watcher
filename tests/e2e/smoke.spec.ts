@@ -36,7 +36,7 @@ test('seeded administrator can search and open a study and alerts', async ({ pag
 test('registration creates an account and opens search', async ({ page }) => {
     await page.goto('/register');
     await page.locator('#name').fill('Stage 9 User');
-    await page.locator('#email').fill('stage9-e2e@example.test');
+    await page.locator('#email').fill(`stage9-e2e-${Date.now()}@example.test`);
     await page.locator('#password').fill('a-long-password');
     await page.locator('#password_confirmation').fill('a-long-password');
     await page.locator('button[type="submit"]').click();
