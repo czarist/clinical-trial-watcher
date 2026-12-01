@@ -343,6 +343,10 @@ npm run test:e2e
 npm run test:performance
 ```
 
+ローカルのブラウザテストでは `E2E_BASE_URL` を独立した QA サーバーに設定し、PHPUnit の `clinical_saas_test` とは別のデータベースを使用します。シード前に `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` と `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai` を設定します。これらは合成 ID で、チェックアウトは Playwright が捕捉します。`DatabaseSeeder`、`QualityGateSeeder` の順に実行します。テストは 1 worker、英語ロケールで実行します。CI 失敗時のトレース、スクリーンショット、サーバーログは `playwright-failures` に 7 日間保存します。このスイートは CI で実行し、main で通過しています。
+
+環境変数で QA を設定する場合は `php artisan serve --no-reload` で起動し、HTTP プロセスにその設定を引き継いでください。
+
 ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジに 80% のゲートを適用します。ローカル検証では 94.22%、81.29%、90.74%であり、3つのバックエンドゲートはすべて通過しています。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
 
 Playwright と k6 は破棄可能な QA 環境だけを対象にしてください。E2E と performance workflow は隔離された MySQL サービスに合成データを投入します。production では `QualityGateSeeder` を実行しないでください。`npm run test:performance` の前に k6 をインストールしてください。GitHub Actions は週次の performance summary を `performance-baseline` artifact として保存します。
