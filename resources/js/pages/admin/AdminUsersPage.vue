@@ -47,9 +47,9 @@ onMounted(async () => {
 
 <template>
     <section>
-        <form class="search" role="search" @submit.prevent="load(1)">
+        <form class="mb-4 flex max-w-[520px] gap-2" role="search" @submit.prevent="load(1)">
             <label for="user-search" class="visually-hidden">{{ t('admin.findLabel') }}</label>
-            <input id="user-search" v-model.trim="search" type="search" :placeholder="t('admin.findPlaceholder')" />
+            <input id="user-search" v-model.trim="search" class="min-w-0 flex-1" type="search" :placeholder="t('admin.findPlaceholder')" />
             <button class="button" type="submit">{{ t('admin.find') }}</button>
         </form>
         <p v-if="message" class="notice" role="status">{{ message }}</p>
@@ -71,7 +71,7 @@ onMounted(async () => {
                             </select>
                         </td>
                         <td>
-                            <label v-for="role in roles" :key="role.id" class="check">
+                            <label v-for="role in roles" :key="role.id" class="flex items-center gap-2 font-normal">
                                 <input type="checkbox" :checked="user.roles.some((r) => r.id === role.id)" @change="toggleRole(user, role.id)" />
                                 {{ role.name }}
                             </label>
@@ -83,19 +83,3 @@ onMounted(async () => {
         </div>
     </section>
 </template>
-
-<style scoped>
-.search {
-    display: flex;
-    gap: var(--space-2);
-    max-width: 520px;
-    margin-bottom: var(--space-4);
-}
-
-.check {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-weight: 400;
-}
-</style>

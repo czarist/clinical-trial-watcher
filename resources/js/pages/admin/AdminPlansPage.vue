@@ -73,8 +73,10 @@ onMounted(load);
                         <td>{{ t('admin.trialDays', { count: plan.trial_days }) }}</td>
                         <td>{{ plan.stripe_price_id ?? '—' }}</td>
                         <td>
-                            <button class="button secondary" type="button" @click="edit(plan)">{{ t('common.edit') }}</button>
-                            <button class="button danger" type="button" @click="remove(plan)">{{ t('common.delete') }}</button>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="button secondary" type="button" @click="edit(plan)">{{ t('common.edit') }}</button>
+                                <button class="button danger" type="button" @click="remove(plan)">{{ t('common.delete') }}</button>
+                            </div>
                         </td>
                     </tr>
                 </tbody>
@@ -82,14 +84,14 @@ onMounted(load);
         </div>
         <button class="button" type="button" @click="edit()">{{ t('admin.newPlan') }}</button>
 
-        <form v-if="editing" class="panel stack editor" @submit.prevent="save">
+        <form v-if="editing" class="panel stack mt-6 max-w-[640px]" @submit.prevent="save">
             <h2>{{ form.id ? t('admin.editPlan', { name: form.name }) : t('admin.newPlan') }}</h2>
             <div>
                 <label for="plan-name">{{ t('common.name') }}</label>
                 <input id="plan-name" v-model.trim="form.name" required />
                 <p v-if="error?.field('name')" class="field-error">{{ error.field('name') }}</p>
             </div>
-            <div class="grid">
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
                 <div><label for="plan-price">{{ t('admin.price') }}</label><input id="plan-price" v-model.number="form.price" type="number" min="0" step="0.01" required /></div>
                 <div>
                     <label for="plan-cycle">{{ t('admin.billingCycle') }}</label>
@@ -102,32 +104,10 @@ onMounted(load);
                 <input id="plan-stripe" v-model.trim="form.stripe_price_id" placeholder="price_..." />
                 <p v-if="error?.field('stripe_price_id')" class="field-error">{{ error.field('stripe_price_id') }}</p>
             </div>
-            <div class="actions">
+            <div class="flex gap-2">
                 <button class="button" type="submit">{{ t('admin.savePlan') }}</button>
                 <button class="button secondary" type="button" @click="editing = null">{{ t('common.cancel') }}</button>
             </div>
         </form>
     </section>
 </template>
-
-<style scoped>
-td .button + .button {
-    margin-left: var(--space-2);
-}
-
-.editor {
-    margin-top: var(--space-6);
-    max-width: 640px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: var(--space-3);
-}
-
-.actions {
-    display: flex;
-    gap: var(--space-2);
-}
-</style>

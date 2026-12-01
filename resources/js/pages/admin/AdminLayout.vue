@@ -15,34 +15,11 @@ const sections: { to: string; label: MessageKey; permission: string; icon: strin
 <template>
     <div class="page admin">
         <h1>{{ t('admin.title') }}</h1>
-        <nav class="admin__nav" :aria-label="t('admin.title')">
+        <nav class="mb-6 flex gap-2 border-b border-line" :aria-label="t('admin.title')">
             <template v-for="section in sections" :key="section.to">
-                <RouterLink v-if="auth.can(section.permission)" :to="section.to"><i class="fas mr-1.5" :class="section.icon" aria-hidden="true" />{{ t(section.label) }}</RouterLink>
+                <RouterLink v-if="auth.can(section.permission)" class="-mb-px border-b-[3px] border-transparent px-3 py-2 text-muted no-underline [&.router-link-active]:border-b-mint-text [&.router-link-active]:font-semibold [&.router-link-active]:text-text" :to="section.to"><i class="fas mr-1.5" :class="section.icon" aria-hidden="true" />{{ t(section.label) }}</RouterLink>
             </template>
         </nav>
         <RouterView />
     </div>
 </template>
-
-<style scoped>
-.admin__nav {
-    display: flex;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-    border-bottom: 1px solid var(--line);
-}
-
-.admin__nav a {
-    padding: var(--space-2) var(--space-3);
-    text-decoration: none;
-    color: var(--muted);
-    border-bottom: 3px solid transparent;
-    margin-bottom: -1px;
-}
-
-.admin__nav a.router-link-active {
-    color: var(--text);
-    font-weight: 600;
-    border-bottom-color: var(--mint-text);
-}
-</style>

@@ -4,8 +4,7 @@
  *
  * Tailwind CSS 4 reads the palette below as theme tokens (bg-surface, text-muted,
  * border-line…), so utilities follow the light and dark schemes automatically.
- * The base and component rules sit in layers, so a utility always wins over them;
- * pages not moved to utilities yet keep their scoped styles.
+ * The base and component rules sit in layers, so a utility always wins over them.
  */
 @import 'tailwindcss';
 
@@ -93,6 +92,18 @@
 
     --radius-control: var(--radius-control);
     --radius-panel: var(--radius-panel);
+
+    --animate-slide: slide 1.1s ease-in-out infinite;
+
+    @keyframes slide {
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(300%);
+        }
+    }
 }
 
 @layer base {

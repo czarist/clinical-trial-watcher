@@ -42,14 +42,14 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="access">
+    <section>
         <p v-if="failed" class="notice error" role="alert">{{ t('admin.access.loadFailed') }}</p>
         <template v-if="guide">
-            <p class="access__intro">{{ t('admin.access.intro', { file: guide.drafts }) }}</p>
+            <p>{{ t('admin.access.intro', { file: guide.drafts }) }}</p>
 
-            <section v-for="group in groups" :key="group.status" class="access__group" :aria-labelledby="`group-${group.status}`">
+            <section v-for="group in groups" :key="group.status" class="mt-6" :aria-labelledby="`group-${group.status}`">
                 <h2 :id="`group-${group.status}`">{{ t(`admin.access.groups.${group.status}`) }} <span class="muted">({{ group.sources.length }})</span></h2>
-                <ol v-if="steps[group.status].length" class="access__steps">
+                <ol v-if="steps[group.status].length" class="mb-3 max-w-[72ch] space-y-1">
                     <li v-for="step in steps[group.status]" :key="step">{{ t(step) }}</li>
                 </ol>
 
@@ -69,21 +69,21 @@ onMounted(async () => {
                                 <td>
                                     <strong>{{ source.name }}</strong>
                                     <p class="muted"><code>{{ source.key }}</code> · {{ t(`admin.access.methods.${source.method}`) }}</p>
-                                    <p v-if="!source.commercial_use" class="tag">{{ t('admin.access.notInDigests') }}</p>
+                                    <p v-if="!source.commercial_use" class="mt-1 inline-block rounded-full border border-line px-2 text-[0.85em]">{{ t('admin.access.notInDigests') }}</p>
                                 </td>
                                 <td>
                                     <a v-if="source.contact" :href="source.contact" target="_blank" rel="noopener">{{ contactLabel(source.contact) }}</a>
                                     <span v-else>—</span>
                                 </td>
                                 <td>
-                                    <ul v-if="source.settings.length" class="access__settings">
+                                    <ul v-if="source.settings.length" class="m-0 list-none p-0">
                                         <li v-for="setting in source.settings" :key="setting.name">
                                             <code>{{ setting.name }}</code>
-                                            <span :class="setting.is_set ? 'ok' : 'missing'">{{ t(setting.is_set ? 'admin.access.settingSet' : 'admin.access.settingMissing') }}</span>
+                                            <span :class="setting.is_set ? 'ml-2 text-mint-text' : 'ml-2 text-danger'">{{ t(setting.is_set ? 'admin.access.settingSet' : 'admin.access.settingMissing') }}</span>
                                         </li>
                                     </ul>
                                     <span v-else>—</span>
-                                    <p v-if="group.status !== 'active'" class="muted access__command"><code>{{ firstImport(source) }}</code></p>
+                                    <p v-if="group.status !== 'active'" class="muted mt-1"><code>{{ firstImport(source) }}</code></p>
                                 </td>
                                 <td>
                                     {{ source.licence }}
@@ -91,7 +91,7 @@ onMounted(async () => {
                                 </td>
                                 <td>
                                     <template v-if="source.last_run">
-                                        <span :class="`status-${source.last_run.status}`">{{ t(`admin.runStatus.${source.last_run.status}`) }}</span>
+                                        <span :class="source.last_run.status === 'failed' ? 'text-danger' : source.last_run.status === 'partial' ? 'text-amber' : undefined">{{ t(`admin.runStatus.${source.last_run.status}`) }}</span>
                                         <p v-if="source.last_run.finished_at" class="muted">{{ formatDate(source.last_run.finished_at) }}</p>
                                     </template>
                                     <span v-else class="muted">{{ t('admin.access.neverImported') }}</span>
@@ -102,10 +102,10 @@ onMounted(async () => {
                 </div>
             </section>
 
-            <section class="access__group" aria-labelledby="group-unavailable">
+            <section class="mt-6" aria-labelledby="group-unavailable">
                 <h2 id="group-unavailable">{{ t('admin.access.unavailableTitle') }} <span class="muted">({{ guide.unavailable.length }})</span></h2>
                 <p class="muted">{{ t('admin.access.unavailableIntro') }}</p>
-                <ul class="access__unavailable">
+                <ul class="space-y-2">
                     <li v-for="item in guide.unavailable" :key="item.name">
                         <strong>{{ item.name }}</strong>: {{ t(`admin.access.reasons.${item.reason}`) }}
                         <a v-if="item.contact" :href="item.contact" target="_blank" rel="noopener">{{ contactLabel(item.contact) }}</a>
@@ -115,63 +115,3 @@ onMounted(async () => {
         </template>
     </section>
 </template>
-
-<style scoped>
-.access__intro {
-    max-width: 72ch;
-}
-
-.access__group {
-    margin-top: var(--space-6);
-}
-
-.access__steps {
-    max-width: 72ch;
-    margin-bottom: var(--space-3);
-}
-
-.access__steps li + li {
-    margin-top: var(--space-1);
-}
-
-.access__settings {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.access__command {
-    margin-top: var(--space-1);
-}
-
-.access__unavailable li + li {
-    margin-top: var(--space-2);
-}
-
-.tag {
-    display: inline-block;
-    margin-top: var(--space-1);
-    padding: 0 var(--space-2);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.85em;
-}
-
-.ok {
-    color: var(--mint-text);
-    margin-left: var(--space-2);
-}
-
-.missing {
-    color: var(--danger);
-    margin-left: var(--space-2);
-}
-
-.status-failed {
-    color: var(--danger);
-}
-
-.status-partial {
-    color: var(--amber);
-}
-</style>

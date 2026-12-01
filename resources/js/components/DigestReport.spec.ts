@@ -52,19 +52,19 @@ const content: DigestContent = {
 describe('DigestReport', () => {
     it('shows each study with its facts, reasons, source and registry link', () => {
         const wrapper = mount(DigestReport, { props: { content } });
-        const items = wrapper.findAll('.item');
+        const items = wrapper.findAll('article ol > li');
 
         expect(items).toHaveLength(2);
         expect(items[0]!.find('a').attributes('href')).toBe('https://clinicaltrials.gov/study/NCT01234567');
         expect(items[0]!.text()).toContain('Registry update posted November 17, 2026');
         expect(items[0]!.text()).toContain('Summary written by AI');
-        expect(items[0]!.find('.item__reasons').text()).toContain('Recruitment opened');
+        expect(items[0]!.find('ul[aria-label]').text()).toContain('Recruitment opened');
         expect(wrapper.text()).toContain('This digest is not medical advice.');
     });
 
     it('states missing facts instead of inventing them, and shows no link without a validated one', () => {
         const wrapper = mount(DigestReport, { props: { content } });
-        const second = wrapper.findAll('.item')[1]!;
+        const second = wrapper.findAll('article ol > li')[1]!;
 
         expect(second.find('a').exists()).toBe(false);
         expect(second.find('h3').text()).toContain('The registry did not provide this information.');
@@ -75,6 +75,6 @@ describe('DigestReport', () => {
     it('labels sample editions', () => {
         const wrapper = mount(DigestReport, { props: { content, sampleLabel: 'Sample edition with synthetic data.' } });
 
-        expect(wrapper.find('.digest__sample').text()).toBe('Sample edition with synthetic data.');
+        expect(wrapper.get('article > p').text()).toBe('Sample edition with synthetic data.');
     });
 });

@@ -49,15 +49,9 @@ async function submit(): Promise<void> {
             <p v-if="error" class="notice error" role="alert">{{ error }}</p>
             <button class="button" type="submit" :disabled="busy">{{ t('auth.login') }}</button>
         </form>
-        <p class="links">
+        <p class="mt-6">
             <RouterLink to="/forgot-password">{{ t('auth.forgot') }}</RouterLink><br />
             {{ t('auth.newHere') }} <RouterLink to="/register">{{ t('auth.createAccountLink') }}</RouterLink>
         </p>
     </AuthLayout>
 </template>
-
-<style scoped>
-.links {
-    margin-top: var(--space-6);
-}
-</style>

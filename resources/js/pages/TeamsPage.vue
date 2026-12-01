@@ -67,12 +67,12 @@ async function create(): Promise<void> {
         <p v-if="loading" class="muted" role="status"><i class="fas fa-circle-notch fa-spin mr-2 text-mint-text" aria-hidden="true" />{{ t('teams.loading') }}</p>
 
         <template v-else>
-            <section v-if="invitations.length" class="block">
+            <section v-if="invitations.length" class="mt-6">
                 <h2>{{ t('teams.invitations') }}</h2>
-                <ul class="rows">
-                    <li v-for="invitation in invitations" :key="invitation.id">
+                <ul class="m-0 list-none border-t-2 border-ink p-0">
+                    <li v-for="invitation in invitations" :key="invitation.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
                         <span><strong>{{ invitation.team?.name }}</strong> <span class="muted">{{ t('teams.from', { owner: invitation.team?.owner_name ?? t('teams.theOwner') }) }}</span></span>
-                        <span class="actions">
+                        <span class="flex gap-2">
                             <button class="button" type="button" :disabled="busy" @click="accept(invitation)">{{ t('teams.join') }}</button>
                             <button class="button secondary" type="button" :disabled="busy" @click="decline(invitation)">{{ t('teams.decline') }}</button>
                         </span>
@@ -80,22 +80,22 @@ async function create(): Promise<void> {
                 </ul>
             </section>
 
-            <section class="block">
+            <section class="mt-6">
                 <h2>{{ t('teams.yours') }}</h2>
                 <p v-if="teams.length === 0" class="muted">{{ t('teams.none') }}</p>
-                <ul v-else class="rows">
-                    <li v-for="team in teams" :key="team.id">
+                <ul v-else class="m-0 list-none border-t-2 border-ink p-0">
+                    <li v-for="team in teams" :key="team.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
                         <RouterLink :to="`/teams/${team.id}`">{{ team.name }}</RouterLink>
                         <span class="muted">{{ team.is_owner ? t('teams.youOwn') : t('teams.owner', { name: team.owner.name }) }}<template v-if="!team.is_active"> · {{ t('teams.inactive') }}</template></span>
                     </li>
                 </ul>
             </section>
 
-            <section v-if="!teams.some((team) => team.is_owner)" class="block">
+            <section v-if="!teams.some((team) => team.is_owner)" class="mt-6">
                 <h2>{{ t('teams.create') }}</h2>
-                <form v-if="auth.billing?.features.team_workspace" class="create" @submit.prevent="create">
+                <form v-if="auth.billing?.features.team_workspace" class="flex max-w-[560px] flex-wrap items-end gap-2" @submit.prevent="create">
                     <label for="team-name">{{ t('teams.teamName') }}</label>
-                    <input id="team-name" v-model.trim="name" maxlength="120" required />
+                    <input id="team-name" v-model.trim="name" class="min-w-[220px] flex-1 basis-[220px]" maxlength="120" required />
                     <button class="button" type="submit" :disabled="busy">{{ t('teams.createButton') }}</button>
                 </form>
                 <p v-else class="notice">
@@ -106,41 +106,3 @@ async function create(): Promise<void> {
         </template>
     </div>
 </template>
-
-<style scoped>
-.block {
-    margin-top: var(--space-6);
-}
-
-.rows {
-    list-style: none;
-    padding: 0;
-    border-top: 2px solid var(--ink);
-}
-
-.rows li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.actions {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.create {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: end;
-    max-width: 560px;
-}
-
-.create input {
-    flex: 1 1 220px;
-}
-</style>

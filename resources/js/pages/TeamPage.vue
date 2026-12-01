@@ -87,13 +87,13 @@ async function deleteTeam(): Promise<void> {
                 <template v-if="team.is_owner"><RouterLink to="/account">{{ t('team.renew') }}</RouterLink></template>
             </p>
 
-            <div class="grid">
+            <div class="mt-6 grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
                 <section class="panel stack">
                     <h2>{{ t('team.searches') }}</h2>
                     <p v-if="searches === null" class="muted">{{ t('team.searchesInactive') }}</p>
                     <p v-else-if="searches.length === 0" class="muted">{{ t('team.noSearches') }}</p>
-                    <ul v-else class="rows">
-                        <li v-for="search in searches" :key="search.id">
+                    <ul v-else class="m-0 list-none p-0">
+                        <li v-for="search in searches" :key="search.id" class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
                             <RouterLink v-if="team.is_owner" :to="`/alerts/${search.id}`">{{ search.name }}</RouterLink>
                             <span v-else>{{ search.name }}</span>
                             <span class="muted">{{ search.ai_digest.enabled ? t(`team.aiOn.${search.ai_digest.frequency}`) : t('team.aiOff') }}</span>
@@ -105,8 +105,8 @@ async function deleteTeam(): Promise<void> {
 
                 <section class="panel stack">
                     <h2>{{ t('team.members') }}</h2>
-                    <ul class="rows">
-                        <li v-for="member in team.members ?? []" :key="member.id">
+                    <ul class="m-0 list-none p-0">
+                        <li v-for="member in team.members ?? []" :key="member.id" class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
                             <span>{{ member.name }} <span v-if="member.email" class="muted">{{ member.email }}</span></span>
                             <span class="muted">{{ member.role === 'owner' ? t('team.roleOwner') : t('team.roleMember') }}</span>
                             <button v-if="team.is_owner && member.role !== 'owner'" class="button secondary" type="button" :disabled="busy" @click="removeMember(member.id)">{{ t('common.remove') }}</button>
@@ -123,8 +123,8 @@ async function deleteTeam(): Promise<void> {
 
                     <template v-if="team.is_owner && team.invitations?.length">
                         <h3>{{ t('team.pending') }}</h3>
-                        <ul class="rows">
-                            <li v-for="invitation in team.invitations" :key="invitation.id">
+                        <ul class="m-0 list-none p-0">
+                            <li v-for="invitation in team.invitations" :key="invitation.id" class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
                                 <span>{{ invitation.email }}</span>
                                 <button class="button secondary" type="button" :disabled="busy" @click="revoke(invitation.id)">{{ t('team.withdraw') }}</button>
                             </li>
@@ -134,7 +134,7 @@ async function deleteTeam(): Promise<void> {
 
                 <section class="panel stack">
                     <h2>{{ t('team.settings') }}</h2>
-                    <label class="check">
+                    <label class="flex items-center gap-2 font-normal">
                         <input type="checkbox" :checked="team.receives_digests ?? false" :disabled="busy" @change="setDigests(($event.target as HTMLInputElement).checked)" />
                         {{ t('team.receiveDigests') }}
                     </label>
@@ -145,36 +145,3 @@ async function deleteTeam(): Promise<void> {
         </template>
     </div>
 </template>
-
-<style scoped>
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: var(--space-6);
-    margin-top: var(--space-6);
-    align-items: start;
-}
-
-.rows {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.rows li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.check {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-weight: 400;
-}
-</style>

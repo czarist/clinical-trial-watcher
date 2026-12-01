@@ -29,9 +29,9 @@ const languageName = (code: string): string => LOCALES.find((item) => item.code 
 
 <template>
     <div class="page">
-        <LanguageSelect v-if="!auth.isLoggedIn" class="language" />
+        <LanguageSelect v-if="!auth.isLoggedIn" />
         <h1>{{ t('digests.samples.title') }}</h1>
-        <p class="lede">{{ t('digests.samples.lede') }} {{ t('digests.samples.languageNote') }}</p>
+        <p class="max-w-[70ch]">{{ t('digests.samples.lede') }} {{ t('digests.samples.languageNote') }}</p>
         <p>
             <RouterLink v-if="auth.isLoggedIn" class="button" to="/account">{{ t('common.seePlans') }}</RouterLink>
             <RouterLink v-else class="button" to="/register">{{ t('digests.samples.createAccount') }}</RouterLink>
@@ -40,13 +40,13 @@ const languageName = (code: string): string => LOCALES.find((item) => item.code 
         <p v-if="loading" class="muted" role="status"><i class="fas fa-circle-notch fa-spin mr-2 text-mint-text" aria-hidden="true" />{{ t('digests.samples.loading') }}</p>
         <p v-else-if="error" class="notice error" role="alert">{{ error }}</p>
         <template v-else>
-            <div class="tabs" role="tablist" :aria-label="t('digests.samples.tabs')">
+            <div class="mt-6 mb-4 flex flex-wrap gap-2" role="tablist" :aria-label="t('digests.samples.tabs')">
                 <button
                     v-for="(sample, index) in samples"
                     :key="sample.id"
                     type="button"
                     role="tab"
-                    class="tab"
+                    class="cursor-pointer rounded-control border border-line bg-surface px-3 py-2 text-text aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white"
                     :aria-selected="selected === index"
                     @click="selected = index"
                 >
@@ -57,32 +57,3 @@ const languageName = (code: string): string => LOCALES.find((item) => item.code 
         </template>
     </div>
 </template>
-
-<style scoped>
-.lede {
-    max-width: 70ch;
-}
-
-.tabs {
-    display: flex;
-    gap: var(--space-2);
-    margin: var(--space-6) 0 var(--space-4);
-    flex-wrap: wrap;
-}
-
-.tab {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text);
-    border-radius: var(--radius-control);
-    padding: var(--space-2) var(--space-3);
-    font: inherit;
-    cursor: pointer;
-}
-
-.tab[aria-selected='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: #fff;
-}
-</style>

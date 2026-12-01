@@ -148,7 +148,7 @@ Each record keeps its registry (`source`) and its identifier there (`source_id`)
 
 ### Web app
 
-A Vue 3 single-page app served by Laravel: search and study pages, alerts with their matches and AI digest settings, AI digest reports, sample digests, teams (members, invitations and shared searches), account and plan, and administration of users, plans, roles and imports. It is styled with Tailwind CSS 4 and works on phones: the menu and the search filters open as panels on small screens.
+A Vue 3 single-page app served by Laravel: search and study pages, alerts with their matches and AI digest settings, AI digest reports, sample digests, teams (members, invitations and shared searches), account and plan, and administration of users, plans, roles and imports. Every page is styled with Tailwind CSS 4 utilities and works on phones: the menu and the search filters open as panels on small screens.
 
 ### Languages
 

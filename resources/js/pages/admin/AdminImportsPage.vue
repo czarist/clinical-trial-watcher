@@ -34,11 +34,11 @@ onMounted(() => load());
 
 <template>
     <section>
-        <form class="panel start" @submit.prevent="start">
+        <form class="panel mb-6 grid max-w-[560px] gap-3" @submit.prevent="start">
             <h2>{{ t('admin.startImport') }}</h2>
             <p class="muted">{{ t('admin.importIntro') }}</p>
-            <label class="check"><input v-model="options.full" type="checkbox" /> {{ t('admin.wholeRegistry') }}</label>
-            <div class="grid">
+            <label class="flex items-center gap-2 font-normal"><input v-model="options.full" type="checkbox" /> {{ t('admin.wholeRegistry') }}</label>
+            <div class="grid grid-cols-2 gap-3">
                 <div><label for="since">{{ t('admin.updatedSince') }}</label><input id="since" v-model="options.since" type="date" :disabled="options.full" /></div>
                 <div><label for="max-pages">{{ t('admin.maxPages') }}</label><input id="max-pages" v-model="options.max_pages" type="number" min="1" /></div>
             </div>
@@ -55,7 +55,7 @@ onMounted(() => load());
                 <tbody>
                     <tr v-for="run in runs.data" :key="run.id">
                         <td>{{ run.id }}</td>
-                        <td :class="`status-${run.status}`">{{ t(`admin.runStatus.${run.status}`) }}<p v-if="run.error" class="muted">{{ run.error }}</p></td>
+                        <td :class="run.status === 'failed' ? 'text-danger' : run.status === 'partial' ? 'text-amber' : undefined">{{ t(`admin.runStatus.${run.status}`) }}<p v-if="run.error" class="muted">{{ run.error }}</p></td>
                         <td>{{ formatDate(run.started_at) }}</td>
                         <td>{{ run.updated_since ? formatDate(run.updated_since) : t('admin.everything') }}</td>
                         <td>{{ formatNumber(run.pages) }}</td>
@@ -71,33 +71,3 @@ onMounted(() => load());
         </div>
     </section>
 </template>
-
-<style scoped>
-.start {
-    max-width: 560px;
-    margin-bottom: var(--space-6);
-    display: grid;
-    gap: var(--space-3);
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-}
-
-.check {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-weight: 400;
-}
-
-.status-failed {
-    color: var(--danger);
-}
-
-.status-partial {
-    color: var(--amber);
-}
-</style>

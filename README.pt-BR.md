@@ -148,7 +148,7 @@ Cada registro guarda a sua origem (`source`) e o seu identificador nela (`source
 
 ### Aplicação web
 
-Uma aplicação Vue 3 de página única servida pelo Laravel: páginas de pesquisa e de estudo, alertas com suas correspondências e configurações de digest com IA, relatórios de digest, digests de exemplo, equipes (membros, convites e buscas compartilhadas), conta e plano, e administração de usuários, planos, papéis e importações. O visual usa Tailwind CSS 4 e funciona no celular: em telas pequenas, o menu e os filtros da busca abrem como painéis.
+Uma aplicação Vue 3 de página única servida pelo Laravel: páginas de pesquisa e de estudo, alertas com suas correspondências e configurações de digest com IA, relatórios de digest, digests de exemplo, equipes (membros, convites e buscas compartilhadas), conta e plano, e administração de usuários, planos, papéis e importações. Todas as páginas usam os utilitários do Tailwind CSS 4 e funcionam no celular: em telas pequenas, o menu e os filtros da busca abrem como painéis.
 
 ### Idiomas
 

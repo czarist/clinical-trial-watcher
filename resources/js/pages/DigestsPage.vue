@@ -45,9 +45,9 @@ function showScope(value: string): void {
         <h1>{{ t('digests.title') }}</h1>
         <p class="muted">{{ t('digests.intro') }}</p>
 
-        <div v-if="teams.length" class="scope">
+        <div v-if="teams.length" class="my-4 flex items-center gap-2">
             <label for="scope">{{ t('digests.show') }}</label>
-            <select id="scope" :value="(route.query.team as string) ?? ''" @change="showScope(($event.target as HTMLSelectElement).value)">
+            <select id="scope" class="max-w-80" :value="(route.query.team as string) ?? ''" @change="showScope(($event.target as HTMLSelectElement).value)">
                 <option value="">{{ t('digests.mine') }}</option>
                 <option v-for="team in teams" :key="team.id" :value="String(team.id)">{{ t('digests.teamOption', { team: team.name }) }}</option>
             </select>
@@ -65,9 +65,9 @@ function showScope(value: string): void {
                 </template>
                 <template v-else>{{ t('digests.empty') }}</template>
             </div>
-            <ul v-else class="digests">
-                <li v-for="digest in digests.data" :key="digest.id">
-                    <RouterLink :to="`/digests/${digest.id}`">{{ digest.name ?? t('digests.fallbackName') }}</RouterLink>
+            <ul v-else class="m-0 list-none border-t-2 border-ink p-0">
+                <li v-for="digest in digests.data" :key="digest.id" class="flex flex-wrap gap-x-4 gap-y-1 border-b border-line py-3">
+                    <RouterLink class="font-bold" :to="`/digests/${digest.id}`">{{ digest.name ?? t('digests.fallbackName') }}</RouterLink>
                     <span class="muted">{{ t('digests.period', { start: formatDate(digest.period_start), end: formatDate(digest.period_end) }) }} · {{ t('digests.updates', { count: digest.total_updates }) }}</span>
                     <span v-if="digest.generation" class="muted">{{ t(`digests.generation.${digest.generation}`) }}</span>
                 </li>
@@ -80,34 +80,3 @@ function showScope(value: string): void {
         </template>
     </div>
 </template>
-
-<style scoped>
-.scope {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    margin: var(--space-4) 0;
-}
-
-.scope select {
-    max-width: 320px;
-}
-
-.digests {
-    list-style: none;
-    padding: 0;
-    border-top: 2px solid var(--ink);
-}
-
-.digests li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.digests a {
-    font-weight: 700;
-}
-</style>

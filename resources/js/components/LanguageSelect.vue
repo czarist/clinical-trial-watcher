@@ -22,28 +22,10 @@ async function change(event: Event): Promise<void> {
 </script>
 
 <template>
-    <div class="language" :class="{ 'language--dark': dark }">
+    <div>
         <label :for="id" class="visually-hidden">{{ t('language.label') }}</label>
-        <select :id="id" :value="locale" :disabled="busy" @change="change">
-            <option v-for="item in LOCALES" :key="item.code" :value="item.code" :lang="item.tag">{{ item.name }}</option>
+        <select :id="id" :value="locale" :disabled="busy" class="w-auto px-2 py-1 text-sm" :class="dark ? 'border-[#33456a] bg-transparent text-[#c9d4e6]' : undefined" @change="change">
+            <option v-for="item in LOCALES" :key="item.code" :value="item.code" :lang="item.tag" :class="dark ? 'text-ink' : undefined">{{ item.name }}</option>
         </select>
     </div>
 </template>
-
-<style scoped>
-.language select {
-    width: auto;
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--step--1);
-}
-
-.language--dark select {
-    background: transparent;
-    color: #c9d4e6;
-    border-color: #33456a;
-}
-
-.language--dark option {
-    color: var(--ink);
-}
-</style>

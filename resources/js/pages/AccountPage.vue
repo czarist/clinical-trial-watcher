@@ -83,7 +83,7 @@ async function openPortal(): Promise<void> {
         <p v-if="message" class="notice" role="status">{{ message }}</p>
         <p v-if="error && Object.keys(error.errors).length === 0" class="notice error" role="alert">{{ error.message }}</p>
 
-        <section class="block">
+        <section class="mb-8">
             <h2>{{ t('account.plan') }}</h2>
             <template v-if="auth.billing">
                 <p>
@@ -103,11 +103,11 @@ async function openPortal(): Promise<void> {
                 {{ t('account.confirmFirst') }}
                 <button class="button secondary" type="button" :disabled="busy" @click="resendVerification">{{ t('account.resend') }}</button>
             </p>
-            <ul class="plans">
-                <li v-for="plan in plans" :key="plan.id" class="plan" :class="{ 'is-current': auth.billing?.effective_plan?.id === plan.id }">
+            <ul class="my-4 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4 p-0">
+                <li v-for="plan in plans" :key="plan.id" class="rounded-panel bg-surface p-4" :class="auth.billing?.effective_plan?.id === plan.id ? 'border-2 border-mint-text' : 'border border-line'">
                     <h3>{{ plan.name }}</h3>
-                    <p class="plan__price">{{ priceLabel(plan) }} <span v-if="!plan.is_free" class="plan__currency">{{ plan.currency }}</span></p>
-                    <ul class="plan__features">
+                    <p class="text-lg font-extrabold tabular-nums">{{ priceLabel(plan) }} <span v-if="!plan.is_free" class="text-sm font-normal text-muted">{{ plan.currency }}</span></p>
+                    <ul class="mb-3 pl-4">
                         <li v-for="feature in planFeatures[plan.name] ?? []" :key="feature">{{ t(feature) }}</li>
                     </ul>
                     <p v-if="auth.billing?.effective_plan?.id === plan.id" class="muted">{{ t('account.current') }}</p>
@@ -127,7 +127,7 @@ async function openPortal(): Promise<void> {
             <button v-if="auth.billing?.subscription" class="button secondary" type="button" :disabled="busy" @click="openPortal">{{ t('account.portal') }}</button>
         </section>
 
-        <div class="forms">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
             <form class="panel stack" @submit.prevent="saveProfile">
                 <h2>{{ t('account.profile') }}</h2>
                 <div>
@@ -169,52 +169,3 @@ async function openPortal(): Promise<void> {
         </div>
     </div>
 </template>
-
-<style scoped>
-.block {
-    margin-bottom: var(--space-8);
-}
-
-.plans {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-4) 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--space-4);
-}
-
-.plan {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-panel);
-    padding: var(--space-4);
-    background: var(--surface);
-}
-
-.plan.is-current {
-    border: 2px solid var(--mint-text);
-}
-
-.plan__price {
-    font-size: var(--step-1);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-.plan__currency {
-    font-size: var(--step--1);
-    font-weight: 400;
-    color: var(--muted);
-}
-
-.plan__features {
-    padding-left: var(--space-4);
-    margin: 0 0 var(--space-3);
-}
-
-.forms {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: var(--space-6);
-}
-</style>

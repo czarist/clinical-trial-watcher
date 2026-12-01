@@ -24,22 +24,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 <template>
     <div v-if="visible" class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-mint/20" role="progressbar" :aria-label="t('common.loading')">
-        <div class="loading-bar h-full w-1/3 rounded-full bg-mint" />
+        <div class="h-full w-1/3 animate-slide rounded-full bg-mint" />
     </div>
 </template>
-
-<style scoped>
-.loading-bar {
-    animation: slide 1.1s ease-in-out infinite;
-}
-
-@keyframes slide {
-    from {
-        transform: translateX(-100%);
-    }
-
-    to {
-        transform: translateX(300%);
-    }
-}
-</style>

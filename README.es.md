@@ -148,7 +148,7 @@ Cada entrada guarda su registro (`source`) y su identificador en él (`source_id
 
 ### Aplicación web
 
-Una aplicación de una sola página en Vue 3 servida por Laravel: páginas de búsqueda y de estudio, alertas con sus coincidencias y la configuración del resumen con IA, informes de resúmenes con IA, resúmenes de ejemplo, equipos (miembros, invitaciones y búsquedas compartidas), cuenta y plan, y administración de usuarios, planes, roles e importaciones. Usa Tailwind CSS 4 y funciona en el móvil: en pantallas pequeñas, el menú y los filtros de búsqueda se abren como paneles.
+Una aplicación de una sola página en Vue 3 servida por Laravel: páginas de búsqueda y de estudio, alertas con sus coincidencias y la configuración del resumen con IA, informes de resúmenes con IA, resúmenes de ejemplo, equipos (miembros, invitaciones y búsquedas compartidas), cuenta y plan, y administración de usuarios, planes, roles e importaciones. Todas las páginas usan las utilidades de Tailwind CSS 4 y funcionan en el móvil: en pantallas pequeñas, el menú y los filtros de búsqueda se abren como paneles.
 
 ### Idiomas
 
