@@ -343,6 +343,10 @@ npm run test:e2e
 npm run test:performance
 ```
 
+Para las pruebas locales de navegador, apunta `E2E_BASE_URL` a un servidor QA separado y usa una base distinta de `clinical_saas_test`, reservada a PHPUnit. Antes de cargar los datos, configura `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` y `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`; son IDs sintéticos y Playwright intercepta el checkout. Ejecuta `DatabaseSeeder` y después `QualityGateSeeder`. La suite usa un worker y el navegador en inglés. Los fallos de CI guardan trazas, capturas y el log del servidor en `playwright-failures` (7 días). La aceptación queda pendiente hasta que CI pase.
+
+Si proporcionas la configuración QA mediante variables de entorno, inicia el servidor con `php artisan serve --no-reload` para que el proceso HTTP conserve esa configuración.
+
 La comprobación de salud realiza una lectura mínima con los adaptadores configurados, valida la estructura y no guarda estudios. El workflow [registry-health.yml](.github/workflows/registry-health.yml) se ejecuta a las 00:00 y 12:00 UTC y también admite ejecuciones manuales. CI publica `storage/app/coverage.xml` y ejecuta una puerta del 80 % para la cobertura PHP de líneas, métodos y clases; la verificación local midió 94,22 %, 81,29 % y 90,74 %, por lo que las tres puertas de backend ya se superan. La cobertura de funciones web se informa por separado en `coverage/web/index.html`.
 
 Playwright y k6 deben usar únicamente un entorno QA desechable. Los workflows E2E y de rendimiento cargan datos sintéticos en un servicio MySQL aislado; no ejecutes `QualityGateSeeder` en producción. Instala k6 antes de `npm run test:performance`. El resumen semanal de rendimiento se guarda como artefacto `performance-baseline` de GitHub Actions.

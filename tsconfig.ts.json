@@ -1,4 +1,5 @@
 {
     "extends": "./tsconfig.json",
-    "include": ["resources/js/**/*.ts", "types/vue-shim.d.ts"]
+    "compilerOptions": { "types": ["vite/client", "node"] },
+    "include": ["resources/js/**/*.ts", "tests/e2e/**/*.ts", "playwright.config.ts", "types/vue-shim.d.ts"]
 }

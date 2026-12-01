@@ -343,6 +343,10 @@ npm run test:e2e
 npm run test:performance
 ```
 
+本地浏览器测试应将 `E2E_BASE_URL` 指向独立的 QA 服务器，并使用不同于 PHPUnit 的 `clinical_saas_test` 的数据库。填充数据前设置 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai` 和 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`；这些是合成 ID，Playwright 会拦截结账请求。依次运行 `DatabaseSeeder` 和 `QualityGateSeeder`。测试使用一个 worker 和英语浏览器语言。CI 失败时将跟踪记录、截图和服务器日志保存为 `playwright-failures`，保留 7 天。浏览器测试验收须等待 CI 通过。
+
+通过环境变量配置 QA 时，请用 `php artisan serve --no-reload` 启动服务器，以便 HTTP 进程保留这些设置。
+
 健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；本地验证结果分别为 94.22%、81.29% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
 
 Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow 会在隔离的 MySQL 服务中填充合成数据；不要在生产环境运行 `QualityGateSeeder`。运行 `npm run test:performance` 前请安装 k6。GitHub Actions 每周将性能摘要保存为 `performance-baseline` 构建产物。

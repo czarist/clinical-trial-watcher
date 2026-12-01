@@ -343,6 +343,10 @@ npm run test:e2e
 npm run test:performance
 ```
 
+로컬 브라우저 테스트는 `E2E_BASE_URL`을 별도 QA 서버로 설정하고 PHPUnit의 `clinical_saas_test`와 다른 데이터베이스를 사용합니다. 시딩 전에 `STRIPE_PRICE_PRO_AI=price_e2e_pro_ai`와 `STRIPE_PRICE_TEAM_AI=price_e2e_team_ai`를 설정합니다. 합성 ID이며 Playwright가 checkout을 가로챕니다. `DatabaseSeeder` 다음 `QualityGateSeeder`를 실행합니다. 테스트는 worker 1개와 영어 로케일을 사용합니다. CI 실패 시 trace, 스크린샷, 서버 로그를 `playwright-failures`에 7일간 보관합니다. CI가 통과할 때까지 브라우저 테스트 승인은 보류됩니다.
+
+환경 변수로 QA를 설정할 때는 `php artisan serve --no-reload`로 시작하여 HTTP 프로세스가 해당 설정을 유지하도록 하세요.
+
 상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. 로컬 검증 결과는 각각 94.22%, 81.29%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
 
 Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. E2E 및 성능 workflow는 격리된 MySQL 서비스에 합성 데이터를 넣습니다. 운영 환경에서는 `QualityGateSeeder`를 실행하지 마세요. `npm run test:performance` 전에 k6를 설치하세요. GitHub Actions는 주간 성능 요약을 `performance-baseline` artifact로 저장합니다.
