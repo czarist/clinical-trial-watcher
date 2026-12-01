@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
 
 async function submit(page: Page, button: Locator, method: string, path: string | RegExp, status = 200): Promise<void> {
     const response = page.waitForResponse((response) => {
@@ -15,6 +15,10 @@ async function openAuthenticated(page: Page, path?: string): Promise<void> {
     if (path) await page.goto(path);
     else await page.reload();
     expect((await me).status()).toBe(200);
+}
+
+function alertDetail(response: Response): boolean {
+    return response.request().method() === 'GET' && /^\/api\/alerts\/\d+$/.test(new URL(response.url()).pathname);
 }
 
 // Reuse only the authentication token; every test still gets a fresh browser context.
@@ -196,13 +200,20 @@ test('saved search can be created, edited and deleted', async ({ page }) => {
     await loginAsAdmin(page);
     await openAuthenticated(page, '/alerts/new?sponsor=Quality%20Gate%20Test%20Sponsor');
     await page.locator('#name').fill('Quality Gate Alert');
+    // The editor reloads the saved alert after create and overwrites the form. Wait for that
+    // response before editing, or a late load puts the frequency back to daily.
+    const created = page.waitForResponse(alertDetail);
     await submit(page, page.getByRole('button', { name: 'Create alert', exact: true }), 'POST', '/api/alerts', 201);
+    expect((await created).ok()).toBeTruthy();
     await expect(page).toHaveURL(/\/alerts\/\d+$/);
     await expect(page.locator('h1')).toHaveText('Quality Gate Alert');
+    await expect(page.locator('#frequency')).toHaveValue('daily');
     await page.locator('#frequency').selectOption('weekly');
     await submit(page, page.getByRole('button', { name: 'Save alert', exact: true }), 'PATCH', /^\/api\/alerts\/\d+$/);
     await expect(page.getByRole('status')).toHaveText('Alert saved.');
+    const reloaded = page.waitForResponse(alertDetail);
     await openAuthenticated(page);
+    expect((await reloaded).ok()).toBeTruthy();
     await expect(page.locator('#frequency')).toHaveValue('weekly');
     await expect(page.locator('#f-sponsor')).toHaveValue('Quality Gate Test Sponsor');
     await submit(page, page.getByRole('button', { name: 'Delete alert', exact: true }), 'DELETE', /^\/api\/alerts\/\d+$/, 204);
