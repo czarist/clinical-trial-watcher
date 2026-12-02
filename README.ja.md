@@ -355,7 +355,7 @@ Playwright と k6 は破棄可能な QA 環境だけを対象にしてくださ�
 - インポートのテストは `Http::fake()` と `tests/Fixtures/` に記録された API レスポンスを使います。課金のテストは `Tests\Fakes\FakeSubscriptionGateway` を、ダイジェストのテストは `Tests\Fakes\FakeAiProvider` を使い、メールはフェイクにしています。テストが ClinicalTrials.gov、Stripe、AI プロバイダーを呼び出すことはありません。
 - GitHub Actions：`.github/workflows/packages.yml` は Composer と npm のロックファイルを監査し（*packages* バッジ）、`.github/workflows/ci.yml` は `main` への push、pull request、タグ、手動実行で Pint、PHP テスト、型チェック、Vue テスト、ビルドを実行します。`.github/workflows/security.yml` は CodeQL、Semgrep、Gitleaks、依存関係監査を実行し、`registry-health.yml` は毎日 2 回ソースを確認、`performance.yml` は週次で k6 ベースラインを記録します。ブランチは `dev` → `hom` → `main` です。2026-12-01、修正済みの Symfony 8.1 lock は `composer audit` と `npm audit` を通過しました。main では CI（実行 46700146269）、Packages（実行 46700146112）、Security（実行 46700146046）が成功しています。
 
-スキーマは `database/migrations/` のマイグレーションだけで定義されます。スキーマを変更するたびに新しいマイグレーションを追加し、実行済みのマイグレーションは編集しないでください。
+スキーマは `database/migrations/` のマイグレーションだけで定義されます。スキーマを変更するたびに新しいマイグレーションを追加し、実行済みのマイグレーションは編集しないでください。 `database/schema/mysql-schema.sql` はこれらのマイグレーションのスナップショットです。空のデータベースでは `php artisan migrate` がこれを読み込み、それより新しいマイグレーションだけを実行するため、Docker Desktop でのテスト用データベースの準備が約 7 分から約 1.5 分に短縮されます。データは含まれないため、新規インストールでは引き続き `php artisan db:seed` でプラン、ロール、権限を作成してください。読み込みのため、アプリのイメージには Oracle の MySQL 8.4 クライアントが入っています。マイグレーションを追加したら、テスト用データベースから更新してください: `docker-compose exec -e DB_DATABASE=clinical_saas_test app php artisan schema:dump`。
 
 ## プロジェクト構成
 

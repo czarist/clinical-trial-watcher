@@ -47,6 +47,17 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 # Instala Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+# MySQL 8.4 client from Oracle, used by `php artisan schema:dump` and to load
+# database/schema/mysql-schema.sql. Debian's default-mysql-client is MariaDB's, which
+# rejects the self-signed certificate MySQL generates. The signing key is pinned by fingerprint.
+RUN apt-get update && apt-get install -y --no-install-recommends gnupg \
+    && curl -fsSL https://repo.mysql.com/RPM-GPG-KEY-mysql-2025 -o /tmp/mysql.asc \
+    && gpg --show-keys --with-colons /tmp/mysql.asc | grep -q '^fpr:::::::::BCA43417C3B485DD128EC6D4B7B3B788A8D3785C:$' \
+    && gpg --dearmor -o /usr/share/keyrings/mysql.gpg /tmp/mysql.asc \
+    && echo "deb [signed-by=/usr/share/keyrings/mysql.gpg] https://repo.mysql.com/apt/debian $(. /etc/os-release && echo "$VERSION_CODENAME") mysql-8.4-lts" > /etc/apt/sources.list.d/mysql.list \
+    && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-client \
+    && rm -rf /tmp/mysql.asc /var/lib/apt/lists/*
+
 # Define o diretório de trabalho
 WORKDIR /var/www/html
 
