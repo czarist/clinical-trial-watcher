@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - Stage 9 quality gates: an isolated scheduled/manual registry health workflow, a production-adapter health runner with observed HTTP metadata and structured failure reporting, independent 80% PHP line, method and class coverage gates, web coverage reports, Playwright critical journeys, scheduled k6 baselines, defensive response headers, authentication/authorization regression coverage, and CodeQL/Semgrep/Gitleaks/dependency audits. The Docker image now builds PCOV for reproducible local Clover reports. On 2026-12-01, CI on main (run 46685531942) passed 587 PHP tests / 3875 assertions and the independent 80% gates at 94.19% lines (8062/8559), 81.20% methods (998/1229) and 90.74% classes (245/270). Vitest passed 17 tests, web coverage passed 17 tests, the type check and the production build passed, and Playwright passed 11 journeys. A local health check verified ClinicalTrials.gov, CTIS, ISRCTN and REec; ISRCTN and REec parsed as valid empty results. EUCTR, DRKS, ReBEC, RENIS, TFDA, PPB Kenya, EDA Egypt and MOZ Ukraine stayed blocked before any request because `REGISTRY_CONTACT` is missing. Health Canada timed out after 60 seconds with no bytes received. The scheduled health run 46645517084 verified only ClinicalTrials.gov; CTIS, ISRCTN, REec and Health Canada failed on Redis name resolution before any registry request, and the same eight registries were blocked because the contact secret was empty. The checker still calculates class coverage by unique class names and covered statements/methods, and PHPUnit documents `app/` as the production-code scope while excluding vendor and test code. k6 ran locally for 30 seconds at 10 VUs and recorded p95 17.51 s with 24.39% failed requests. The performance workflow is configured for Mondays at 05:00 UTC and `workflow_dispatch`; GitHub Actions has not run it.
@@ -24,11 +26,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Composer lock updates the Symfony components flagged by `composer audit` to the patched 8.1 releases: `http-kernel` 8.1.13, `http-foundation` 8.1.13, `mailer` 8.1.12, `mime` 8.1.12, `routing` 8.1.12 and `var-dumper` 8.1.12. On main, CI (run 46700146269), Packages (run 46700146112) and Security (run 46700146046) then passed; `composer audit` and `npm audit` reported no vulnerabilities.
 - The registry health workflow sets `CACHE_STORE=array` so a missing Redis service is not reported as a registry parse failure. The performance workflow starts `php artisan serve --no-reload` in the same step as k6. GitHub Actions has not run either corrected workflow yet.
 - Stage 9 browser checks now exercise search filters, profile persistence, alert creation/editing/deletion, workspace creation/deletion, digest samples and a fake checkout redirect. Tests share only the admin authentication token, require an actual 401 for invalid credentials, run with one worker and an English locale, and are included in TypeScript checking. CI preserves QA environment variables with `artisan serve --no-reload`, replaces the unsupported `cache:put` command with a cache round-trip check, and retains browser failure diagnostics for seven days. The browser suite passed in CI on main (run 46685531942).
-
 - The web app uses Tailwind CSS 4 (`@tailwindcss/vite`), with the existing palette as theme tokens that follow the light and dark schemes. The header and the search page were redesigned: results are cards, the status track is a progress rail with a status label, filter choices are chips, and on small screens the menu and the filters open as panels. The account, alerts, study, digest, team and administration pages, and the shared auth, digest, language, loading and pagination components, now use the same utilities. No Vue file keeps a scoped style block.
 - npm 12.2.3 is pinned in the Docker image, the `node` service and CI.
 - Font Awesome 7 Free icons in the header, the admin tabs, the search page, the filters and the pagination.
 - Loading feedback: a start screen until the first page is ready, a progress bar at the top while any request or page change is running, placeholder cards on the first search, and spinners on the pages that load data.
+
+### Fixed
+
+- The Secret scanning job passes the workflow token to gitleaks-action, which now refuses to scan pull requests without it; it had failed on every pull request before scanning anything.
+- The "public digest samples load" browser journey finds the report by its structure; the Tailwind move had removed the CSS classes it looked for.
 
 ## [0.1.0] - 2026-11-23
 
@@ -101,5 +107,6 @@ First release.
 - Laravel Sanctum; the API uses JWT only.
 - The framework's example tests and welcome page.
 
-[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/czarist/clinical-trial-watcher/releases/tag/v0.1.0
