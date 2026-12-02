@@ -109,10 +109,10 @@ test('public digest samples load', async ({ page }) => {
     await expect(page).toHaveURL(/\/digests\/samples$/);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(2);
-    await expect(page.locator('article.digest h2')).toContainText('Asthma studies in Brazil');
+    await expect(page.locator('article header h2')).toContainText('Asthma studies in Brazil');
     await page.getByRole('tab').filter({ hasText: 'Team AI' }).click();
     await expect(page.getByRole('tab').filter({ hasText: 'Team AI' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('article.digest li.item')).not.toHaveCount(0);
+    await expect(page.locator('article > ol > li')).not.toHaveCount(0);
 });
 
 test('seeded administrator can open account and digest areas', async ({ page }) => {
