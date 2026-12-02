@@ -355,7 +355,7 @@ Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow �
 - 导入测试使用 `Http::fake()` 和 `tests/Fixtures/` 中录制的 API 响应；计费测试使用 `Tests\Fakes\FakeSubscriptionGateway`，摘要测试使用 `Tests\Fakes\FakeAiProvider`，邮件均为模拟发送。测试从不调用 ClinicalTrials.gov、Stripe 或 AI 服务商。
 - GitHub Actions：`.github/workflows/packages.yml` 审计 Composer 和 npm 锁文件（*packages* 徽章），`.github/workflows/ci.yml` 在推送或向 `main` 发起拉取请求、打标签及手动触发时运行 Pint、PHP 测试、类型检查、Vue 测试和构建。`.github/workflows/security.yml` 运行 CodeQL、Semgrep、Gitleaks 和依赖审计；`registry-health.yml` 每天检查来源两次；`performance.yml` 每周记录 k6 性能基线。分支流转为 `dev` → `hom` → `main`。2026-12-01，已修补的 Symfony 8.1 lock 通过了 `composer audit` 和 `npm audit`；main 上的 CI（运行 46700146269）、Packages（运行 46700146112）和 Security（运行 46700146046）均已通过。
 
-数据库结构只由 `database/migrations/` 中的迁移定义。每次结构变更都要新增一个迁移；不要修改已经运行过的迁移。
+数据库结构只由 `database/migrations/` 中的迁移定义。每次结构变更都要新增一个迁移；不要修改已经运行过的迁移。`database/schema/mysql-schema.sql` 是这些迁移的快照：在空数据库上，`php artisan migrate` 会先加载它，再只运行更新的迁移，使 Docker Desktop 上测试数据库的准备时间从约 7 分钟缩短到约 1.5 分钟。它不包含数据，因此新安装仍需运行 `php artisan db:seed` 来创建套餐、角色和权限。应用镜像包含 Oracle 的 MySQL 8.4 客户端，用于加载该文件。新增迁移后，请从测试数据库重新生成：`docker-compose exec -e DB_DATABASE=clinical_saas_test app php artisan schema:dump`。
 
 ## 项目结构
 
