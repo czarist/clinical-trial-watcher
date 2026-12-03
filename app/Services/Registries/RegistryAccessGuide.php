@@ -63,6 +63,40 @@ final readonly class RegistryAccessGuide
     }
 
     /**
+     * The registries studies can be imported from today, with only what their terms ask to
+     * show the public: name, licence, attribution and terms. Registries waiting for a key or
+     * a written permission are left out, and so are settings, contacts and run errors.
+     *
+     * @return list<array{key: string, name: string, terms_url: string, licence: string, attribution: ?string, commercial_use: bool}>
+     */
+    public function publicSources(): array
+    {
+        $listed = [];
+
+        foreach ($this->sources->keys() as $key) {
+            $source = $this->sources->get($key);
+            $access = $source->access();
+            $guidance = (array) $this->config->get("registries.guidance.{$key}", []);
+            $status = $this->status($guidance, $access);
+
+            if ($status === RegistryAccessStatus::NeedsPermission || $status === RegistryAccessStatus::NeedsKey) {
+                continue;
+            }
+
+            $listed[] = [
+                'key' => $key,
+                'name' => $source->name(),
+                'terms_url' => $access->termsUrl,
+                'licence' => $access->licence,
+                'attribution' => $access->attribution,
+                'commercial_use' => $access->commercialUse,
+            ];
+        }
+
+        return $listed;
+    }
+
+    /**
      * @return list<array{name: string, reason: string, contact: ?string}>
      */
     public function unavailable(): array

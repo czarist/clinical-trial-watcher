@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\ClinicalTrialController;
 use App\Http\Controllers\Api\DigestController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\TeamInvitationController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,8 @@ Route::prefix('auth')->group(function (): void {
 });
 
 Route::get('plans', [BillingController::class, 'plans']);
+Route::get('registries', [PublicSiteController::class, 'registries']);
+Route::get('legal', [PublicSiteController::class, 'legal']);
 Route::get('digests/samples', [DigestController::class, 'samples']);
 
 Route::middleware('auth:api')->group(function () use ($permission): void {
