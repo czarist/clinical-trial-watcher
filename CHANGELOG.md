@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
 - Public website for visitors, in all seven languages: home page, pricing (read from `GET /api/plans`), data sources (new public `GET /api/registries`, which lists only the registries studies can be imported from today, with licence, attribution and terms), and the terms of use, privacy policy and cookie policy. The legal documents have sections for the EU/EEA, the United Kingdom, Brazil, the United States, Canada, Japan, South Korea, mainland China, Taiwan and Spanish-speaking Latin America, name the operator from the `LEGAL_*` settings (new public `GET /api/legal`), and show a draft notice until `LEGAL_DOCUMENTS_REVIEWED=true`. `/` now shows the home page to everyone (it used to redirect to `/search`); signed-in users get a link to open the app.
@@ -118,6 +120,7 @@ First release.
 - Laravel Sanctum; the API uses JWT only.
 - The framework's example tests and welcome page.
 
-[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/czarist/clinical-trial-watcher/releases/tag/v0.1.0
