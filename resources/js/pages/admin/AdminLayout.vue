@@ -14,7 +14,7 @@ const sections: { to: string; label: MessageKey; permission: string; icon: strin
 
 <template>
     <div class="page admin">
-        <h1>{{ t('admin.title') }}</h1>
+        <h1 data-aos="fade-up">{{ t('admin.title') }}</h1>
         <nav class="mb-6 flex gap-2 border-b border-line" :aria-label="t('admin.title')">
             <template v-for="section in sections" :key="section.to">
                 <RouterLink v-if="auth.can(section.permission)" class="-mb-px border-b-[3px] border-transparent px-3 py-2 text-muted no-underline [&.router-link-active]:border-b-mint-text [&.router-link-active]:font-semibold [&.router-link-active]:text-text" :to="section.to"><i class="fas mr-1.5" :class="section.icon" aria-hidden="true" />{{ t(section.label) }}</RouterLink>

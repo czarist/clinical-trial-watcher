@@ -22,7 +22,7 @@ const languageTag = (content: DigestContent): string => tagOf(matchLocale(conten
         </header>
 
         <ol class="m-0 mt-6 list-none p-0">
-            <li v-for="item in content.items" :key="`${item.rank}-${item.nct_id}`" class="border-t-2 border-ink py-4">
+            <li data-aos="fade-up" v-for="item in content.items" :key="`${item.rank}-${item.nct_id}`" class="border-t-2 border-ink py-4">
                 <h3 class="m-0 text-base leading-snug">
                     <span class="nct mr-2">{{ item.nct_id ?? item.source_id ?? content.labels.missing_fact }}</span>
                     {{ item.title ?? content.labels.missing_fact }}

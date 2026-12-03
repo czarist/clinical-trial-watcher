@@ -49,7 +49,7 @@ watch(locale, setTitle);
         <article v-else class="study">
             <header class="max-w-[860px]">
                 <p class="nct">{{ trial.nct_id }}<span v-if="trial.acronym" class="muted"> ({{ trial.acronym }})</span></p>
-                <h1>{{ trial.brief_title }}</h1>
+                <h1 data-aos="fade-up">{{ trial.brief_title }}</h1>
                 <p v-if="trial.official_title && trial.official_title !== trial.brief_title" class="muted">{{ trial.official_title }}</p>
                 <StatusTrack class="my-6 max-w-[520px]" :status="trial.overall_status" />
                 <p class="notice warning">{{ t('app.disclaimer') }}</p>
@@ -57,28 +57,28 @@ watch(locale, setTitle);
 
             <div class="mt-8 grid items-start gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_320px]">
                 <div class="space-y-8">
-                    <section v-if="trial.brief_summary">
+                    <section data-aos="fade-up" v-if="trial.brief_summary">
                         <h2>{{ t('study.summary') }}</h2>
                         <p class="whitespace-pre-line">{{ trial.brief_summary }}</p>
                     </section>
-                    <section v-if="trial.interventions.length">
+                    <section data-aos="fade-up" v-if="trial.interventions.length">
                         <h2>{{ t('study.interventions') }}</h2>
                         <ul>
                             <li v-for="item in trial.interventions" :key="item.name"><strong>{{ item.name }}</strong><span v-if="item.type" class="muted"> ({{ item.type.toLowerCase().replace('_', ' ') }})</span><span v-if="item.description">: {{ item.description }}</span></li>
                         </ul>
                     </section>
-                    <section v-if="outcomesByType.PRIMARY.length">
+                    <section data-aos="fade-up" v-if="outcomesByType.PRIMARY.length">
                         <h2>{{ t('study.primaryOutcomes') }}</h2>
                         <ul>
                             <li v-for="outcome in outcomesByType.PRIMARY" :key="outcome.measure">{{ outcome.measure }}<span v-if="outcome.time_frame" class="muted"> — {{ outcome.time_frame }}</span></li>
                         </ul>
                     </section>
-                    <section v-if="trial.eligibility.criteria">
+                    <section data-aos="fade-up" v-if="trial.eligibility.criteria">
                         <h2>{{ t('study.eligibility') }}</h2>
                         <p class="muted">{{ t('study.ages', { min: trial.eligibility.min_age ?? t('study.notLimited'), max: trial.eligibility.max_age ?? t('study.notLimited') }) }}<template v-if="trial.eligibility.sex">, {{ t('study.sex', { sex: trial.eligibility.sex.toLowerCase() }) }}</template>. {{ t('study.teamDecides') }}</p>
                         <p class="whitespace-pre-line">{{ trial.eligibility.criteria }}</p>
                     </section>
-                    <section v-if="trial.references.length">
+                    <section data-aos="fade-up" v-if="trial.references.length">
                         <h2>{{ t('study.publications') }}</h2>
                         <ul class="space-y-2">
                             <li v-for="(reference, index) in trial.references" :key="reference.pmid ?? index">
@@ -87,7 +87,7 @@ watch(locale, setTitle);
                             </li>
                         </ul>
                     </section>
-                    <section v-if="trial.status_history.length">
+                    <section data-aos="fade-up" v-if="trial.status_history.length">
                         <h2>{{ t('study.statusHistory') }}</h2>
                         <ul>
                             <li v-for="change in trial.status_history" :key="change.detected_at">{{ t('study.statusChange', { date: formatDate(change.detected_at), before: statusLabel(change.previous_status), after: statusLabel(change.new_status) }) }}</li>
@@ -95,7 +95,7 @@ watch(locale, setTitle);
                     </section>
                 </div>
 
-                <aside class="panel">
+                <aside data-aos="fade-up" class="panel">
                     <dl class="mb-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                         <dt class="text-muted">{{ t('study.studyType') }}</dt><dd class="m-0">{{ trial.study_type ? studyTypeLabel(trial.study_type) : '—' }}</dd>
                         <dt class="text-muted">{{ t('study.phase') }}</dt><dd class="m-0">{{ trial.phases.length ? phaseLabel(trial.phases) : '—' }}</dd>

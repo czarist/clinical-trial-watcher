@@ -29,7 +29,7 @@ onMounted(async () => {
 <template>
     <div class="page">
         <div class="flex items-baseline justify-between gap-4">
-            <h1>{{ t('alerts.title') }}</h1>
+            <h1 data-aos="fade-up">{{ t('alerts.title') }}</h1>
             <RouterLink class="button" to="/alerts/new">{{ t('alerts.new') }}</RouterLink>
         </div>
         <p class="muted">{{ t('alerts.intro') }}</p>
@@ -42,7 +42,7 @@ onMounted(async () => {
             </p>
             <p v-if="alerts.data.length === 0" class="notice">{{ t('alerts.empty') }}</p>
             <ul class="m-0 mt-6 list-none border-t-2 border-ink p-0">
-                <li v-for="alert in alerts.data" :key="alert.id" class="grid gap-2 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6" :class="{ 'text-muted': !alert.is_active }">
+                <li data-aos="fade-up" v-for="alert in alerts.data" :key="alert.id" class="grid gap-2 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6" :class="{ 'text-muted': !alert.is_active }">
                     <div>
                         <h2 class="mb-1 text-lg font-semibold"><RouterLink :to="`/alerts/${alert.id}`">{{ alert.name }}</RouterLink></h2>
                         <p>{{ describe(alert) }}</p>

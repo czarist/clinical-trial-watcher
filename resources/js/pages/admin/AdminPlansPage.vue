@@ -57,7 +57,7 @@ onMounted(load);
 </script>
 
 <template>
-    <section>
+    <section data-aos="fade-up">
         <p class="muted">{{ t('admin.plansIntro') }}</p>
         <p v-if="message" class="notice" role="status">{{ message }}</p>
         <div class="table-scroll">

@@ -80,7 +80,7 @@ async function deleteTeam(): Promise<void> {
         <p v-if="!team && !error" class="muted" role="status"><i class="fas fa-circle-notch fa-spin mr-2 text-mint-text" aria-hidden="true" />{{ t('team.loading') }}</p>
 
         <template v-if="team">
-            <h1>{{ team.name }}</h1>
+            <h1 data-aos="fade-up">{{ team.name }}</h1>
             <p class="muted">{{ t('team.owner', { name: team.owner.name }) }}</p>
             <p v-if="!team.is_active" class="notice warning">
                 {{ t('team.inactive') }}
@@ -88,7 +88,7 @@ async function deleteTeam(): Promise<void> {
             </p>
 
             <div class="mt-6 grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
-                <section class="panel stack">
+                <section data-aos="fade-up" class="panel stack">
                     <h2>{{ t('team.searches') }}</h2>
                     <p v-if="searches === null" class="muted">{{ t('team.searchesInactive') }}</p>
                     <p v-else-if="searches.length === 0" class="muted">{{ t('team.noSearches') }}</p>
@@ -103,7 +103,7 @@ async function deleteTeam(): Promise<void> {
                     <RouterLink v-if="team.is_active" :to="`/digests?team=${team.id}`">{{ t('team.reports') }}</RouterLink>
                 </section>
 
-                <section class="panel stack">
+                <section data-aos="fade-up" class="panel stack">
                     <h2>{{ t('team.members') }}</h2>
                     <ul class="m-0 list-none p-0">
                         <li v-for="member in team.members ?? []" :key="member.id" class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
@@ -132,7 +132,7 @@ async function deleteTeam(): Promise<void> {
                     </template>
                 </section>
 
-                <section class="panel stack">
+                <section data-aos="fade-up" class="panel stack">
                     <h2>{{ t('team.settings') }}</h2>
                     <label class="flex items-center gap-2 font-normal">
                         <input type="checkbox" :checked="team.receives_digests ?? false" :disabled="busy" @change="setDigests(($event.target as HTMLInputElement).checked)" />

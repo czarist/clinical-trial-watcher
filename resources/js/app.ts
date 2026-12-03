@@ -6,11 +6,13 @@ import App from '@/App.vue';
 import { router } from '@/router';
 import { whenUnauthorized } from '@/api/client';
 import { detectLocale, setLocale } from '@/i18n';
+import { startMotion } from '@/motion';
 import { useAuthStore } from '@/stores/auth';
 
 const app = createApp(App);
 app.use(createPinia());
 app.use(router);
+startMotion(router);
 
 whenUnauthorized(() => {
     useAuthStore().clear();

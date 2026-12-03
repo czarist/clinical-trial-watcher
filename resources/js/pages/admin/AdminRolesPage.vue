@@ -34,7 +34,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section>
+    <section data-aos="fade-up">
         <p class="muted">{{ t('admin.rolesIntro') }}</p>
         <p v-if="message" class="notice" role="status">{{ message }}</p>
         <div class="table-scroll">

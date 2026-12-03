@@ -46,7 +46,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section>
+    <section data-aos="fade-up">
         <form class="mb-4 flex max-w-[520px] gap-2" role="search" @submit.prevent="load(1)">
             <label for="user-search" class="visually-hidden">{{ t('admin.findLabel') }}</label>
             <input id="user-search" v-model.trim="search" class="min-w-0 flex-1" type="search" :placeholder="t('admin.findPlaceholder')" />

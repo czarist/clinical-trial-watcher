@@ -89,7 +89,7 @@ function followThisSearch(): void {
         <section class="min-w-0" aria-live="polite">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 class="mb-1">{{ t('search.title') }}</h1>
+                    <h1 data-aos="fade-up" class="mb-1">{{ t('search.title') }}</h1>
                     <p v-if="results" class="m-0 flex items-center gap-2 text-sm text-muted">
                         {{ t('search.count', { count: results.meta.total }) }}
                         <i v-if="loading" class="fas fa-circle-notch fa-spin text-mint-text" aria-hidden="true" />
@@ -137,7 +137,7 @@ function followThisSearch(): void {
             <template v-else-if="results">
                 <p v-if="results.data.length === 0" class="notice">{{ t('search.empty') }}</p>
                 <ol class="m-0 grid list-none gap-3 p-0 transition-opacity" :class="{ 'pointer-events-none opacity-55': loading }" :aria-busy="loading">
-                    <li
+                    <li data-aos="fade-up"
                         v-for="trial in results.data"
                         :key="`${trial.source}:${trial.source_id}`"
                         class="group relative grid gap-4 rounded-panel border border-line bg-surface p-4 transition-colors hover:border-mint-text/60 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-6 sm:p-5"

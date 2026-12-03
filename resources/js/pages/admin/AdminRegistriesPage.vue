@@ -42,7 +42,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section>
+    <section data-aos="fade-up">
         <p v-if="failed" class="notice error" role="alert">{{ t('admin.access.loadFailed') }}</p>
         <template v-if="guide">
             <p>{{ t('admin.access.intro', { file: guide.drafts }) }}</p>

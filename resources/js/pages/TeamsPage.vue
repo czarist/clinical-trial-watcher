@@ -57,7 +57,7 @@ async function create(): Promise<void> {
 
 <template>
     <div class="page">
-        <h1>{{ t('teams.title') }}</h1>
+        <h1 data-aos="fade-up">{{ t('teams.title') }}</h1>
         <p class="muted">{{ t('teams.intro') }}</p>
 
         <p v-if="error" class="notice error" role="alert">
@@ -70,7 +70,7 @@ async function create(): Promise<void> {
             <section v-if="invitations.length" class="mt-6">
                 <h2>{{ t('teams.invitations') }}</h2>
                 <ul class="m-0 list-none border-t-2 border-ink p-0">
-                    <li v-for="invitation in invitations" :key="invitation.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
+                    <li data-aos="fade-up" v-for="invitation in invitations" :key="invitation.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
                         <span><strong>{{ invitation.team?.name }}</strong> <span class="muted">{{ t('teams.from', { owner: invitation.team?.owner_name ?? t('teams.theOwner') }) }}</span></span>
                         <span class="flex gap-2">
                             <button class="button" type="button" :disabled="busy" @click="accept(invitation)">{{ t('teams.join') }}</button>
@@ -84,14 +84,14 @@ async function create(): Promise<void> {
                 <h2>{{ t('teams.yours') }}</h2>
                 <p v-if="teams.length === 0" class="muted">{{ t('teams.none') }}</p>
                 <ul v-else class="m-0 list-none border-t-2 border-ink p-0">
-                    <li v-for="team in teams" :key="team.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
+                    <li data-aos="fade-up" v-for="team in teams" :key="team.id" class="flex flex-wrap justify-between gap-x-4 gap-y-2 border-b border-line py-3">
                         <RouterLink :to="`/teams/${team.id}`">{{ team.name }}</RouterLink>
                         <span class="muted">{{ team.is_owner ? t('teams.youOwn') : t('teams.owner', { name: team.owner.name }) }}<template v-if="!team.is_active"> · {{ t('teams.inactive') }}</template></span>
                     </li>
                 </ul>
             </section>
 
-            <section v-if="!teams.some((team) => team.is_owner)" class="mt-6">
+            <section data-aos="fade-up" v-if="!teams.some((team) => team.is_owner)" class="mt-6">
                 <h2>{{ t('teams.create') }}</h2>
                 <form v-if="auth.billing?.features.team_workspace" class="flex max-w-[560px] flex-wrap items-end gap-2" @submit.prevent="create">
                     <label for="team-name">{{ t('teams.teamName') }}</label>

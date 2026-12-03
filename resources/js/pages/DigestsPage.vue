@@ -42,7 +42,7 @@ function showScope(value: string): void {
 
 <template>
     <div class="page">
-        <h1>{{ t('digests.title') }}</h1>
+        <h1 data-aos="fade-up">{{ t('digests.title') }}</h1>
         <p class="muted">{{ t('digests.intro') }}</p>
 
         <div v-if="teams.length" class="my-4 flex items-center gap-2">
@@ -66,7 +66,7 @@ function showScope(value: string): void {
                 <template v-else>{{ t('digests.empty') }}</template>
             </div>
             <ul v-else class="m-0 list-none border-t-2 border-ink p-0">
-                <li v-for="digest in digests.data" :key="digest.id" class="flex flex-wrap gap-x-4 gap-y-1 border-b border-line py-3">
+                <li data-aos="fade-up" v-for="digest in digests.data" :key="digest.id" class="flex flex-wrap gap-x-4 gap-y-1 border-b border-line py-3">
                     <RouterLink class="font-bold" :to="`/digests/${digest.id}`">{{ digest.name ?? t('digests.fallbackName') }}</RouterLink>
                     <span class="muted">{{ t('digests.period', { start: formatDate(digest.period_start), end: formatDate(digest.period_end) }) }} · {{ t('digests.updates', { count: digest.total_updates }) }}</span>
                     <span v-if="digest.generation" class="muted">{{ t(`digests.generation.${digest.generation}`) }}</span>

@@ -33,7 +33,7 @@ onMounted(() => load());
 </script>
 
 <template>
-    <section>
+    <section data-aos="fade-up">
         <form class="panel mb-6 grid max-w-[560px] gap-3" @submit.prevent="start">
             <h2>{{ t('admin.startImport') }}</h2>
             <p class="muted">{{ t('admin.importIntro') }}</p>
