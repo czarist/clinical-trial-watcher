@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Packages audit" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/billing-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@ Cada entrada guarda su registro (`source`) y su identificador en él (`source_id
 
 Una aplicación de una sola página en Vue 3 servida por Laravel: páginas de búsqueda y de estudio, alertas con sus coincidencias y la configuración del resumen con IA, informes de resúmenes con IA, resúmenes de ejemplo, equipos (miembros, invitaciones y búsquedas compartidas), cuenta y plan, y administración de usuarios, planes, roles e importaciones. Todas las páginas usan las utilidades de Tailwind CSS 4 y funcionan en el móvil: en pantallas pequeñas, el menú y los filtros de búsqueda se abren como paneles.
 
+Los visitantes ven un sitio público: inicio (`/`), precios (`/pricing`, leídos de la tabla de planes), fuentes de datos (`/sources`: cada registro del que se pueden importar estudios, con su licencia y atribución), términos de uso (`/terms`), política de privacidad (`/privacy`) y política de cookies (`/cookies`), en todos los idiomas. Los documentos legales tienen secciones para la UE/EEE, el Reino Unido, Brasil, Estados Unidos, Canadá, Japón, Corea del Sur, China continental, Taiwán y Latinoamérica hispanohablante. Nombran al operador a partir de los ajustes `LEGAL_*` (ver `config/legal.php`) y muestran un aviso de borrador hasta que `LEGAL_DOCUMENTS_REVIEWED=true` registre que un abogado los revisó. El registro exige aceptarlos; la versión aceptada (`legal.version`) y la hora se guardan en la cuenta. Un aviso de cookies pregunta antes de usar cualquier almacenamiento opcional del navegador (hoy solo el idioma recordado en el dispositivo), y una señal Global Privacy Control cuenta como rechazo. La fuente Public Sans la sirve la propia aplicación, así que las páginas no cargan nada de terceros. La página de inicio muestra ilustraciones SVG, vistas previas del producto dibujadas con datos sintéticos, imágenes decorativas generadas con IA (`public/images/`) y capturas de la aplicación (`public/images/screenshots/`, que se regeneran con `E2E_BASE_URL=<servidor de QA> node scripts/capture-screenshots.mjs` contra una base de QA con datos sintéticos). Las secciones se animan con AOS al aparecer en pantalla, salvo cuando el visitante prefiere menos movimiento.
+
 ### Idiomas
 
 La aplicación web, los mensajes de la API, los correos y los resúmenes con IA están disponibles en inglés (el idioma predeterminado), portugués de Brasil, español, chino simplificado, chino tradicional, japonés y coreano.
@@ -176,7 +179,7 @@ Versiones instaladas el 2026-11-23. Las restricciones están en `composer.json` 
 | Facturación | Stripe mediante Laravel Cashier 16.11 |
 | Cliente HTTP | Guzzle 8.6 (cliente HTTP de Laravel) para la API de ClinicalTrials.gov |
 | Correo | Laravel Mail y notificaciones (`MAIL_MAILER`; `log` en desarrollo local) |
-| Aplicación web | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, Public Sans (Google Fonts) |
+| Aplicación web | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3 (animaciones al desplazarse), Public Sans (servida desde `public/fonts/`) |
 | Build del front-end | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | Pruebas y calidad de PHP | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (páginas de error) |
 | Pruebas y calidad del front-end | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (sobre `@typescript/typescript6` 6.0) |
@@ -257,7 +260,7 @@ Todas las rutas están bajo `/api` y devuelven JSON. Las rutas protegidas requie
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `POST` | `/auth/register` | pública | Crea una cuenta (`locale` opcional; si no, el idioma de la solicitud); devuelve un token (201) |
+| `POST` | `/auth/register` | pública | Crea una cuenta (`locale` opcional; si no, el idioma de la solicitud); devuelve un token (201); `accept_terms` debe aceptarse |
 | `POST` | `/auth/login` | pública, 5 intentos por minuto | Token, o HTTP 401 si las credenciales no son válidas |
 | `POST` | `/auth/refresh` | token | Token nuevo |
 | `POST` | `/auth/logout` | token | Invalida el token (204) |
@@ -275,6 +278,8 @@ Todas las rutas están bajo `/api` y devuelven JSON. Las rutas protegidas requie
 | `GET` | `/alerts/{id}/matches` | propietario, miembros del equipo | Estudios que coincidieron |
 | `GET` | `/plans` | pública | Free, Pro AI y Team AI con precios en USD y funciones |
 | `GET` | `/digests/samples` | pública | Dos ediciones de resumen de ejemplo con datos sintéticos |
+| `GET` | `/registries` | pública | Registros de los que se pueden importar estudios, con licencia, atribución y enlace a sus términos |
+| `GET` | `/legal` | pública | Datos del operador, versión y estado de revisión de los documentos legales |
 | `GET` | `/digests`, `/digests/{id}` | correo confirmado; destinatario o miembro del equipo | Ediciones de resúmenes (`?team_id=` para un equipo) y un informe con su contenido |
 | `GET` `POST` | `/teams` | correo confirmado | Sus equipos; crear uno (Team AI) |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | miembro (lectura), propietario (modificar, eliminar) | Un equipo con sus miembros |

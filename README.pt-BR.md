@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Auditoria dos pacotes" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/cobran%C3%A7a-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@ Cada registro guarda a sua origem (`source`) e o seu identificador nela (`source
 
 Uma aplicação Vue 3 de página única servida pelo Laravel: páginas de pesquisa e de estudo, alertas com suas correspondências e configurações de digest com IA, relatórios de digest, digests de exemplo, equipes (membros, convites e buscas compartilhadas), conta e plano, e administração de usuários, planos, papéis e importações. Todas as páginas usam os utilitários do Tailwind CSS 4 e funcionam no celular: em telas pequenas, o menu e os filtros da busca abrem como painéis.
 
+Visitantes veem um site público: início (`/`), preços (`/pricing`, lidos da tabela de planos), fontes de dados (`/sources`: cada registro de onde estudos podem ser importados, com licença e atribuição), termos de uso (`/terms`), política de privacidade (`/privacy`) e política de cookies (`/cookies`), em todos os idiomas. Os documentos legais têm seções para UE/EEE, Reino Unido, Brasil, Estados Unidos, Canadá, Japão, Coreia do Sul, China continental, Taiwan e América Latina hispanófona. Eles nomeiam o operador a partir das configurações `LEGAL_*` (veja `config/legal.php`) e mostram um aviso de rascunho até que `LEGAL_DOCUMENTS_REVIEWED=true` registre a revisão por um advogado. O cadastro exige aceitá-los; a versão aceita (`legal.version`) e o horário ficam gravados na conta. Um banner de cookies pergunta antes de usar qualquer armazenamento opcional no navegador (hoje só o idioma lembrado no dispositivo), e um sinal Global Privacy Control vale como recusa. A fonte Public Sans é servida pela própria aplicação, então as páginas não carregam nada de terceiros. A página inicial mostra ilustrações SVG, prévias do produto desenhadas com dados sintéticos, imagens decorativas geradas por IA (`public/images/`) e capturas de tela do app (`public/images/screenshots/`, refeitas com `E2E_BASE_URL=<servidor de QA> node scripts/capture-screenshots.mjs` contra um banco de QA com dados sintéticos). As seções animam com AOS ao entrar na tela, exceto quando o visitante prefere menos movimento.
+
 ### Idiomas
 
 A aplicação web, as mensagens da API, os e-mails e os digests com IA estão disponíveis em inglês (o padrão), português do Brasil, espanhol, chinês simplificado, chinês tradicional, japonês e coreano.
@@ -176,7 +179,7 @@ Versões instaladas em 23/11/2026. As restrições de versão estão em `compose
 | Cobrança | Stripe pelo Laravel Cashier 16.11 |
 | Cliente HTTP | Guzzle 8.6 (cliente HTTP do Laravel) para a API do ClinicalTrials.gov |
 | E-mail | Laravel Mail e notificações (`MAIL_MAILER`; `log` no desenvolvimento local) |
-| Aplicação web | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, Public Sans (Google Fonts) |
+| Aplicação web | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3 (animações de rolagem), Public Sans (servida de `public/fonts/`) |
 | Build do front-end | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | Testes e qualidade do PHP | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (páginas de erro) |
 | Testes e qualidade do front-end | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (com `@typescript/typescript6` 6.0) |
@@ -257,7 +260,7 @@ Todas as rotas ficam em `/api` e respondem em JSON. Rotas protegidas exigem `Aut
 
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
-| `POST` | `/auth/register` | público | Cria uma conta (`locale` opcional, senão o idioma da requisição); devolve um token (201) |
+| `POST` | `/auth/register` | público | Cria uma conta (`locale` opcional, senão o idioma da requisição); devolve um token (201); `accept_terms` deve ser aceito |
 | `POST` | `/auth/login` | público, 5 tentativas por minuto | Token, ou HTTP 401 para credenciais inválidas |
 | `POST` | `/auth/refresh` | token | Novo token |
 | `POST` | `/auth/logout` | token | Invalida o token (204) |
@@ -275,6 +278,8 @@ Todas as rotas ficam em `/api` e respondem em JSON. Rotas protegidas exigem `Aut
 | `GET` | `/alerts/{id}/matches` | dono, membros da equipe | Estudos que corresponderam |
 | `GET` | `/plans` | público | Free, Pro AI e Team AI com preços em USD e recursos |
 | `GET` | `/digests/samples` | público | Duas edições de digest de exemplo com dados sintéticos |
+| `GET` | `/registries` | público | Registros de onde estudos podem ser importados, com licença, atribuição e link dos termos |
+| `GET` | `/legal` | público | Dados do operador, versão e status de revisão dos documentos legais |
 | `GET` | `/digests`, `/digests/{id}` | e-mail confirmado; destinatário ou membro da equipe | Edições de digest (`?team_id=` para uma equipe) e um relatório com o conteúdo |
 | `GET` `POST` | `/teams` | e-mail confirmado | Suas equipes; cria uma (Team AI) |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | membro (leitura), dono (alteração, exclusão) | Uma equipe com seus membros |

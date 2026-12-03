@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Packages audit" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/billing-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@
 
 Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 페이지, 일치 항목과 AI 다이제스트 설정이 있는 알림, AI 다이제스트 보고서, 샘플 다이제스트, 팀(구성원, 초대, 공유 검색), 계정 및 요금제, 그리고 사용자·요금제·역할·가져오기 관리를 포함합니다. 모든 페이지는 Tailwind CSS 4 유틸리티로 스타일이 지정되어 있으며 휴대폰에서도 동작합니다. 작은 화면에서는 메뉴와 검색 필터가 패널로 열립니다.
 
+방문자는 공개 웹사이트를 볼 수 있습니다: 홈(`/`), 요금(`/pricing`, 요금제 테이블에서 읽음), 데이터 출처(`/sources`: 연구를 가져올 수 있는 각 등록처와 그 라이선스 및 출처 표시), 이용약관(`/terms`), 개인정보 처리방침(`/privacy`), 쿠키 정책(`/cookies`)이며 모든 언어로 제공됩니다. 법적 문서에는 EU/EEA, 영국, 브라질, 미국, 캐나다, 일본, 한국, 중국 본토, 대만, 스페인어권 라틴아메리카에 대한 절이 있습니다. 운영자 정보는 `LEGAL_*` 설정(`config/legal.php` 참조)에서 가져오며, `LEGAL_DOCUMENTS_REVIEWED=true`로 변호사 검토가 기록될 때까지 초안 안내가 표시됩니다. 가입 시 이 문서에 동의해야 하며, 동의한 버전(`legal.version`)과 시각이 계정에 저장됩니다. 쿠키 배너는 선택적 브라우저 저장소(현재는 기기에 기억하는 언어뿐)를 사용하기 전에 동의를 구하며, Global Privacy Control 신호는 거부로 처리됩니다. Public Sans 글꼴은 앱이 직접 제공하므로 페이지는 제3자로부터 아무것도 불러오지 않습니다. 홈페이지에는 SVG 일러스트, 합성 데이터로 그린 제품 미리보기, AI로 생성한 장식 이미지(`public/images/`), 앱 스크린샷(`public/images/screenshots/`, 합성 데이터를 넣은 QA 데이터베이스를 대상으로 `E2E_BASE_URL=<QA 서버> node scripts/capture-screenshots.mjs`로 다시 생성)을 보여 줍니다. 각 섹션은 화면에 들어올 때 AOS로 애니메이션되며, 방문자가 동작 줄이기를 선호하면 움직이지 않습니다.
+
 ### 언어
 
 웹 앱, API 메시지, 이메일, AI 다이제스트는 영어(기본값), 브라질 포르투갈어, 스페인어, 중국어 간체, 중국어 번체, 일본어, 한국어로 제공됩니다.
@@ -176,7 +179,7 @@ Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 �
 | 결제 | Laravel Cashier 16.11을 통한 Stripe |
 | HTTP 클라이언트 | ClinicalTrials.gov API용 Guzzle 8.6 (Laravel HTTP 클라이언트) |
 | 이메일 | Laravel Mail 및 알림 (`MAIL_MAILER`, 로컬 개발에서는 `log`) |
-| 웹 앱 | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, Public Sans (Google Fonts) |
+| 웹 앱 | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3(스크롤 애니메이션), Public Sans(`public/fonts/`에서 제공) |
 | 프런트엔드 빌드 | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | PHP 테스트 및 품질 | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (오류 페이지) |
 | 프런트엔드 테스트 및 품질 | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (`@typescript/typescript6` 6.0 기반) |
@@ -257,7 +260,7 @@ AI_MODEL=...                            # a model name the provider accepts
 
 | 메서드 | 경로 | 접근 권한 | 설명 |
 |---|---|---|---|
-| `POST` | `/auth/register` | 공개 | 계정 생성(선택 사항인 `locale`, 없으면 요청 언어). 토큰 반환(201) |
+| `POST` | `/auth/register` | 공개 | 계정 생성(선택 사항인 `locale`, 없으면 요청 언어). 토큰 반환(201). `accept_terms` 동의 필수 |
 | `POST` | `/auth/login` | 공개, 분당 5회 시도 | 토큰, 잘못된 자격 증명이면 HTTP 401 |
 | `POST` | `/auth/refresh` | 토큰 | 새 토큰 |
 | `POST` | `/auth/logout` | 토큰 | 토큰 무효화(204) |
@@ -275,6 +278,8 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` | `/alerts/{id}/matches` | 소유자, 팀 구성원 | 일치한 연구 |
 | `GET` | `/plans` | 공개 | USD 가격과 기능이 포함된 Free, Pro AI, Team AI |
 | `GET` | `/digests/samples` | 공개 | 합성 데이터로 만든 샘플 다이제스트 회차 두 개 |
+| `GET` | `/registries` | 공개 | 연구를 가져올 수 있는 등록처(라이선스, 출처 표시, 약관 링크 포함) |
+| `GET` | `/legal` | 공개 | 운영자 정보, 법적 문서의 버전 및 검토 상태 |
 | `GET` | `/digests`, `/digests/{id}` | 이메일 확인 완료, 수신자 또는 팀 구성원 | 다이제스트 회차(팀은 `?team_id=`)와 내용이 담긴 보고서 |
 | `GET` `POST` | `/teams` | 이메일 확인 완료 | 내 팀 목록, 팀 생성(Team AI) |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | 구성원(조회), 소유자(변경, 삭제) | 구성원을 포함한 팀 |

@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Packages audit" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/billing-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@
 
 Laravel が配信する Vue 3 のシングルページアプリです。検索ページと試験ページ、一致した試験と AI ダイジェストの設定を含むアラート、AI ダイジェストのレポート、サンプルダイジェスト、チーム（メンバー、招待、共有検索）、アカウントとプラン、そしてユーザー・プラン・ロール・インポートの管理画面を備えています。すべてのページは Tailwind CSS 4 のユーティリティで組まれており、スマートフォンでも使えます。小さな画面では、メニューと検索フィルターがパネルとして開きます。
 
+訪問者は公開サイトを閲覧できます：ホーム（`/`）、料金（`/pricing`、プランテーブルから取得）、データソース（`/sources`：試験をインポートできる各登録簿とそのライセンスおよび帰属表示）、利用規約（`/terms`）、プライバシーポリシー（`/privacy`）、Cookie ポリシー（`/cookies`）で、すべての言語に対応します。法的文書には EU/EEA、英国、ブラジル、米国、カナダ、日本、韓国、中国本土、台湾、スペイン語圏ラテンアメリカの節があります。運営者の情報は `LEGAL_*` 設定（`config/legal.php` を参照）から表示され、`LEGAL_DOCUMENTS_REVIEWED=true` で弁護士の確認が記録されるまで草案である旨が表示されます。登録時にはこれらへの同意が必要で、同意したバージョン（`legal.version`）と日時がアカウントに保存されます。Cookie バナーは任意のブラウザストレージ（現在は端末に記憶する言語のみ）を使う前に同意を求め、Global Privacy Control シグナルは拒否として扱われます。Public Sans フォントはアプリ自身が配信するため、ページは第三者から何も読み込みません。 ホームページには SVG イラスト、架空のデータで描いた製品プレビュー、AI で生成した装飾画像（`public/images/`）、アプリのスクリーンショット（`public/images/screenshots/`。架空のデータを入れた QA データベースに対して `E2E_BASE_URL=<QA サーバー> node scripts/capture-screenshots.mjs` で再生成）を表示します。各セクションは画面に入ると AOS でアニメーションしますが、訪問者が視差効果を減らす設定にしている場合は動きません。
+
 ### 言語
 
 Web アプリ、API メッセージ、メール、AI ダイジェストは、英語（既定）、ブラジルポルトガル語、スペイン語、簡体字中国語、繁体字中国語、日本語、韓国語で利用できます。
@@ -176,7 +179,7 @@ Web アプリ、API メッセージ、メール、AI ダイジェストは、英
 | 課金 | Laravel Cashier 16.11 経由の Stripe |
 | HTTP クライアント | ClinicalTrials.gov API 用の Guzzle 8.6（Laravel HTTP クライアント） |
 | メール | Laravel Mail と通知（`MAIL_MAILER`、ローカル開発では `log`） |
-| Web アプリ | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、Public Sans（Google Fonts） |
+| Web アプリ | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（スクロールアニメーション）、Public Sans（`public/fonts/` から配信） |
 | フロントエンドのビルド | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP のテストと品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（エラーページ） |
 | フロントエンドのテストと品質 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（`@typescript/typescript6` 6.0 上で実行） |
@@ -257,7 +260,7 @@ AI_MODEL=...                            # a model name the provider accepts
 
 | メソッド | ルート | アクセス | 説明 |
 |---|---|---|---|
-| `POST` | `/auth/register` | 公開 | アカウントを作成（`locale` は任意、省略時はリクエストの言語）。トークンを返す（201） |
+| `POST` | `/auth/register` | 公開 | アカウントを作成（`locale` は任意、省略時はリクエストの言語）。トークンを返す（201）。`accept_terms` への同意が必須 |
 | `POST` | `/auth/login` | 公開、1分あたり5回まで | トークン、または認証情報が無効な場合は HTTP 401 |
 | `POST` | `/auth/refresh` | トークン | 新しいトークン |
 | `POST` | `/auth/logout` | トークン | トークンを無効化（204） |
@@ -275,6 +278,8 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` | `/alerts/{id}/matches` | オーナー、チームメンバー | 一致した試験 |
 | `GET` | `/plans` | 公開 | Free、Pro AI、Team AI と USD 価格および機能 |
 | `GET` | `/digests/samples` | 公開 | 合成データによる2つのサンプルダイジェスト配信回 |
+| `GET` | `/registries` | 公開 | 試験をインポートできる登録簿（ライセンス、帰属表示、規約へのリンク付き） |
+| `GET` | `/legal` | 公開 | 運営者の情報、法的文書のバージョンと確認状況 |
 | `GET` | `/digests`, `/digests/{id}` | 確認済みメール。受信者またはチームメンバー | ダイジェストの配信回（チームの場合は `?team_id=`）と、その内容を含むレポート |
 | `GET` `POST` | `/teams` | 確認済みメール | 自分のチーム。チームを作成（Team AI） |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | メンバー（閲覧）、オーナー（変更、削除） | メンバーを含むチーム |

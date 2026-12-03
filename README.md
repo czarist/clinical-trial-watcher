@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Packages audit" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/billing-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@ Each record keeps its registry (`source`) and its identifier there (`source_id`)
 
 A Vue 3 single-page app served by Laravel: search and study pages, alerts with their matches and AI digest settings, AI digest reports, sample digests, teams (members, invitations and shared searches), account and plan, and administration of users, plans, roles and imports. Every page is styled with Tailwind CSS 4 utilities and works on phones: the menu and the search filters open as panels on small screens.
 
+Visitors see a public website: home (`/`), pricing (`/pricing`, read from the plans table), data sources (`/sources`: every registry studies can be imported from, with its licence and attribution), terms of use (`/terms`), privacy policy (`/privacy`) and cookie policy (`/cookies`), in every language. The legal documents have sections for the EU/EEA, the United Kingdom, Brazil, the United States, Canada, Japan, South Korea, mainland China, Taiwan and Spanish-speaking Latin America. They name the operator from the `LEGAL_*` settings (see `config/legal.php`) and show a draft notice until `LEGAL_DOCUMENTS_REVIEWED=true` records that a lawyer reviewed them. Registration requires accepting them; the accepted version (`legal.version`) and time are stored on the account. A cookie banner asks before any optional browser storage is used (today only the language remembered on the device), and a Global Privacy Control signal counts as a refusal. The Public Sans font is served by the app itself, so pages load nothing from third parties. The home page shows SVG illustrations, product previews drawn with synthetic data, AI-generated decorative images (`public/images/`) and screenshots of the app (`public/images/screenshots/`, refreshed with `E2E_BASE_URL=<QA server> node scripts/capture-screenshots.mjs` against a QA database seeded with synthetic data). Sections animate with AOS as they scroll into view, except when the visitor prefers reduced motion.
+
 ### Languages
 
 The web app, API messages, emails and AI digests are available in English (the default), Brazilian Portuguese, Spanish, Simplified Chinese, Traditional Chinese, Japanese and Korean.
@@ -176,7 +179,7 @@ Versions installed on 2026-11-23. Constraints are in `composer.json` and `packag
 | Billing | Stripe through Laravel Cashier 16.11 |
 | HTTP client | Guzzle 8.6 (Laravel HTTP client) for the ClinicalTrials.gov API |
 | Email | Laravel Mail and notifications (`MAIL_MAILER`; `log` in local development) |
-| Web app | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, Public Sans (Google Fonts) |
+| Web app | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3 (scroll animations), Public Sans (served from `public/fonts/`) |
 | Front-end build | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | PHP tests and quality | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (error pages) |
 | Front-end tests and quality | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (on `@typescript/typescript6` 6.0) |
@@ -257,7 +260,7 @@ All routes are under `/api` and return JSON. Protected routes need `Authorizatio
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| `POST` | `/auth/register` | public | Create an account (optional `locale`, else the request language); returns a token (201) |
+| `POST` | `/auth/register` | public | Create an account (optional `locale`, else the request language); returns a token (201); `accept_terms` must be accepted |
 | `POST` | `/auth/login` | public, 5 attempts per minute | Token, or HTTP 401 for invalid credentials |
 | `POST` | `/auth/refresh` | token | New token |
 | `POST` | `/auth/logout` | token | Invalidate the token (204) |
@@ -275,6 +278,8 @@ All routes are under `/api` and return JSON. Protected routes need `Authorizatio
 | `GET` | `/alerts/{id}/matches` | owner, team members | Studies that matched |
 | `GET` | `/plans` | public | Free, Pro AI and Team AI with USD prices and features |
 | `GET` | `/digests/samples` | public | Two sample digest editions with synthetic data |
+| `GET` | `/registries` | public | Registries studies can be imported from, with licence, attribution and terms link |
+| `GET` | `/legal` | public | Operator details, version and review status of the legal documents |
 | `GET` | `/digests`, `/digests/{id}` | confirmed email; recipient or team member | Digest editions (`?team_id=` for a team) and a report with its content |
 | `GET` `POST` | `/teams` | confirmed email | Your teams; create one (Team AI) |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | member (read), owner (change, delete) | A team with its members |

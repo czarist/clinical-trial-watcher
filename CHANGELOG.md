@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Public website for visitors, in all seven languages: home page, pricing (read from `GET /api/plans`), data sources (new public `GET /api/registries`, which lists only the registries studies can be imported from today, with licence, attribution and terms), and the terms of use, privacy policy and cookie policy. The legal documents have sections for the EU/EEA, the United Kingdom, Brazil, the United States, Canada, Japan, South Korea, mainland China, Taiwan and Spanish-speaking Latin America, name the operator from the `LEGAL_*` settings (new public `GET /api/legal`), and show a draft notice until `LEGAL_DOCUMENTS_REVIEWED=true`. `/` now shows the home page to everyone (it used to redirect to `/search`); signed-in users get a link to open the app.
+- Website visuals: SVG illustrations, product previews drawn with synthetic data (search results with the status track and an alert email), AI-generated decorative images, screenshots of the app captured from a QA database by `scripts/capture-screenshots.mjs`, more Font Awesome icons, and AOS (Animate On Scroll, new `aos` dependency) for section transitions on the website and inside the app (page titles, panels and list items), off when the visitor prefers reduced motion.
+- Cookie banner and preferences page: optional browser storage (the language remembered on the device) is written only after consent, refusing removes it, and a Global Privacy Control signal counts as a refusal.
+
+### Changed
+
+- Registration requires accepting the terms of use and privacy policy (`accept_terms`); the accepted version and time are stored on the user (new migration).
+- The Public Sans font is served from `public/fonts/` instead of Google Fonts.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

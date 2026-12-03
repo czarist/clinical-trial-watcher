@@ -289,9 +289,54 @@ Verification and documentation
 
 Live verification on 2026-12-01: CI on main (run 46685531942) passed the PHP suite (587 tests, 3875 assertions), the three independent 80% coverage gates (line 94.19%, 8062/8559; method 81.20%, 998/1229; class 90.74%, 245/270), Vitest (17 tests), `npm run test:coverage` (17 tests), the type check, the production build and 11 Playwright journeys. A local `registries:check-health` from the app container verified ClinicalTrials.gov (HTTP 200, JSON), CTIS (HTTP 200, JSON), ISRCTN (HTTP 200, XML, valid empty result) and REec (HTTP 200, JSON, valid empty result). EUCTR, DRKS, ReBEC, RENIS, TFDA, PPB Kenya, EDA Egypt and MOZ Ukraine were blocked before any request because `REGISTRY_CONTACT` is not set. Health Canada was blocked by connectivity: the request timed out after 60 seconds with no bytes received. The scheduled registry health run 46645517084 (12:22 UTC) verified only ClinicalTrials.gov. CTIS, ISRCTN, REec and Health Canada failed before HTTP because the job copied `.env.example` (`CACHE_STORE=redis`, `REDIS_HOST=redis`) and has no Redis service; the runner classified that DNS failure as parsing. The same eight registries were blocked there because the `REGISTRY_CONTACT` secret was empty. The job now sets `CACHE_STORE=array`; GitHub Actions has not run that correction. The performance workflow is configured for Mondays at 05:00 UTC and `workflow_dispatch`. Actions has not run it. Its server now stays in the k6 step (`php artisan serve --no-reload`), and that correction has not been run either. An earlier local k6 run (10 VUs, 30 seconds) recorded p95 17.51 s and 24.39% request failures, so the baseline is not healthy. Playwright also passed locally against a disposable QA database (`clinical_saas_e2e`, `APP_ENV=testing`, `php artisan serve --no-reload`). After the Symfony 8.1 patch, CI (run 46700146269), Packages (run 46700146112) and Security (run 46700146046) passed on main; `composer audit` and `npm audit` reported no vulnerabilities.
 
+### Stage 10. Public website
+
+Objective: explain the product to visitors before they sign up, publish the terms of use, privacy policy and cookie policy, and let visitors choose which optional browser storage is used. The pages are routes of the Vue app, in all seven languages.
+
+Layout and navigation
+
+- [X] Public layout for visitors: a header (home, pricing, data sources, sign in, create account, language) and a footer (terms, privacy, cookie preferences, the notice that registry data is not medical advice). Signed-in users keep the app header and reach the same pages from the footer.
+- [X] `/` shows the home page to everyone (signed-in users get a link to open the app); the login stays at `/login`.
+
+Pages
+
+- [X] Home: what the product does, how search, alerts and digests work, the registries covered, the statement that registry data is not medical advice or an eligibility decision, and calls to create an account and see the sample digests.
+- [X] Pricing (`/pricing`): Free, Pro AI and Team AI read from `GET /api/plans` (no prices in the web app), what each includes, and a link to the sample digests.
+- [X] Data sources (`/sources`): the active registries with licence, attribution and terms link, from a new public endpoint `GET /api/registries` that exposes only public review fields (no settings, contacts or run errors).
+- [X] Terms of use (`/terms`) and privacy policy (`/privacy`), dated and versioned, with sections for the EU/EEA (GDPR, ePrivacy), the United Kingdom (UK GDPR, PECR), Brazil (LGPD), the United States (CCPA/CPRA and other state laws), Canada (PIPEDA), Japan (APPI), South Korea (PIPA), mainland China (PIPL), Taiwan (PDPA) and Spanish-speaking Latin America (for example Mexico's LFPDPPP and Argentina's Law 25,326).
+- [X] Operator details (legal name, address, contact, data protection contact, representatives) read from `config/legal.php` (`LEGAL_*`), never hard-coded; the documents show a draft notice until `LEGAL_DOCUMENTS_REVIEWED` confirms a lawyer reviewed them.
+- [X] Cookie policy and preferences (`/cookies` and a first-visit banner): every cookie and browser storage item listed; essential items (sign-in token, session and XSRF cookies) always on; optional items stored only after consent; the choice changeable from the footer; a Global Privacy Control signal treated as a refusal.
+- [X] Public Sans served from the app's own files instead of Google Fonts, so no visitor data reaches a third party before consent.
+- [X] Registration links to the terms and privacy policy and requires accepting them; the accepted version and time are stored on the user (new migration).
+
+Verification and documentation
+
+- [X] Tests: the public registries endpoint (no sign-in, only public fields), registration acceptance and the stored version, every key in every language (including the legal documents), consent storage and public routes in Vitest, and a Playwright journey for a visitor (home, pricing, cookie banner, registration).
+- [X] READMEs, changelog and agent guide updated.
+
+Verification on 2026-12-02: the full PHP suite passed (590 tests, 3898 assertions), Vitest passed 25 tests (including the structure and placeholders of the legal documents in all seven languages and the consent rules), the type check and the production build passed, and Playwright passed 13 journeys against a disposable QA database (`clinical_saas_e2e`). The legal texts are drafts: they still need a lawyer's review and the operator's `LEGAL_*` details before launch.
+
+### Stage 11. Website visuals
+
+Objective: show the product on the public website with images and gentle motion, without loading anything from third parties.
+
+- [X] AOS (Animate On Scroll) for section transitions, initialised once, refreshed on page changes and turned off when the visitor prefers reduced motion.
+- [X] AOS also inside the app: page titles, panels, forms and list items (search results, alerts, digests, teams, plans) fade in; tables are animated as a whole section.
+- [X] SVG illustrations in the brand palette (ink and mint) for the home hero and sections, following light and dark mode.
+- [X] Product previews drawn in code with synthetic data (search results with the status track, an alert email and an AI digest), translated with the rest of the interface.
+- [X] Real screenshots of the app with synthetic data, captured by a script from the QA environment and stored in `public/images/screenshots/`.
+- [X] AI-generated decorative images (no patients, clinicians or treatments) stored in `public/images/`.
+- [X] Font Awesome icons for the home, pricing and data source sections.
+- [X] Tests and documentation updated.
+
+Verification on 2026-12-02: Vitest passed 27 tests (including AOS start-up and reduced motion), the type check and the production build passed, Playwright passed 13 journeys against `clinical_saas_e2e` (the visitor journey checks that every website picture loads), and the home page was reviewed in light and dark mode with and without reduced motion.
+
 ## Next steps
 
 Found while building the stages above.
+
+- [ ] Self-service account deletion and data export. Until then the privacy policy tells users to send these requests by email.
+- [ ] Legal review of the terms of use, privacy policy and cookie policy for the operator, then set the `LEGAL_*` details and `LEGAL_DOCUMENTS_REVIEWED=true`. Ask the lawyer in particular whether users in mainland China need a separate consent to the overseas transfer at registration (PIPL Articles 38 and 39) and whether Korean users need itemized consents (PIPA), which would add checkboxes to the registration form.
 
 - [ ] Test the billing flows against Stripe test mode (checkout, swap, cancellation, webhooks). Automated tests use a fake gateway and Cashier's webhook handler without Stripe.
 - [ ] Switch the Redis client from Predis to the phpredis extension once a phpredis release builds on PHP 8.6 (installed with PIE, since PHP 8.6 images no longer include PECL).

@@ -22,6 +22,7 @@
   <a href="https://github.com/czarist/clinical-trial-watcher/actions/workflows/packages.yml"><img alt="Packages audit" src="https://img.shields.io/github/actions/workflow/status/czarist/clinical-trial-watcher/packages.yml?branch=main&label=packages&logo=dependabot&logoColor=white&style=flat-square"></a>
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="Font Awesome 7" src="https://img.shields.io/badge/Font%20Awesome-7-538DD7?style=flat-square&logo=fontawesome&logoColor=white">
+  <img alt="AOS 2.3" src="https://img.shields.io/badge/AOS-2.3-1E88E5?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJsNyA3aC00djZIOVY5SDV6Ii8%2BPHJlY3QgZmlsbD0iI2ZmZiIgeD0iNSIgeT0iMTciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyIiByeD0iMSIgb3BhY2l0eT0iLjciLz48cmVjdCBmaWxsPSIjZmZmIiB4PSI3IiB5PSIyMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iMS41IiByeD0iLjc1IiBvcGFjaXR5PSIuNCIvPjwvc3ZnPg%3D%3D">
   <img alt="Vite 8.3.8" src="https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="Stripe" src="https://img.shields.io/badge/billing-Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
@@ -150,6 +151,8 @@
 
 由 Laravel 提供的 Vue 3 單頁應用程式：搜尋與研究頁面、提醒及其符合項目與 AI 摘要設定、AI 摘要報告、摘要範例、團隊（成員、邀請及共用搜尋）、帳戶與方案，以及使用者、方案、角色與匯入的管理功能。所有頁面都使用 Tailwind CSS 4 工具類，並支援手機：在小螢幕上，選單與搜尋篩選會以面板形式開啟。
 
+訪客可以看到公開網站：首頁（`/`）、價格（`/pricing`，讀取自方案資料表）、資料來源（`/sources`：可匯入研究的每個登錄庫及其授權條款與出處標示）、使用條款（`/terms`）、隱私權政策（`/privacy`）及 Cookie 政策（`/cookies`），提供所有語言版本。法律文件包含歐盟/歐洲經濟區、英國、巴西、美國、加拿大、日本、南韓、中國大陸、台灣及西語系拉丁美洲的章節。文件中的營運者資訊來自 `LEGAL_*` 設定（見 `config/legal.php`），在 `LEGAL_DOCUMENTS_REVIEWED=true` 記錄律師已審閱之前會顯示草稿提示。註冊時必須同意這些文件，同意的版本（`legal.version`）及時間會儲存在帳戶中。Cookie 橫幅會在使用任何選用的瀏覽器儲存之前徵求同意（目前僅為在裝置上記住的語言），Global Privacy Control 訊號視為拒絕。Public Sans 字型由應用程式本身提供，頁面不會從第三方載入任何內容。 首頁顯示 SVG 插圖、以虛構資料繪製的產品預覽、AI 生成的裝飾圖片（`public/images/`）及應用程式截圖（`public/images/screenshots/`，可針對填入虛構資料的 QA 資料庫執行 `E2E_BASE_URL=<QA 伺服器> node scripts/capture-screenshots.mjs` 重新產生）。各區塊在捲動進入畫面時以 AOS 呈現動畫，訪客偏好減少動態效果時除外。
+
 ### 語言
 
 網頁應用程式、API 訊息、電子郵件及 AI 摘要提供英文（預設）、巴西葡萄牙文、西班牙文、簡體中文、繁體中文、日文及韓文。
@@ -176,7 +179,7 @@
 | 計費 | Stripe，透過 Laravel Cashier 16.11 |
 | HTTP 用戶端 | Guzzle 8.6（Laravel HTTP 用戶端），用於 ClinicalTrials.gov API |
 | 電子郵件 | Laravel Mail 及通知（`MAIL_MAILER`；本機開發時為 `log`） |
-| 網頁應用程式 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、Public Sans（Google Fonts） |
+| 網頁應用程式 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（捲動動畫）、Public Sans（由 `public/fonts/` 提供） |
 | 前端建置 | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP 測試與品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（錯誤頁面） |
 | 前端測試與品質 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（執行於 `@typescript/typescript6` 6.0） |
@@ -257,7 +260,7 @@ AI_MODEL=...                            # a model name the provider accepts
 
 | 方法 | 路由 | 存取權限 | 說明 |
 |---|---|---|---|
-| `POST` | `/auth/register` | 公開 | 建立帳戶（可選填 `locale`，否則使用請求的語言）；回傳權杖（201） |
+| `POST` | `/auth/register` | 公開 | 建立帳戶（可選填 `locale`，否則使用請求的語言）；回傳權杖（201）；必須同意 `accept_terms` |
 | `POST` | `/auth/login` | 公開，每分鐘 5 次嘗試 | 回傳權杖，帳密無效時回傳 HTTP 401 |
 | `POST` | `/auth/refresh` | 權杖 | 新權杖 |
 | `POST` | `/auth/logout` | 權杖 | 使權杖失效（204） |
@@ -275,6 +278,8 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` | `/alerts/{id}/matches` | 擁有者、團隊成員 | 符合的研究 |
 | `GET` | `/plans` | 公開 | Free、Pro AI 及 Team AI，含美元價格及功能 |
 | `GET` | `/digests/samples` | 公開 | 兩期使用虛構資料的摘要範例 |
+| `GET` | `/registries` | 公開 | 可匯入研究的登錄庫，含授權條款、出處標示及條款連結 |
+| `GET` | `/legal` | 公開 | 營運者資訊、法律文件的版本及審閱狀態 |
 | `GET` | `/digests`, `/digests/{id}` | 已確認電子郵件；收件者或團隊成員 | 摘要各期（團隊使用 `?team_id=`）及含內容的報告 |
 | `GET` `POST` | `/teams` | 已確認電子郵件 | 您的團隊；建立團隊（Team AI） |
 | `GET` `PATCH` `DELETE` | `/teams/{id}` | 成員（讀取）、擁有者（變更、刪除） | 團隊及其成員 |
