@@ -26,6 +26,8 @@ final class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'locale' => ['sometimes', 'string', Rule::enum(Locale::class)],
+            // The terms of use and privacy policy shown on the registration page.
+            'accept_terms' => ['accepted'],
         ];
     }
 

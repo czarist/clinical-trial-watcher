@@ -70,6 +70,7 @@ final class BillingTest extends TestCase
             'email' => 'new@example.com',
             'password' => 'a-long-password-123',
             'password_confirmation' => 'a-long-password-123',
+            'accept_terms' => true,
         ])->assertCreated();
 
         $user = User::where('email', 'new@example.com')->sole();

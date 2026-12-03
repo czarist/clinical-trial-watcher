@@ -69,7 +69,7 @@ final class LocalizationTest extends TestCase
     public function test_registration_stores_the_chosen_language_or_the_request_language(): void
     {
         Notification::fake();
-        $password = ['password' => 'secret-password-1', 'password_confirmation' => 'secret-password-1'];
+        $password = ['password' => 'secret-password-1', 'password_confirmation' => 'secret-password-1', 'accept_terms' => true];
 
         $this->postJson('/api/auth/register', ['name' => 'Kim', 'email' => 'kim@example.com', ...$password], ['Accept-Language' => 'ko-KR'])
             ->assertCreated()

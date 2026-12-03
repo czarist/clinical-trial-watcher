@@ -170,6 +170,7 @@ return [
         'password_confirmation' => '確認密碼',
         'token' => '權杖',
         'locale' => '語言',
+        'accept_terms' => '接受條款',
         'criteria' => '搜尋條件',
         'frequency' => '頻率',
         'notify_status_changes' => '狀態變更通知',

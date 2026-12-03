@@ -170,6 +170,7 @@ return [
         'password_confirmation' => '비밀번호 확인',
         'token' => '토큰',
         'locale' => '언어',
+        'accept_terms' => '이용약관 동의',
         'criteria' => '검색 조건',
         'frequency' => '빈도',
         'notify_status_changes' => '상태 변경 알림',

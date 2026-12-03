@@ -170,6 +170,7 @@ return [
         'password_confirmation' => '确认密码',
         'token' => '令牌',
         'locale' => '语言',
+        'accept_terms' => '接受条款',
         'criteria' => '搜索条件',
         'frequency' => '频率',
         'notify_status_changes' => '状态变更通知',

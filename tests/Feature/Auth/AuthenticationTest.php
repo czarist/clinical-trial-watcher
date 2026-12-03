@@ -132,6 +132,7 @@ final class AuthenticationTest extends TestCase
             'email' => 'new@example.com',
             'password' => 'a-long-password',
             'password_confirmation' => 'a-long-password',
+            'accept_terms' => true,
         ]);
 
         $response->assertCreated()
@@ -142,7 +143,24 @@ final class AuthenticationTest extends TestCase
         $user = User::where('email', 'new@example.com')->sole();
         $this->assertSame('Free', $user->plan->name);
         $this->assertFalse($user->onGenericTrial());
+        $this->assertSame(config('legal.version'), $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
         Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_registration_requires_accepting_the_terms(): void
+    {
+        Notification::fake();
+        $account = ['name' => 'New User', 'email' => 'new@example.com', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password'];
+
+        $this->postJson('/api/auth/register', $account)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['accept_terms']);
+        $this->postJson('/api/auth/register', [...$account, 'accept_terms' => false])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['accept_terms']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.com']);
     }
 
     public function test_profile_updates_ignore_server_managed_fields(): void

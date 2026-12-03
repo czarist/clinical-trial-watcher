@@ -170,6 +170,7 @@ return [
         'password_confirmation' => 'confirmación de contraseña',
         'token' => 'token',
         'locale' => 'idioma',
+        'accept_terms' => 'aceptación de los términos',
         'criteria' => 'criterios',
         'frequency' => 'frecuencia',
         'notify_status_changes' => 'avisos de cambio de estado',

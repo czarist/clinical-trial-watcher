@@ -170,6 +170,7 @@ return [
         'password_confirmation' => 'パスワード（確認）',
         'token' => 'トークン',
         'locale' => '言語',
+        'accept_terms' => '利用規約への同意',
         'criteria' => '検索条件',
         'frequency' => '通知頻度',
         'notify_status_changes' => 'ステータス変更の通知',

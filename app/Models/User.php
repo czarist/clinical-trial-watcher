@@ -28,6 +28,8 @@ class User extends Authenticatable implements HasLocalePreference, JWTSubject, M
         'name',
         'email',
         'locale',
+        'terms_version',
+        'terms_accepted_at',
         'password',
         'plan_id',
         'is_admin',
@@ -53,6 +55,7 @@ class User extends Authenticatable implements HasLocalePreference, JWTSubject, M
         return [
             'email_verified_at' => 'datetime',
             'locale' => Locale::class,
+            'terms_accepted_at' => 'datetime',
             'trial_ends_at' => 'datetime',
             'subscription_ends_at' => 'datetime',
             'password' => 'hashed',

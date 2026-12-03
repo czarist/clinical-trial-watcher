@@ -10,6 +10,7 @@ use App\Exceptions\InvalidCredentials;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Billing\PlanResolver;
+use App\Services\Legal\LegalInformation;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -26,6 +27,7 @@ final readonly class AuthService
         private ConnectionInterface $db,
         private Dispatcher $events,
         private PlanResolver $plans,
+        private LegalInformation $legal,
     ) {}
 
     /**
@@ -46,6 +48,7 @@ final readonly class AuthService
 
     /**
      * Creates a regular account on the Free plan (no trial) and sends the email verification link.
+     * The caller has checked that the person accepted the current terms; their version is recorded.
      *
      * @return array{0: User, 1: IssuedToken}
      */
@@ -56,6 +59,8 @@ final readonly class AuthService
                 'name' => $name,
                 'email' => $email,
                 'locale' => $locale,
+                'terms_version' => $this->legal->version(),
+                'terms_accepted_at' => now(),
                 'password' => $password,
                 'plan_id' => $this->plans->freePlan()?->id,
             ]);

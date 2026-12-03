@@ -745,6 +745,8 @@ CREATE TABLE `users` (
   `name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `locale` varchar(10) NOT NULL DEFAULT 'en',
+  `terms_version` varchar(32) DEFAULT NULL,
+  `terms_accepted_at` timestamp NULL DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
@@ -806,3 +808,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (32,'2026_11_25_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (33,'2026_11_26_000001_add_registry_source_to_clinical_trials',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (34,'2026_11_26_000002_create_clinical_trial_identifiers_and_links_tables',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (35,'2026_11_27_000001_create_registry_fetching_tables',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (36,'2026_12_02_000001_add_terms_acceptance_to_users_table',2);
