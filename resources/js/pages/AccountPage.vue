@@ -4,7 +4,8 @@ import { useRoute } from 'vue-router';
 import { api, ApiError } from '@/api/client';
 import type { Plan } from '@/api/types';
 import LanguageSelect from '@/components/LanguageSelect.vue';
-import { formatDate, formatPrice, t, type MessageKey } from '@/i18n';
+import { formatDate, t } from '@/i18n';
+import { planFeatures, planPrice } from '@/plans';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
@@ -16,20 +17,6 @@ const passwords = reactive({ current_password: '', password: '', password_confir
 const message = ref<string | null>(null);
 const error = ref<ApiError | null>(null);
 const busy = ref(false);
-
-/** What each current plan adds, in the order shown. */
-const planFeatures: Record<string, MessageKey[]> = {
-    Free: ['account.features.free.search', 'account.features.free.history', 'account.features.free.alerts'],
-    'Pro AI': ['account.features.proAi.everything', 'account.features.proAi.digests', 'account.features.proAi.languages'],
-    'Team AI': ['account.features.teamAi.everything', 'account.features.teamAi.team', 'account.features.teamAi.reports'],
-};
-
-/** "$19/month", or "$99/month per team" for the team plan, in the reader's language. */
-function priceLabel(plan: Plan): string {
-    if (plan.is_free) return formatPrice(0, plan.currency);
-    const price = formatPrice(plan.price, plan.currency);
-    return plan.name === 'Team AI' ? t('account.perTeamMonth', { price }) : t('account.perMonth', { price });
-}
 
 onMounted(async () => {
     plans.value = (await api.get<{ data: Plan[] }>('/plans')).data;
@@ -79,7 +66,7 @@ async function openPortal(): Promise<void> {
 
 <template>
     <div class="page account">
-        <h1>{{ t('account.title') }}</h1>
+        <h1 data-aos="fade-up">{{ t('account.title') }}</h1>
         <p v-if="message" class="notice" role="status">{{ message }}</p>
         <p v-if="error && Object.keys(error.errors).length === 0" class="notice error" role="alert">{{ error.message }}</p>
 
@@ -104,9 +91,9 @@ async function openPortal(): Promise<void> {
                 <button class="button secondary" type="button" :disabled="busy" @click="resendVerification">{{ t('account.resend') }}</button>
             </p>
             <ul class="my-4 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4 p-0">
-                <li v-for="plan in plans" :key="plan.id" class="rounded-panel bg-surface p-4" :class="auth.billing?.effective_plan?.id === plan.id ? 'border-2 border-mint-text' : 'border border-line'">
+                <li data-aos="fade-up" v-for="plan in plans" :key="plan.id" class="rounded-panel bg-surface p-4" :class="auth.billing?.effective_plan?.id === plan.id ? 'border-2 border-mint-text' : 'border border-line'">
                     <h3>{{ plan.name }}</h3>
-                    <p class="text-lg font-extrabold tabular-nums">{{ priceLabel(plan) }} <span v-if="!plan.is_free" class="text-sm font-normal text-muted">{{ plan.currency }}</span></p>
+                    <p class="text-lg font-extrabold tabular-nums">{{ planPrice(plan) }} <span v-if="!plan.is_free" class="text-sm font-normal text-muted">{{ plan.currency }}</span></p>
                     <ul class="mb-3 pl-4">
                         <li v-for="feature in planFeatures[plan.name] ?? []" :key="feature">{{ t(feature) }}</li>
                     </ul>
@@ -128,7 +115,7 @@ async function openPortal(): Promise<void> {
         </section>
 
         <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
-            <form class="panel stack" @submit.prevent="saveProfile">
+            <form data-aos="fade-up" class="panel stack" @submit.prevent="saveProfile">
                 <h2>{{ t('account.profile') }}</h2>
                 <div>
                     <label for="name">{{ t('common.name') }}</label>
@@ -143,7 +130,7 @@ async function openPortal(): Promise<void> {
                 <button class="button" type="submit" :disabled="busy">{{ t('account.saveProfile') }}</button>
             </form>
 
-            <form class="panel stack" @submit.prevent="savePassword">
+            <form data-aos="fade-up" class="panel stack" @submit.prevent="savePassword">
                 <h2>{{ t('account.passwordTitle') }}</h2>
                 <div>
                     <label for="current_password">{{ t('account.currentPassword') }}</label>
@@ -161,7 +148,7 @@ async function openPortal(): Promise<void> {
                 </div>
                 <button class="button" type="submit" :disabled="busy">{{ t('account.changePassword') }}</button>
             </form>
-            <section class="panel stack">
+            <section data-aos="fade-up" class="panel stack">
                 <h2>{{ t('account.languageTitle') }}</h2>
                 <LanguageSelect @changed="message = t('account.done.language')" />
                 <p class="muted">{{ t('account.languageNote') }}</p>

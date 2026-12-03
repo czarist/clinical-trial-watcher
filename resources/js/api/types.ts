@@ -12,6 +12,16 @@ export interface Paginated<T> {
 }
 
 /** A plan; prices are USD per month. */
+/** A registry studies are imported from, as shown to the public (GET /api/registries). */
+export interface PublicRegistry {
+    key: string;
+    name: string;
+    terms_url: string;
+    licence: string;
+    attribution: string | null;
+    commercial_use: boolean;
+}
+
 export interface Plan {
     id: number;
     name: string;

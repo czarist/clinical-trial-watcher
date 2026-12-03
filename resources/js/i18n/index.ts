@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef } from 'vue';
+import { allows } from '@/consent';
 import en from '@/i18n/locales/en';
 
 /**
@@ -72,12 +73,15 @@ async function load(code: LocaleCode): Promise<Messages> {
     return loader ? (await loader()).default : en;
 }
 
-/** Switches the language of the whole app and remembers it on this device. */
+/**
+ * Switches the language of the whole app. It is remembered on this device only when the
+ * visitor allowed preference storage; signed-in users also keep it on their account.
+ */
 export async function setLocale(code: LocaleCode): Promise<void> {
     catalog.value = await load(code);
     current.value = code;
     try {
-        globalThis.localStorage?.setItem(STORAGE_KEY, code);
+        if (allows('preferences')) globalThis.localStorage?.setItem(STORAGE_KEY, code);
     } catch {
         // The choice then lasts for this page only.
     }

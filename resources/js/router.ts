@@ -8,13 +8,24 @@ declare module 'vue-router' {
     interface RouteMeta {
         guest?: boolean;
         auth?: boolean;
+        /** A page of the public website: visitors see the website header. */
+        public?: boolean;
         permission?: string;
         title?: MessageKey;
     }
 }
 
 const routes: RouteRecordRaw[] = [
-    { path: '/', redirect: '/search' },
+    {
+        path: '/',
+        component: () => import('@/pages/HomePage.vue'),
+        meta: { public: true, title: 'titles.home' },
+    },
+    { path: '/pricing', component: () => import('@/pages/PricingPage.vue'), meta: { public: true, title: 'titles.pricing' } },
+    { path: '/sources', component: () => import('@/pages/SourcesPage.vue'), meta: { public: true, title: 'titles.sources' } },
+    { path: '/terms', component: () => import('@/pages/LegalPage.vue'), meta: { public: true, title: 'titles.terms' }, props: { document: 'terms' } },
+    { path: '/privacy', component: () => import('@/pages/LegalPage.vue'), meta: { public: true, title: 'titles.privacy' }, props: { document: 'privacy' } },
+    { path: '/cookies', component: () => import('@/pages/LegalPage.vue'), meta: { public: true, title: 'titles.cookies' }, props: { document: 'cookies' } },
     { path: '/login', component: () => import('@/pages/LoginPage.vue'), meta: { guest: true, title: 'titles.login' } },
     { path: '/register', component: () => import('@/pages/RegisterPage.vue'), meta: { guest: true, title: 'titles.register' } },
     { path: '/forgot-password', component: () => import('@/pages/ForgotPasswordPage.vue'), meta: { guest: true, title: 'titles.forgotPassword' } },
@@ -24,7 +35,7 @@ const routes: RouteRecordRaw[] = [
     { path: '/alerts', component: () => import('@/pages/AlertsPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.alerts' } },
     { path: '/alerts/new', component: () => import('@/pages/AlertEditorPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.newAlert' } },
     { path: '/alerts/:id', component: () => import('@/pages/AlertEditorPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.alert' }, props: true },
-    { path: '/digests/samples', component: () => import('@/pages/DigestSamplesPage.vue'), meta: { title: 'titles.digestSamples' } },
+    { path: '/digests/samples', component: () => import('@/pages/DigestSamplesPage.vue'), meta: { public: true, title: 'titles.digestSamples' } },
     { path: '/digests', component: () => import('@/pages/DigestsPage.vue'), meta: { auth: true, title: 'titles.digests' } },
     { path: '/digests/:id', component: () => import('@/pages/DigestPage.vue'), meta: { auth: true, title: 'titles.digest' }, props: true },
     { path: '/teams', component: () => import('@/pages/TeamsPage.vue'), meta: { auth: true, title: 'titles.teams' } },
@@ -43,13 +54,14 @@ const routes: RouteRecordRaw[] = [
             { path: 'registries', component: () => import('@/pages/admin/AdminRegistriesPage.vue'), meta: { permission: 'manage_imports', title: 'titles.adminRegistries' } },
         ],
     },
-    { path: '/:pathMatch(.*)*', component: () => import('@/pages/NotFoundPage.vue'), meta: { title: 'titles.notFound' } },
+    { path: '/:pathMatch(.*)*', component: () => import('@/pages/NotFoundPage.vue'), meta: { public: true, title: 'titles.notFound' } },
 ];
 
 export const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+    // A link to a section (#id) scrolls to it below the sticky header.
+    scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash, top: 88 } : { top: 0 }),
 });
 
 router.beforeEach(() => {

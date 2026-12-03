@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import AppFooter from '@/components/AppFooter.vue';
 import AppHeader from '@/components/AppHeader.vue';
+import CookieBanner from '@/components/CookieBanner.vue';
 import LoadingBar from '@/components/LoadingBar.vue';
+import PublicHeader from '@/components/PublicHeader.vue';
 import { t } from '@/i18n';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
+const route = useRoute();
 
 // The first page waits for the signed-in user; until then the start screen stays up.
 const ready = ref(false);
@@ -26,8 +30,11 @@ void useRouter()
     </div>
     <template v-else>
         <AppHeader v-if="auth.isLoggedIn" />
+        <PublicHeader v-else-if="route.meta.public" />
         <main>
             <RouterView />
         </main>
+        <AppFooter />
+        <CookieBanner />
     </template>
 </template>

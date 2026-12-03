@@ -21,6 +21,15 @@ function alertDetail(response: Response): boolean {
     return response.request().method() === 'GET' && /^\/api\/alerts\/\d+$/.test(new URL(response.url()).pathname);
 }
 
+// The cookie banner is fixed to the bottom of the screen and would cover buttons, so every
+// test starts with a saved choice, except the one that checks the banner itself.
+test.beforeEach(async ({ page }, testInfo) => {
+    if (testInfo.title.includes('cookie banner')) return;
+    await page.addInitScript(() => {
+        localStorage.setItem('ctw.consent', JSON.stringify({ version: 1, preferences: false, decided_at: '2026-01-01T00:00:00.000Z' }));
+    });
+});
+
 // Reuse only the authentication token; every test still gets a fresh browser context.
 // The first caller performs the real UI login, including when a test is run alone.
 let adminToken: string | null = null;
@@ -80,6 +89,7 @@ test('registration creates an account and opens search', async ({ page }) => {
     await page.locator('#email').fill(email);
     await page.locator('#password').fill('a-long-password');
     await page.locator('#password_confirmation').fill('a-long-password');
+    await page.locator('#accept_terms').check();
 
     const registerResponse = page.waitForResponse((response) => response.url().endsWith('/api/auth/register'));
     const meResponse = page.waitForResponse((response) => response.url().endsWith('/api/auth/me'));
@@ -102,6 +112,63 @@ test('registration page loads and validates required fields', async ({ page }) =
     await page.locator('button[type="submit"]').click();
     await expect(page.locator('#name:invalid')).toBeVisible();
     await expect(page).toHaveURL(/\/register$/);
+
+    // The terms must be accepted, and both documents are linked from the form.
+    await page.locator('#name').fill('Terms User');
+    await page.locator('#email').fill(`terms-e2e-${Date.now()}@example.test`);
+    await page.locator('#password').fill('a-long-password');
+    await page.locator('#password_confirmation').fill('a-long-password');
+    await page.locator('button[type="submit"]').click();
+    await expect(page.locator('#accept_terms:invalid')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'terms of use', exact: true })).toHaveAttribute('href', '/terms');
+    await expect(page.getByRole('link', { name: 'privacy policy', exact: true })).toHaveAttribute('href', '/privacy');
+    await expect(page).toHaveURL(/\/register$/);
+});
+
+test('visitors see the website, pricing, data sources and legal documents', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('h1')).toHaveText('Know when the clinical trials you follow change.');
+    // Every picture is served by the app itself and actually loads.
+    for (const src of ['/images/hero-network.webp', '/images/alerts-cards.webp', '/images/screenshots/search.jpg', '/images/screenshots/study.jpg', '/images/screenshots/digest.jpg']) {
+        const image = page.locator(`img[src="${src}"]`);
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+
+    await page.getByRole('navigation', { name: 'Website' }).getByRole('link', { name: 'Pricing' }).click();
+    await expect(page).toHaveURL(/\/pricing$/);
+    await expect(page.getByRole('heading', { name: 'Free', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pro AI', exact: true })).toBeVisible();
+
+    await page.goto('/sources');
+    await expect(page.getByRole('heading', { name: 'ClinicalTrials.gov', exact: true })).toBeVisible();
+
+    await page.goto('/privacy');
+    await expect(page.locator('h1')).toHaveText('Privacy policy');
+    await expect(page.locator('#brazil h2')).toHaveText('Brazil (LGPD)');
+    await page.goto('/terms');
+    await expect(page.locator('h1')).toHaveText('Terms of use');
+});
+
+test('the cookie banner records the choice and keeps optional storage off', async ({ page }) => {
+    await page.goto('/');
+    const banner = page.getByRole('region', { name: 'Cookie choice' });
+    await expect(banner).toBeVisible();
+
+    await banner.getByRole('button', { name: 'Essential only' }).click();
+    await expect(banner).toBeHidden();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ctw.consent') ?? '{}').preferences)).toBe(false);
+    expect(await page.evaluate(() => localStorage.getItem('ctw.locale'))).toBeNull();
+
+    await page.reload();
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Cookie choice' })).toHaveCount(0);
+
+    await page.goto('/cookies');
+    await page.locator('#consent-preferences').check();
+    await page.getByRole('button', { name: 'Save choices' }).click();
+    await expect(page.getByText('Your choices are saved.')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('ctw.locale'))).toBe('en');
 });
 
 test('public digest samples load', async ({ page }) => {

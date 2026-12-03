@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue';
 import DigestReport from '@/components/DigestReport.vue';
 import { api, ApiError } from '@/api/client';
-import LanguageSelect from '@/components/LanguageSelect.vue';
 import type { DigestSample } from '@/api/types';
 import { LOCALES, t } from '@/i18n';
 import { useAuthStore } from '@/stores/auth';
@@ -29,8 +28,7 @@ const languageName = (code: string): string => LOCALES.find((item) => item.code 
 
 <template>
     <div class="page">
-        <LanguageSelect v-if="!auth.isLoggedIn" />
-        <h1>{{ t('digests.samples.title') }}</h1>
+        <h1 data-aos="fade-up">{{ t('digests.samples.title') }}</h1>
         <p class="max-w-[70ch]">{{ t('digests.samples.lede') }} {{ t('digests.samples.languageNote') }}</p>
         <p>
             <RouterLink v-if="auth.isLoggedIn" class="button" to="/account">{{ t('common.seePlans') }}</RouterLink>

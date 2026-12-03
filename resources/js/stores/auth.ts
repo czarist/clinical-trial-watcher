@@ -43,13 +43,14 @@ export const useAuthStore = defineStore('auth', () => {
         await load();
     }
 
-    async function register(name: string, email: string, password: string, passwordConfirmation: string): Promise<void> {
+    async function register(name: string, email: string, password: string, passwordConfirmation: string, acceptTerms: boolean): Promise<void> {
         const response = await api.post<TokenResponse>('/auth/register', {
             name,
             email,
             password,
             password_confirmation: passwordConfirmation,
             locale: locale.value,
+            accept_terms: acceptTerms,
         });
         setToken(response.access_token);
         await load();
