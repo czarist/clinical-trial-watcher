@@ -77,4 +77,16 @@ final class ParsingTest extends TestCase
     {
         $this->assertSame([], (new TextTable(['No.', 'Title']))->parse("some text\nwithout the table"));
     }
+
+    public function test_a_label_printed_over_two_columns_keeps_both_columns(): void
+    {
+        $text = implode("\n", [
+            'SN  Study      Sponsor     Study',
+            '1   M15-991    Abbvie      III',
+        ]);
+
+        $rows = (new TextTable(['SN', 'Study', 'Sponsor', 'Study']))->parse($text);
+
+        $this->assertSame([['SN' => '1', 'Study' => 'M15-991', 'Sponsor' => 'Abbvie', 'Study (2)' => 'III']], $rows);
+    }
 }

@@ -85,7 +85,7 @@ Otros ocho importadores están hechos y probados, pero permanecen desactivados h
 | `sukl` | SÚKL (Chequia) | API de búsqueda del sitio web | Permiso por escrito, `REGISTRY_PERMISSION_SUKL` | No |
 | `orphanet` | Ensayos clínicos de Orphanet | Volcado XML de Orphadata | Un contrato con Orphanet-AISBL, `REGISTRY_PERMISSION_ORPHANET` y `REGISTRY_ORPHANET_DUMP_URL` | No |
 
-Los mapeos de las API protegidas por clave y de UMIN se hicieron a partir de su documentación con fixtures sintéticas, porque no había ninguna clave ni muestra disponible; revíselos en la primera ejecución real.
+Los mapeos de las API protegidas por clave y de UMIN se hicieron a partir de su documentación con fixtures sintéticas, porque no había ninguna clave ni muestra disponible; revíselos en la primera ejecución real. En el PDF de la EDA, cerca de una fila de cada diez de la edición actual tiene palabras de una columna vecina en algunas celdas; compruebe el PDF publicado antes de confiar en un registro de la EDA.
 
 - **Cada importador superó una revisión legal**, recogida en su clase de origen y en [docs/registries-evaluation.md](docs/registries-evaluation.md) (sección 7), que también enumera los registros que aún no se pueden importar y lo que necesita cada uno (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA y otros).
 - **Las entradas de registros cuyas condiciones no confirman el uso comercial se muestran gratis con atribución, pero quedan fuera de los resúmenes con IA**, hasta que el registro confirme la reutilización por escrito.

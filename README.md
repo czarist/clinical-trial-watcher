@@ -85,7 +85,7 @@ Eight more importers are built and tested but stay off until the operator provid
 | `sukl` | SÚKL (Czechia) | Search API of the website | Written permission, `REGISTRY_PERMISSION_SUKL` | No |
 | `orphanet` | Orphanet clinical trials | Orphadata XML dump | An Orphanet-AISBL contract, `REGISTRY_PERMISSION_ORPHANET` and `REGISTRY_ORPHANET_DUMP_URL` | No |
 
-The mappings of the key-protected APIs and of UMIN were built from their documentation with synthetic fixtures, because no key or sample was available; check them on the first live run.
+The mappings of the key-protected APIs and of UMIN were built from their documentation with synthetic fixtures, because no key or sample was available; check them on the first live run. In the EDA PDF, about one row in ten of the current edition has words from a neighbouring column in some cells; check the published PDF before relying on an EDA record.
 
 - **Every importer passed a legal review** recorded in its source class and in [docs/registries-evaluation.md](docs/registries-evaluation.md) (section 7), which also lists the registries that cannot be imported yet and what each one needs (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA and others).
 - **Records of registries whose terms do not confirm commercial use are shown for free with attribution but left out of AI digests**, until the registry confirms reuse in writing.

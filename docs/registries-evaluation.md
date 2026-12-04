@@ -294,7 +294,8 @@ in writing.
 | CDE/NMPA (China) | Blocked | Every page returns an anti-bot challenge | Unknown | Written permission or a data arrangement with CDE |
 | TİTCK (Turkey) | Blocked | Firewall blocks even robots.txt | Unknown | Permission and an allow-listed route or export |
 | Orphanet | Built, off until contract | Contracted Orphadata XML dumps | No (service contract) | An Orphanet-AISBL contract. The CC BY 4.0 ORPHAcode nomenclature can tag rare-disease conditions without it |
-| INCa (France) | Unavailable | Site moved to cancer.fr, in maintenance | Unknown | Re-check later; evaluate the API ECLAIRE (FHIR, data.gouv.fr) instead |
+| INCa (France) | Waiting for permission | Back online on cancer.fr (re-checked 2026-12-04): about 5,300 studies in paged HTML; the export is "not available for the moment" and there is no API. robots.txt does not disallow the registry | Reuse is invited through a request to the legal service, then under the INCa open licence; no clause on automated collection | A reuse request to servicejuridique@institutcancer.fr. Pages show RECF, EudraCT/ID-RCB or EU CT and NCT numbers (linkable); mostly overlaps ECLAIRE, CTIS and ClinicalTrials.gov |
+| API ECLAIRE (France) | Candidate (not built) | Open FHIR R4 API (`https://eclaire-api.sante.gouv.fr/R4/ResearchStudy`), no key, 120 requests per minute, `_lastUpdated` for incremental runs, refreshed nightly; about 21,700 studies from SI-RIPH 2G (JARDE RIPH 1 to 3, medical devices, IVD, CTIS trials with a French part) | Probably yes (public-sector information, CRPA L.321-1), but no licence is attached to the API | Written confirmation from eclaire@sante.gouv.fr of the licence (Licence Ouverte 2.0) and commercial reuse. Official identifier: EU CT number or ID-RCB; NCT only sometimes. `contact` holds named people and must be dropped. The JARDE and device studies are mostly French-only and add real coverage |
 
 Not planned: EMA Clinical Data Publication (login required and non-commercial
 only; link to it), Australian Clinical Trials and Australian Cancer Trials
@@ -304,7 +305,14 @@ Vietnam (no official public database found).
 
 ## Sources
 
-All accessed 2026-11-23.
+All accessed 2026-11-23, except the INCa and ECLAIRE sources (accessed 2026-12-04).
+
+- INCa clinical trials registry: https://www.cancer.fr/personnes-malades/registre-des-essais-cliniques
+- INCa legal notice: https://www.cancer.fr/pages-transverses/mentions-legales
+- INCa content reuse: https://www.cancer.fr/pages-transverses/reutiliser-nos-contenus
+- API ECLAIRE on data.gouv.fr: https://www.data.gouv.fr/dataservices/api-eclaire
+- API ECLAIRE (Swagger and technical documentation): https://eclaire-api.sante.gouv.fr/api
+- ECLAIRE FHIR implementation guide: https://interop.esante.gouv.fr/ig/fhir/eclaire/
 
 - WHO ICTRP home: https://www.who.int/ictrp/en/
 - ICTRP Search Portal: https://trialsearch.who.int/

@@ -10,16 +10,32 @@ namespace App\Services\Registries\Parsing;
  * Columns start where the header's labels start. A line whose first column is empty
  * continues the cells of the previous row (wrapped text); a line that repeats the header
  * (a new page) is skipped; blank lines and lines before the first header are ignored.
+ *
+ * A label printed over several columns keys each of them: the second "Study" is "Study (2)".
  */
 final readonly class TextTable
 {
+    /** @var list<string> row keys, one per column */
+    private array $keys;
+
     /**
      * @param  list<string>  $columns  header labels, in order, as printed in the document
      */
-    public function __construct(private array $columns) {}
+    public function __construct(private array $columns)
+    {
+        $keys = [];
+        $seen = [];
+
+        foreach ($columns as $label) {
+            $seen[$label] = ($seen[$label] ?? 0) + 1;
+            $keys[] = $seen[$label] === 1 ? $label : "{$label} ({$seen[$label]})";
+        }
+
+        $this->keys = $keys;
+    }
 
     /**
-     * @return list<array<string, string|null>> rows keyed by the header labels
+     * @return list<array<string, string|null>> rows keyed by the header labels (repeated labels numbered)
      */
     public function parse(string $text): array
     {
@@ -42,7 +58,7 @@ final readonly class TextTable
 
             $cells = $this->cells($line, $offsets);
 
-            if ($cells[$this->columns[0]] === null && $rows !== []) {
+            if ($cells[$this->keys[0]] === null && $rows !== []) {
                 $last = array_key_last($rows);
 
                 foreach ($cells as $column => $value) {
@@ -92,11 +108,11 @@ final readonly class TextTable
     {
         $cells = [];
 
-        foreach ($this->columns as $index => $label) {
+        foreach ($this->keys as $index => $key) {
             $start = $index === 0 ? 0 : $offsets[$index];
             $length = isset($offsets[$index + 1]) ? $offsets[$index + 1] - $start : null;
             $value = trim(mb_substr($line, $start, $length));
-            $cells[$label] = $value === '' ? null : $value;
+            $cells[$key] = $value === '' ? null : $value;
         }
 
         return $cells;

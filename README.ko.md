@@ -85,7 +85,7 @@
 | `sukl` | SÚKL (체코) | 웹사이트의 검색 API | 서면 허가, `REGISTRY_PERMISSION_SUKL` | 불가 |
 | `orphanet` | Orphanet 임상시험 | Orphadata XML 덤프 | Orphanet-AISBL과의 계약, `REGISTRY_PERMISSION_ORPHANET` 및 `REGISTRY_ORPHANET_DUMP_URL` | 불가 |
 
-키로 보호되는 API와 UMIN의 매핑은 사용할 수 있는 키나 샘플이 없어 문서를 바탕으로 합성 fixture로 만들었습니다. 첫 실제 실행에서 확인하세요.
+키로 보호되는 API와 UMIN의 매핑은 사용할 수 있는 키나 샘플이 없어 문서를 바탕으로 합성 fixture로 만들었습니다. 첫 실제 실행에서 확인하세요. EDA PDF에서는 현재 판의 약 10행 중 1행꼴로 일부 셀에 옆 열의 단어가 섞여 있습니다. EDA 기록에 의존하기 전에 게시된 PDF를 확인하세요.
 
 - **모든 가져오기 도구는 법률 검토를 통과했습니다.** 검토 내용은 각 소스 클래스와 [docs/registries-evaluation.md](docs/registries-evaluation.md)(7절)에 기록되어 있으며, 이 문서에는 아직 가져올 수 없는 레지스트리와 각각에 필요한 사항(WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA 등)도 나와 있습니다.
 - **약관에서 상업적 이용이 확인되지 않는 레지스트리의 레코드는 출처를 밝혀 무료로 표시하지만 AI 다이제스트에서는 제외합니다.** 레지스트리가 재사용을 서면으로 확인할 때까지 이렇게 처리합니다.

@@ -85,7 +85,7 @@
 | `sukl` | SÚKL（チェコ） | Web サイトの検索 API | 書面による許可、`REGISTRY_PERMISSION_SUKL` | 不可 |
 | `orphanet` | Orphanet の臨床試験 | Orphadata の XML ダンプ | Orphanet-AISBL との契約、`REGISTRY_PERMISSION_ORPHANET` と `REGISTRY_ORPHANET_DUMP_URL` | 不可 |
 
-キーが必要な API と UMIN のマッピングは、キーもサンプルも入手できなかったため、ドキュメントをもとに合成フィクスチャで作成しました。最初の本番実行で確認してください。
+キーが必要な API と UMIN のマッピングは、キーもサンプルも入手できなかったため、ドキュメントをもとに合成フィクスチャで作成しました。最初の本番実行で確認してください。 EDA の PDF では、現在の版のおよそ 10 行に 1 行で、一部のセルに隣の列の語が混ざっています。EDA の記録に依拠する前に、公開された PDF を確認してください。
 
 - **すべてのインポーターは法務レビューを通過しています。** レビューは各ソースクラスと [docs/registries-evaluation.md](docs/registries-evaluation.md)（第7節）に記録されており、同文書にはまだインポートできないレジストリとそれぞれに必要な事項（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA など）も記載されています。
 - **規約で商用利用が確認できないレジストリのレコードは、出典を明記して無料で表示しますが、AI ダイジェストには含めません。** レジストリが再利用を書面で確認するまでこの扱いです。

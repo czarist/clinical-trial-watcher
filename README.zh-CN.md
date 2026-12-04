@@ -85,7 +85,7 @@
 | `sukl` | SÚKL（捷克） | 网站的搜索 API | 书面许可，`REGISTRY_PERMISSION_SUKL` | 否 |
 | `orphanet` | Orphanet 临床试验 | Orphadata XML 转储 | 与 Orphanet-AISBL 的合同、`REGISTRY_PERMISSION_ORPHANET` 和 `REGISTRY_ORPHANET_DUMP_URL` | 否 |
 
-由于没有可用的密钥或样本，需要密钥的 API 和 UMIN 的映射是根据其文档并使用合成 fixture 构建的；请在首次实际运行时进行核对。
+由于没有可用的密钥或样本，需要密钥的 API 和 UMIN 的映射是根据其文档并使用合成 fixture 构建的；请在首次实际运行时进行核对。 在 EDA 的 PDF 中，当前版本约每十行就有一行的部分单元格混入了相邻列的文字；在依赖 EDA 记录之前，请核对已发布的 PDF。
 
 - **每个导入器都通过了法律审查**，审查记录在其源类和 [docs/registries-evaluation.md](docs/registries-evaluation.md)（第 7 节）中；该文档还列出了暂时无法导入的注册库及各自所需条件（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA 等）。
 - **条款未确认允许商业使用的注册库，其记录会附带署名免费显示，但不纳入 AI 摘要**，直到该注册库以书面形式确认允许再利用。
