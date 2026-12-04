@@ -331,6 +331,17 @@ Objective: show the product on the public website with images and gentle motion,
 
 Verification on 2026-12-02: Vitest passed 27 tests (including AOS start-up and reduced motion), the type check and the production build passed, Playwright passed 13 journeys against `clinical_saas_e2e` (the visitor journey checks that every website picture loads), and the home page was reviewed in light and dark mode with and without reduced motion.
 
+### Stage 12. Payment configuration
+
+Objective: configure Stripe for the paid plans and verify every billing flow end to end in a Stripe sandbox (test mode) before any live key is used.
+
+- [ ] Create a Stripe sandbox and set its test keys (`STRIPE_KEY`, `STRIPE_SECRET`) in `.env`; never commit them.
+- [ ] Create the Pro AI ($19) and Team AI ($99) products with monthly USD prices in the sandbox, set `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI`, and run `php artisan billing:check-prices` to link and check them.
+- [ ] Receive webhooks locally with the Stripe CLI (`stripe listen` forwarding to `/stripe/webhook`) and set `STRIPE_WEBHOOK_SECRET`.
+- [ ] Test checkout, plan swap, cancellation, resumption and a failed payment with Stripe's test cards, and check that subscriptions, entitlements and the team workspace follow the webhook events.
+- [ ] Configure the Stripe customer portal and the tax and receipt settings the operator needs.
+- [ ] Document the sandbox setup in the README and every translated README, and list the steps to switch to live keys and a production webhook endpoint.
+
 ## Next steps
 
 Found while building the stages above.
@@ -338,12 +349,11 @@ Found while building the stages above.
 - [ ] Self-service account deletion and data export. Until then the privacy policy tells users to send these requests by email.
 - [ ] Legal review of the terms of use, privacy policy and cookie policy for the operator, then set the `LEGAL_*` details and `LEGAL_DOCUMENTS_REVIEWED=true`. Ask the lawyer in particular whether users in mainland China need a separate consent to the overseas transfer at registration (PIPL Articles 38 and 39) and whether Korean users need itemized consents (PIPA), which would add checkboxes to the registration form.
 
-- [ ] Test the billing flows against Stripe test mode (checkout, swap, cancellation, webhooks). Automated tests use a fake gateway and Cashier's webhook handler without Stripe.
 - [ ] Switch the Redis client from Predis to the phpredis extension once a phpredis release builds on PHP 8.6 (installed with PIE, since PHP 8.6 images no longer include PECL).
 - [X] Decide whether the queue and sessions should also move to Redis; today only the cache uses it. Decision (2026-12-02): both stay on MySQL. The queue carries two low-volume jobs (`ImportClinicalTrialsJob`, `GenerateDigestJob`), a pending job commits or rolls back with the data that produced it and is backed up with the database, and the unique-job locks already use the Redis cache. Sessions hold no state: the API authenticates with JWT and the Vue app sends no CSRF token or session cookie of its own, so moving them would only relocate unused rows. Revisit the queue when it needs several workers, Horizon or higher throughput; on Redis, keep `--appendonly yes` and set no `maxmemory` eviction, because evicted keys would be lost jobs.
 - [ ] Drop `@typescript/typescript6`, `scripts/vue-tsc.cjs` and the `glob`/`minimatch` overrides once `vue-tsc` supports TypeScript 7 and `@vue/test-utils` ships patched dependencies.
 - [X] Registry access guide in the admin panel: what each registry needs (key, written permission, confirmation of paid use), whom to contact, settings and steps, and the registries that cannot be imported yet.
 - [ ] Operator actions for stage 8: set `REGISTRY_CONTACT`, rebuild the app image (`poppler-utils`), run each new importer once against the live registry with `--max-pages=1` and check the stored records, then decide which registries to schedule. Ask for written confirmations: EMA (automated calls to the CTIS portal API and the EU CTR export), DECIT/Fiocruz (ReBEC reuse or the TRDS XML), PPB Kenya, EDA Egypt and the Ukrainian Ministry of Health (commercial reuse), BfArM (DRKS records before 2025). Register keys for MFDS, CRIS and the NCI API.
 - [ ] Stage 8 follow-ups found while building the importers: `TextTable` collapses two columns with the same label (the EDA PDF repeats "Study"); about 10 of 89 rows of the EDA July 2026 PDF parse badly because its columns are misaligned; ISRCTN publishes no status, so it is derived from the recruitment and end dates; TFDA has several rows per trial and its sites and drugs files cannot be linked to trials; Health Canada, TFDA, PPB, EDA and MOZ publish no other registry's identifiers, so their trials can appear next to the same study from ClinicalTrials.gov.
-- [ ] Operator actions for stage 6: create the Pro AI ($19) and Team AI ($99) monthly USD prices in Stripe, set `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI`, run `php artisan billing:check-prices`, and set the `AI_*` variables. Then test checkout and digests against Stripe test mode and the chosen AI provider; automated tests use fakes for both.
+- [ ] Operator actions for stage 6: set the `AI_*` variables and test the digests against the chosen AI provider; automated tests use a fake provider. The Stripe setup moved to stage 12.
 - [X] Speed up the test database setup: `database/schema/mysql-schema.sql` (`php artisan schema:dump`) builds an empty database in about 1.5 minutes on Docker Desktop instead of about 7 for every migration. The app image includes Oracle's MySQL 8.4 client, since the MariaDB client in Debian rejects MySQL's self-signed certificate.
