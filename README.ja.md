@@ -28,6 +28,7 @@
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker 29.9.3" src="https://img.shields.io/badge/Docker-29.9.3-2496ED?style=flat-square&logo=docker&logoColor=white">
   <img alt="Nginx 1.30" src="https://img.shields.io/badge/Nginx-1.30-009639?style=flat-square&logo=nginx&logoColor=white">
+  <img alt="Mailpit 1.34" src="https://img.shields.io/badge/Mailpit-1.34-0B6FB8?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIgNWgyMHYxNEgyem0yIDJ2LjVsOCA1IDgtNVY3bC04IDV6Ii8%2BPC9zdmc%2B">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white">
 </p>
 
@@ -178,7 +179,7 @@ Web アプリ、API メッセージ、メール、AI ダイジェストは、英
 | 認証 | `tymon/jwt-auth` 2.3 による JWT |
 | 課金 | Laravel Cashier 16.11 経由の Stripe |
 | HTTP クライアント | ClinicalTrials.gov API 用の Guzzle 8.6（Laravel HTTP クライアント） |
-| メール | Laravel Mail と通知（`MAIL_MAILER`、ローカル開発では `log`） |
+| メール | Laravel Mail と通知（`MAIL_MAILER`、ローカル開発では SMTP で Mailpit に送信。受信箱は `http://localhost:8025`） |
 | Web アプリ | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（スクロールアニメーション）、Public Sans（`public/fonts/` から配信） |
 | フロントエンドのビルド | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP のテストと品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（エラーページ） |
@@ -196,7 +197,7 @@ Laravel Breeze 2.4 と Laravel Sail 1.71 は Laravel のスケルトンから開
 ### 必要なもの
 
 - Docker と Docker Compose
-- ホストでポート `8000`（Web）、`3306`（MySQL）、`5173`（Vite）が空いていること。または `.env` で別のポートを設定すること（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`）
+- ホストでポート `8000`（Web）、`3306`（MySQL）、`5173`（Vite）、`8025`（Mailpit）が空いていること。または `.env` で別のポートを設定すること（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`、`FORWARD_MAILPIT_UI_PORT`）
 
 ### スタックの起動
 
@@ -209,7 +210,7 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 `.env.example` には、`docker-compose.yml` で使われるデータベースの値があらかじめ設定されています。起動時に `app` コンテナは MySQL を待ち、`vendor/` がなければ `composer install` を実行し、`APP_KEY` と `JWT_SECRET` が空なら生成し、マイグレーションを実行します。`queue` と `scheduler` コンテナはキューに入ったジョブと毎日のスケジュールを実行し、`redis` はキャッシュを保持し、`node` コンテナは Vite の開発サーバーを動かします。
 
-`http://localhost:8000` を開き、シードされた管理者 `admin@admin.com` / `password` でログインします。この認証情報はローカル開発専用です。
+`http://localhost:8000` を開き、シードされた管理者 `admin@admin.com` / `password` でログインします。この認証情報はローカル開発専用です。アプリが送るメール（確認、パスワードリセット、アラート、ダイジェスト、招待）はすべて実際のメールボックスではなく、`http://localhost:8025` の Mailpit 受信箱に届きます。
 
 `--max-pages=1` は最初の1ページ分（100件の試験）をインポートします。これを付けないと、初回の実行でレジストリ全体を読み込むため、数時間かかります。
 

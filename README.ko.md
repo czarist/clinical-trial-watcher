@@ -28,6 +28,7 @@
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker 29.9.3" src="https://img.shields.io/badge/Docker-29.9.3-2496ED?style=flat-square&logo=docker&logoColor=white">
   <img alt="Nginx 1.30" src="https://img.shields.io/badge/Nginx-1.30-009639?style=flat-square&logo=nginx&logoColor=white">
+  <img alt="Mailpit 1.34" src="https://img.shields.io/badge/Mailpit-1.34-0B6FB8?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIgNWgyMHYxNEgyem0yIDJ2LjVsOCA1IDgtNVY3bC04IDV6Ii8%2BPC9zdmc%2B">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white">
 </p>
 
@@ -178,7 +179,7 @@ Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 �
 | 인증 | `tymon/jwt-auth` 2.3 기반 JWT |
 | 결제 | Laravel Cashier 16.11을 통한 Stripe |
 | HTTP 클라이언트 | ClinicalTrials.gov API용 Guzzle 8.6 (Laravel HTTP 클라이언트) |
-| 이메일 | Laravel Mail 및 알림 (`MAIL_MAILER`, 로컬 개발에서는 `log`) |
+| 이메일 | Laravel Mail 및 알림 (`MAIL_MAILER`, 로컬 개발에서는 SMTP로 Mailpit에 전송, 받은편지함은 `http://localhost:8025`) |
 | 웹 앱 | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3(스크롤 애니메이션), Public Sans(`public/fonts/`에서 제공) |
 | 프런트엔드 빌드 | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | PHP 테스트 및 품질 | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (오류 페이지) |
@@ -196,7 +197,7 @@ Laravel Breeze 2.4와 Laravel Sail 1.71은 Laravel 스켈레톤에서 개발 의
 ### 요구 사항
 
 - Docker 및 Docker Compose
-- 호스트에서 포트 `8000`(웹), `3306`(MySQL), `5173`(Vite)이 비어 있거나, `.env`에 다른 포트를 설정(`APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`)
+- 호스트에서 포트 `8000`(웹), `3306`(MySQL), `5173`(Vite), `8025`(Mailpit)이 비어 있거나, `.env`에 다른 포트를 설정(`APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAILPIT_UI_PORT`)
 
 ### 스택 실행
 
@@ -209,7 +210,7 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 `.env.example`에는 `docker-compose.yml`에서 사용하는 데이터베이스 값이 이미 들어 있습니다. 시작 시 `app` 컨테이너는 MySQL을 기다리고, `vendor/`가 없으면 `composer install`을 실행하며, `APP_KEY`와 `JWT_SECRET`이 비어 있으면 생성하고, 마이그레이션을 실행합니다. `queue`와 `scheduler` 컨테이너는 대기열 작업과 일일 스케줄을 실행하고, `redis`는 캐시를 담당하며, `node` 컨테이너는 Vite 개발 서버를 실행합니다.
 
-`http://localhost:8000`을 열고 시드된 관리자 계정 `admin@admin.com` / `password`로 로그인하세요. 이 자격 증명은 로컬 개발 전용입니다.
+`http://localhost:8000`을 열고 시드된 관리자 계정 `admin@admin.com` / `password`로 로그인하세요. 이 자격 증명은 로컬 개발 전용입니다. 앱이 보내는 모든 이메일(확인, 비밀번호 재설정, 알림, 다이제스트, 초대)은 실제 메일함이 아니라 `http://localhost:8025`의 Mailpit 받은편지함으로 갑니다.
 
 `--max-pages=1`은 첫 페이지의 연구 100건을 가져옵니다. 이 옵션이 없으면 첫 실행에서 레지스트리 전체를 읽으며, 몇 시간이 걸립니다.
 

@@ -28,6 +28,7 @@
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker 29.9.3" src="https://img.shields.io/badge/Docker-29.9.3-2496ED?style=flat-square&logo=docker&logoColor=white">
   <img alt="Nginx 1.30" src="https://img.shields.io/badge/Nginx-1.30-009639?style=flat-square&logo=nginx&logoColor=white">
+  <img alt="Mailpit 1.34" src="https://img.shields.io/badge/Mailpit-1.34-0B6FB8?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIgNWgyMHYxNEgyem0yIDJ2LjVsOCA1IDgtNVY3bC04IDV6Ii8%2BPC9zdmc%2B">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white">
 </p>
 
@@ -178,7 +179,7 @@
 | 驗證 | JWT，使用 `tymon/jwt-auth` 2.3 |
 | 計費 | Stripe，透過 Laravel Cashier 16.11 |
 | HTTP 用戶端 | Guzzle 8.6（Laravel HTTP 用戶端），用於 ClinicalTrials.gov API |
-| 電子郵件 | Laravel Mail 及通知（`MAIL_MAILER`；本機開發時為 `log`） |
+| 電子郵件 | Laravel Mail 及通知（`MAIL_MAILER`；本機開發時透過 SMTP 寄到 Mailpit，收件匣位於 `http://localhost:8025`） |
 | 網頁應用程式 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（捲動動畫）、Public Sans（由 `public/fonts/` 提供） |
 | 前端建置 | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP 測試與品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（錯誤頁面） |
@@ -196,7 +197,7 @@ Laravel Breeze 2.4 及 Laravel Sail 1.71 是隨 Laravel 骨架安裝的開發相
 ### 需求
 
 - Docker 及 Docker Compose
-- 主機上的連接埠 `8000`（網頁）、`3306`（MySQL）及 `5173`（Vite）必須可用，或在 `.env` 中設定其他連接埠（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`）
+- 主機上的連接埠 `8000`（網頁）、`3306`（MySQL）、`5173`（Vite）及 `8025`（Mailpit）必須可用，或在 `.env` 中設定其他連接埠（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`、`FORWARD_MAILPIT_UI_PORT`）
 
 ### 啟動服務
 
@@ -209,7 +210,7 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 `.env.example` 已包含 `docker-compose.yml` 所使用的資料庫設定值。啟動時，`app` 容器會等待 MySQL 就緒，若缺少 `vendor/` 則執行 `composer install`，在 `APP_KEY` 及 `JWT_SECRET` 為空時產生它們，並執行遷移。`queue` 及 `scheduler` 容器負責執行佇列中的工作及每日排程，`redis` 存放快取，`node` 容器則執行 Vite 開發伺服器。
 
-開啟 `http://localhost:8000`，並以預先植入的管理員帳戶 `admin@admin.com` / `password` 登入。這組帳密僅供本機開發使用。
+開啟 `http://localhost:8000`，並以預先植入的管理員帳戶 `admin@admin.com` / `password` 登入。這組帳密僅供本機開發使用。應用程式寄出的所有郵件（確認、密碼重設、提醒、摘要、邀請）都會進入 `http://localhost:8025` 的 Mailpit 收件匣，而不是真正的信箱。
 
 `--max-pages=1` 會匯入第一頁共 100 項研究。若不加此選項，第一次執行會讀取整個登錄資料庫，需要數小時。
 

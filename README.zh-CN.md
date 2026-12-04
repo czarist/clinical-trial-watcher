@@ -28,6 +28,7 @@
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker 29.9.3" src="https://img.shields.io/badge/Docker-29.9.3-2496ED?style=flat-square&logo=docker&logoColor=white">
   <img alt="Nginx 1.30" src="https://img.shields.io/badge/Nginx-1.30-009639?style=flat-square&logo=nginx&logoColor=white">
+  <img alt="Mailpit 1.34" src="https://img.shields.io/badge/Mailpit-1.34-0B6FB8?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIgNWgyMHYxNEgyem0yIDJ2LjVsOCA1IDgtNVY3bC04IDV6Ii8%2BPC9zdmc%2B">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white">
 </p>
 
@@ -178,7 +179,7 @@ Web 应用、API 消息、电子邮件和 AI 摘要提供以下语言：英语�
 | 认证 | JWT，使用 `tymon/jwt-auth` 2.3 |
 | 计费 | Stripe，通过 Laravel Cashier 16.11 |
 | HTTP 客户端 | Guzzle 8.6（Laravel HTTP 客户端），用于访问 ClinicalTrials.gov API |
-| 电子邮件 | Laravel Mail 和通知（`MAIL_MAILER`；本地开发时为 `log`） |
+| 电子邮件 | Laravel Mail 和通知（`MAIL_MAILER`；本地开发时通过 SMTP 发送到 Mailpit，收件箱位于 `http://localhost:8025`） |
 | Web 应用 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（滚动动画）、Public Sans（由 `public/fonts/` 提供） |
 | 前端构建 | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP 测试与质量 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（错误页面） |
@@ -196,7 +197,7 @@ Laravel Breeze 2.4 和 Laravel Sail 1.71 作为 Laravel 骨架自带的开发依
 ### 环境要求
 
 - Docker 和 Docker Compose
-- 主机上的端口 `8000`（Web）、`3306`（MySQL）和 `5173`（Vite）未被占用，或在 `.env` 中设置其他端口（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`）
+- 主机上的端口 `8000`（Web）、`3306`（MySQL）、`5173`（Vite）和 `8025`（Mailpit）未被占用，或在 `.env` 中设置其他端口（`APP_PORT`、`FORWARD_DB_PORT`、`VITE_PORT`、`FORWARD_MAILPIT_UI_PORT`）
 
 ### 启动服务
 
@@ -209,7 +210,7 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 `.env.example` 已包含 `docker-compose.yml` 使用的数据库配置。启动时，`app` 容器会等待 MySQL 就绪，在缺少 `vendor/` 时运行 `composer install`，在 `APP_KEY` 和 `JWT_SECRET` 为空时生成它们，并运行迁移。`queue` 和 `scheduler` 容器负责执行队列任务和每日调度，`redis` 存放缓存，`node` 容器运行 Vite 开发服务器。
 
-打开 `http://localhost:8000`，使用预置的管理员账户 `admin@admin.com` / `password` 登录。这些凭据仅用于本地开发。
+打开 `http://localhost:8000`，使用预置的管理员账户 `admin@admin.com` / `password` 登录。这些凭据仅用于本地开发。应用发送的所有邮件（确认、密码重置、提醒、摘要、邀请）都会进入 `http://localhost:8025` 的 Mailpit 收件箱，而不是真实邮箱。
 
 `--max-pages=1` 导入第一页的 100 项研究。如果不加该参数，首次运行会读取整个注册库，耗时数小时。
 

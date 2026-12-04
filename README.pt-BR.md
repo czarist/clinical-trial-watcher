@@ -28,6 +28,7 @@
   <img alt="Auth: JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white">
   <img alt="Docker 29.9.3" src="https://img.shields.io/badge/Docker-29.9.3-2496ED?style=flat-square&logo=docker&logoColor=white">
   <img alt="Nginx 1.30" src="https://img.shields.io/badge/Nginx-1.30-009639?style=flat-square&logo=nginx&logoColor=white">
+  <img alt="Mailpit 1.34" src="https://img.shields.io/badge/Mailpit-1.34-0B6FB8?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIgNWgyMHYxNEgyem0yIDJ2LjVsOCA1IDgtNVY3bC04IDV6Ii8%2BPC9zdmc%2B">
   <img alt="Licença: MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white">
 </p>
 
@@ -178,7 +179,7 @@ Versões instaladas em 23/11/2026. As restrições de versão estão em `compose
 | Autenticação | JWT com `tymon/jwt-auth` 2.3 |
 | Cobrança | Stripe pelo Laravel Cashier 16.11 |
 | Cliente HTTP | Guzzle 8.6 (cliente HTTP do Laravel) para a API do ClinicalTrials.gov |
-| E-mail | Laravel Mail e notificações (`MAIL_MAILER`; `log` no desenvolvimento local) |
+| E-mail | Laravel Mail e notificações (`MAIL_MAILER`; SMTP para o Mailpit no desenvolvimento local, com a caixa de entrada em `http://localhost:8025`) |
 | Aplicação web | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3 (animações de rolagem), Public Sans (servida de `public/fonts/`) |
 | Build do front-end | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | Testes e qualidade do PHP | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (páginas de erro) |
@@ -196,7 +197,7 @@ O Laravel Breeze 2.4 e o Laravel Sail 1.71 estão instalados como dependências 
 ### Requisitos
 
 - Docker e Docker Compose
-- Portas `8000` (web), `3306` (MySQL) e `5173` (Vite) livres no host, ou outras portas definidas no `.env` (`APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`)
+- Portas `8000` (web), `3306` (MySQL), `5173` (Vite) e `8025` (Mailpit) livres no host, ou outras portas definidas no `.env` (`APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAILPIT_UI_PORT`)
 
 ### Subir o ambiente
 
@@ -209,7 +210,7 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 O `.env.example` já traz os valores de banco usados pelo `docker-compose.yml`. Ao iniciar, o contêiner `app` espera o MySQL, roda `composer install` se `vendor/` não existir, gera `APP_KEY` e `JWT_SECRET` quando estão vazios e roda as migrations. Os contêineres `queue` e `scheduler` executam os jobs da fila e o agendamento diário, o `redis` guarda o cache, e o contêiner `node` roda o servidor de desenvolvimento do Vite.
 
-Abra `http://localhost:8000` e entre com o administrador criado pelo seeder, `admin@admin.com` / `password`. Essas credenciais servem só para desenvolvimento local.
+Abra `http://localhost:8000` e entre com o administrador criado pelo seeder, `admin@admin.com` / `password`. Essas credenciais servem só para desenvolvimento local. Todo e-mail que o app envia (confirmação, redefinição de senha, alertas, resumos, convites) chega à caixa de entrada do Mailpit em `http://localhost:8025`, não a uma caixa de e-mail real.
 
 `--max-pages=1` importa uma primeira página de 100 estudos. Sem essa opção, a primeira execução lê o registro inteiro, o que leva horas.
 

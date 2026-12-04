@@ -145,6 +145,7 @@ jobs:
             DB_PASSWORD: clinical_pass
             JWT_SECRET: testing-secret-with-at-least-32-characters
             CACHE_STORE: redis
+            MAIL_MAILER: log
             QUEUE_CONNECTION: redis
             REDIS_HOST: 127.0.0.1
             REDIS_PORT: 6379

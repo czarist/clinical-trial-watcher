@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Mailpit in Docker Compose for local email testing: `.env.example` sends mail by SMTP to the `mailpit` service, and its inbox is at `http://localhost:8025` (`FORWARD_MAILPIT_UI_PORT`). CI keeps `MAIL_MAILER=log`.
+
 ### Fixed
 
 - `laravel/framework` updated to 13.45.0 (CVE-2026-142610), with the Symfony components it brings (8.2).
