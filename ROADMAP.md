@@ -348,6 +348,7 @@ Objective: configure Stripe for the paid plans and verify every billing flow end
 Found while building the stages above.
 
 - [X] Mailpit in Docker Compose for local email testing: the app and the queue send through SMTP to Mailpit, whose web inbox is at `http://localhost:8025`; document it in every README.
+- [X] Email content tests: every email (alert, team invitation, password reset, verification) is sent through the array mailer in all seven languages and checked for its subject, body, links and translated mail template; the AI digest email is checked against the stored report in the digest's language.
 - [ ] Self-service account deletion and data export. Until then the privacy policy tells users to send these requests by email.
 - [ ] Legal review of the terms of use, privacy policy and cookie policy for the operator, then set the `LEGAL_*` details and `LEGAL_DOCUMENTS_REVIEWED=true`. Ask the lawyer in particular whether users in mainland China need a separate consent to the overseas transfer at registration (PIPL Articles 38 and 39) and whether Korean users need itemized consents (PIPA), which would add checkboxes to the registration form.
 

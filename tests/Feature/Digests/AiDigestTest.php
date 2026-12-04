@@ -22,8 +22,10 @@ use App\Services\Ai\AiProviderFailed;
 use App\Services\Ai\AiResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Sleep;
+use Symfony\Component\Mime\Email;
 use Tests\Fakes\FakeAiProvider;
 use Tests\TestCase;
 
@@ -110,6 +112,49 @@ final class AiDigestTest extends TestCase
 
         Notification::assertSentToTimes($this->subscriber, AiDigestNotification::class, 1);
         $this->assertSame(1, $digest->deliveries()->whereNotNull('sent_at')->count());
+    }
+
+    public function test_the_digest_email_shows_the_report_content_in_the_digest_language(): void
+    {
+        // Send through the real mail channel (the array mailer) to read the message.
+        Notification::swap(new ChannelManager($this->app));
+        config(['app.frontend_url' => 'https://app.example.test']);
+        $this->alertFor($this->subscriber, attributes: ['ai_digest_language' => 'pt_BR']);
+
+        $this->artisan('digests:dispatch weekly')->assertSuccessful();
+
+        $digest = Digest::sole();
+        $content = $digest->content;
+        $item = $content['items'][0];
+        $messages = $this->app['mail.manager']->mailer()->getSymfonyTransport()->messages();
+        $this->assertCount(1, $messages);
+        $email = $messages->first()->getOriginalMessage();
+        $this->assertInstanceOf(Email::class, $email);
+        $text = (string) $email->getTextBody();
+
+        $this->assertSame($content['subject'], $email->getSubject());
+        $this->assertSame($this->subscriber->email, $email->getTo()[0]->getAddress());
+        $this->assertSame('ai', $item['summary_source']);
+
+        foreach ([
+            $content['title'], $content['period']['label'], $content['intro'],
+            "NCT01234567: {$item['title']}", $item['summary'], ...$item['facts'], ...$item['reasons'],
+            str_replace(':date', $item['update_date_label'], $content['labels']['updated_on']),
+            "[{$content['labels']['view_registry']}](https://clinicaltrials.gov/study/NCT01234567)",
+            $content['labels']['source_ai'],
+            trans('digest.view_report', [], 'pt_BR'), "https://app.example.test/digests/{$digest->id}",
+            $content['notice'], $content['manage'],
+        ] as $expected) {
+            $this->assertIsString($expected);
+            $this->assertNotSame('', $expected);
+            $this->assertStringContainsString($expected, $text);
+        }
+
+        // The report is in Portuguese, and so is the mail template, though the account is in English.
+        $this->assertContains('Data de conclusão primária mudou de junho de 2027 (estimada) para março de 2028 (estimada).', $item['facts']);
+        $this->assertStringContainsString('Todos os direitos reservados.', $text);
+        $this->assertStringNotContainsString('All rights reserved.', $text);
+        $this->assertDoesNotMatchRegularExpression('/\b(digest|mail)\.[a-z_]+/', $text);
     }
 
     public function test_the_shared_summary_is_reused_across_subscribers(): void

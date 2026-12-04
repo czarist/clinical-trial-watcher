@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Mailpit in Docker Compose for local email testing: `.env.example` sends mail by SMTP to the `mailpit` service, and its inbox is at `http://localhost:8025` (`FORWARD_MAILPIT_UI_PORT`). CI keeps `MAIL_MAILER=log`.
+- Email content tests: the alert, team invitation, password reset and verification emails are sent through the real mail channel in all seven languages and checked line by line (subject, body, links, translated mail template), and the AI digest email is checked against the stored report, in the digest's language.
 
 ### Fixed
 
