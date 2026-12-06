@@ -43,6 +43,7 @@ final class RegistryFetcher
 
     /**
      * @param  array{times: int, sleep_ms: int, max_sleep_ms: int}  $retry
+     * @param  string|bool  $verify  certificate bundle (RegistryTrustBundle), or true for the default
      */
     public function __construct(
         private readonly HttpFactory $http,
@@ -54,6 +55,7 @@ final class RegistryFetcher
         private readonly int $minIntervalMs,
         private readonly int $timeoutSeconds,
         private readonly array $retry,
+        private readonly string|bool $verify = true,
     ) {}
 
     /** Serve every request from stored copies, without network access. */
@@ -197,6 +199,7 @@ final class RegistryFetcher
 
             try {
                 $response = $this->http
+                    ->withOptions(['verify' => $this->verify])
                     ->withUserAgent($this->userAgent())
                     ->withHeaders($headers + $conditional)
                     ->timeout($this->timeoutSeconds)

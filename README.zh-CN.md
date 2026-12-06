@@ -90,7 +90,7 @@
 
 - **每个导入器都通过了法律审查**，审查记录在其源类和 [docs/registries-evaluation.md](docs/registries-evaluation.md)（第 7 节）中；该文档还列出了暂时无法导入的注册库及各自所需条件（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA 等）。
 - **条款未确认允许商业使用的注册库，其记录会附带署名免费显示，但不纳入 AI 摘要**，直到该注册库以书面形式确认允许再利用。
-- **礼貌访问。** 请求带有包含联系地址的 user agent（`REGISTRY_CONTACT`，下载和网页必填），下载和网页遵守 robots.txt 及其 Crawl-delay，每个注册库同一时间只发一个请求且间隔至少 `REGISTRY_MIN_INTERVAL_MS`，重试次数有上限。遇到登录、验证码或 HTTP 401/403 时会停止运行：请向该注册库申请许可或导出文件。无法读取的 robots.txt（服务器错误或无法连接）会重试，仍然失败时在本次运行中视为禁止访问整个主机（RFC 9309），错误信息会说明原因。比声明长度短的下载会重新下载，且不会保存。绝不绕过任何限制。
+- **礼貌访问。** 请求带有包含联系地址的 user agent（`REGISTRY_CONTACT`，下载和网页必填），下载和网页遵守 robots.txt 及其 Crawl-delay，每个注册库同一时间只发一个请求且间隔至少 `REGISTRY_MIN_INTERVAL_MS`，重试次数有上限。遇到登录、验证码或 HTTP 401/403 时会停止运行：请向该注册库申请许可或导出文件。无法读取的 robots.txt（服务器错误或无法连接）会重试，仍然失败时在本次运行中视为禁止访问整个主机（RFC 9309），错误信息会说明原因。比声明长度短的下载会重新下载，且不会保存。TLS 证书始终会被验证；当注册库服务器缺少中间证书时（RENIS），由 `resources/certificates/registry-intermediates.pem` 中的公开中间证书补全证书链。绝不绕过任何限制。
 - **存储页面。** 每个响应正文都会连同其 `ETag`/`Last-Modified` 一起存储（`storage/app/registry-raw/`），因此未变化的页面不会重复下载；修复解析器后，`clinicaltrials:fetch --source=<key> --from-cache` 会重新解析已存储的页面（传入与被重复的运行相同的 `--since` 或 `--full`）。
 - **按发布原样保存的记录**（XML、CSV 行、网页、PDF 文本）随每项研究保存，规范化内容未变化的研究不会被重写。
 - **版面变化。** 通过下载或网页读取的注册库，若完整运行解析出的记录远少于上次，或任何运行中已填写字段的比例骤降，该运行会被记录为 `partial` 并注明原因。导入绝不会删除研究。

@@ -30,6 +30,7 @@ use App\Services\Digests\SummaryPrompt;
 use App\Services\Digests\SummaryValidator;
 use App\Services\Registries\Fetching\RawPageStore;
 use App\Services\Registries\Fetching\RegistryFetcher;
+use App\Services\Registries\Fetching\RegistryTrustBundle;
 use App\Services\Registries\Fetching\RobotsTxtPolicy;
 use App\Services\Registries\LayoutDriftDetector;
 use App\Services\Registries\Parsing\PdfTextExtractor;
@@ -71,6 +72,12 @@ final class AppServiceProvider extends ServiceProvider
             (int) config('registries.fetching.robots_cache_hours'),
             (int) config('registries.fetching.timeout'),
             config('registries.fetching.retry'),
+            $app->make(RegistryTrustBundle::class)->verify(),
+        ));
+
+        $this->app->singleton(RegistryTrustBundle::class, fn (): RegistryTrustBundle => new RegistryTrustBundle(
+            resource_path('certificates/registry-intermediates.pem'),
+            storage_path('framework/cache/registry-ca-bundle.pem'),
         ));
 
         $this->app->singleton(RegistryFetcher::class, fn (Application $app): RegistryFetcher => new RegistryFetcher(
@@ -87,6 +94,7 @@ final class AppServiceProvider extends ServiceProvider
                 'sleep_ms' => (int) config('registries.fetching.retry.sleep_ms'),
                 'max_sleep_ms' => (int) config('registries.fetching.retry.max_sleep_ms'),
             ],
+            $app->make(RegistryTrustBundle::class)->verify(),
         ));
 
         $this->app->bind(PdfTextExtractor::class, PopplerPdfTextExtractor::class);

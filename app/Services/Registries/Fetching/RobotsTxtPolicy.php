@@ -20,6 +20,7 @@ final readonly class RobotsTxtPolicy
 
     /**
      * @param  array{times: int, sleep_ms: int, max_sleep_ms: int}  $retry
+     * @param  string|bool  $verify  certificate bundle (RegistryTrustBundle), or true for the default
      */
     public function __construct(
         private HttpFactory $http,
@@ -28,6 +29,7 @@ final readonly class RobotsTxtPolicy
         private int $cacheHours,
         private int $timeoutSeconds,
         private array $retry = ['times' => 1, 'sleep_ms' => 0, 'max_sleep_ms' => 0],
+        private string|bool $verify = true,
     ) {}
 
     public function allows(string $url): bool
@@ -102,7 +104,7 @@ final readonly class RobotsTxtPolicy
 
         for ($attempt = 1; ; $attempt++) {
             try {
-                $response = $this->http->withUserAgent($this->userAgent)->timeout($this->timeoutSeconds)->get($robotsUrl);
+                $response = $this->http->withOptions(['verify' => $this->verify])->withUserAgent($this->userAgent)->timeout($this->timeoutSeconds)->get($robotsUrl);
 
                 if ($response->successful()) {
                     return [true, mb_substr($response->body(), 0, 500_000), null];

@@ -90,7 +90,7 @@
 
 - **每個匯入器都通過了法律審查**，審查紀錄在其來源類別及 [docs/registries-evaluation.md](docs/registries-evaluation.md)（第 7 節）中；該文件也列出了目前尚無法匯入的登錄資料庫及各自所需的條件（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA 等）。
 - **條款未確認允許商業使用的登錄資料庫，其紀錄會附上出處免費顯示，但不會納入 AI 摘要**，直到該登錄資料庫以書面確認允許再利用。
-- **有禮貌的存取。** 請求會帶有包含聯絡地址的 user agent（`REGISTRY_CONTACT`，下載與網頁為必填），下載與網頁會遵守 robots.txt 及其 Crawl-delay，每個登錄資料庫一次只送出一個請求且間隔至少 `REGISTRY_MIN_INTERVAL_MS`，重試次數有上限。遇到登入、驗證碼或 HTTP 401/403 時會停止執行：請向該登錄資料庫申請許可或匯出檔案。無法讀取的 robots.txt（伺服器錯誤或無法連線）會重試，仍然失敗時在該次執行中視為禁止存取整個主機（RFC 9309），錯誤訊息會說明原因。比宣告長度短的下載會重新下載，且不會儲存。絕不繞過任何限制。
+- **有禮貌的存取。** 請求會帶有包含聯絡地址的 user agent（`REGISTRY_CONTACT`，下載與網頁為必填），下載與網頁會遵守 robots.txt 及其 Crawl-delay，每個登錄資料庫一次只送出一個請求且間隔至少 `REGISTRY_MIN_INTERVAL_MS`，重試次數有上限。遇到登入、驗證碼或 HTTP 401/403 時會停止執行：請向該登錄資料庫申請許可或匯出檔案。無法讀取的 robots.txt（伺服器錯誤或無法連線）會重試，仍然失敗時在該次執行中視為禁止存取整個主機（RFC 9309），錯誤訊息會說明原因。比宣告長度短的下載會重新下載，且不會儲存。TLS 憑證一律會驗證；當登錄資料庫伺服器缺少中繼憑證時（RENIS），由 `resources/certificates/registry-intermediates.pem` 中的公開中繼憑證補全憑證鏈。絕不繞過任何限制。
 - **儲存的頁面。** 每個回應本文都會連同其 `ETag`/`Last-Modified` 一併儲存（`storage/app/registry-raw/`），因此未變更的頁面不會重新下載；修正剖析器後，`clinicaltrials:fetch --source=<key> --from-cache` 會重新剖析已儲存的頁面（請傳入與要重複的執行相同的 `--since` 或 `--full`）。
 - **依發布原樣保存的紀錄**（XML、CSV 列、網頁、PDF 文字）會隨每項研究保存，正規化內容未變更的研究不會重新寫入。
 - **版面變更。** 透過下載或網頁讀取的登錄資料庫，若完整執行剖析出的紀錄遠少於上次，或任何執行中已填欄位的比例驟降，該次執行會記錄為 `partial` 並註明原因。匯入絕不會刪除研究。
