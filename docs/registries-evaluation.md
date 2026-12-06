@@ -269,17 +269,17 @@ in writing.
 | Registry | Verdict | Access | Commercial use | What is needed |
 |---|---|---|---|---|
 | ISRCTN | Build | XML API, incremental (`lastEdited`) | Yes (CC BY / CC0) | Nothing; confirming the generic "no database building" clause with ISRCTN is advisable |
-| Health Canada | Build | JSON API, full list | Yes (OGL Canada, attribution) | Nothing. No registry identifiers, so its trials cannot be linked to other registrations |
+| Health Canada | Build | JSON API, full list | Yes (OGL Canada, attribution) | Nothing. No registry identifiers, so its trials cannot be linked to other registrations. From GitHub's runners the API sometimes sends no byte within 60 s (health runs of 2026-12-04 and 2026-12-06) while it answers in about 2 s elsewhere; the next run usually passes |
 | DRKS | Build, CC BY records only; blocked by robots.txt since 2026-12 | Full JSON dump (ZIP), Crawl-delay 10 s. On 2026-12-05 `drks.de/robots.txt` (redirected to BfArM) holds `Disallow: /*#downloadModal`; "#" starts a comment (RFC 9309), so the rule reads `Disallow: /*` and disallows every path, the dump included. The importer stops before any request and DRKS is out of the scheduled health check | Yes for CC BY 4.0 records (registered or updated from 2025) | BfArM correcting the robots.txt line or written permission for the dump (drks@bfarm.de); BfArM permission for older records |
 | CTIS | Build | Portal JSON API (search and retrieve) | Yes (EMA legal notice, credit EMA) | Written confirmation from EMA that automated calls are tolerated and the notice covers sponsor-supplied data is advisable |
 | REEC | Build | Documented REST, registration-date window | Yes (cite AEMPS and the update date) | Nothing |
 | EU CTR | Build, low priority | Plain-text export by date | Yes (EMA legal notice) | Same EMA confirmation as CTIS |
-| RENIS | Build | Cumulative XLSX, Crawl-delay 10 s | Yes (CC BY 4.0) | Nothing; the file URL changes per release |
+| RENIS | Build | Cumulative XLSX, Crawl-delay 10 s | Yes (CC BY 4.0) | Nothing; the file URL changes per release. `datos.salud.gob.ar` does not send its intermediate certificate (Sectigo Public Server Authentication CA DV R36, checked 2026-12-06), so OpenSSL fails with cURL error 60; the public intermediate ships in `resources/certificates/registry-intermediates.pem` and verification stays on |
 | TFDA | Build | Monthly ZIP of CSV | Yes (Open Government Data License, mandatory attribution) | Nothing. No trial-level status and almost no registry identifiers |
 | ReBEC | Build (scraping of HTML pages) | List and trial pages; `/xml_ictrp/` is disallowed by robots.txt | Not confirmed ("all rights reserved", no licence) | DECIT/Fiocruz confirmation of reuse, or permission to use the XML |
 | PPB Kenya | Build (scraping) | Server-rendered list and detail pages | Not confirmed (no terms) | PPB confirmation of reuse. No registry identifiers |
-| EDA Egypt | Build (PDF) | Quarterly cumulative PDF | Not confirmed (no terms) | EDA confirmation of reuse. No registry identifiers |
-| MOZ Ukraine orders | Build (PDF annexes) | Orders listing, order pages, annex PDFs | Not confirmed (official documents, probably not copyrighted) | Confirmation; the State Expert Center register is blocked by a firewall |
+| EDA Egypt | Build (PDF) | Quarterly cumulative PDF | Not confirmed (no terms) | EDA confirmation of reuse. No registry identifiers. The edition of 14/10/2026 changed the table to twelve columns (separate EDA decision, report link) and dropped the "Registry updated" line; both layouts are read with `pdftotext -fixed 4`, and the edition is dated by its landing-page link |
+| MOZ Ukraine orders | Build (PDF annexes) | Orders listing, order pages, annex PDFs | Not confirmed (official documents, probably not copyrighted) | Confirmation; the State Expert Center register is blocked by a firewall. Annexes write the protocol code before either a version ("версія") or an amendment ("Поправка 2", order 1936 of 03.12.2026) |
 | MFDS (Korea) | Built, needs a key | data.go.kr REST API | Yes ("no restriction") | An operator key with production approval |
 | NCI CTS API v2 | Built, needs a key | REST API, `X-API-KEY` | Yes (credit NCI); key terms unread | An operator key and a reading of its terms |
 | WHO ICTRP | Blocked | No public API; robots.txt `Disallow: /`; paid institutional files | No (section 4(d)) | WHO institutional access and a written waiver of 4(d) |
@@ -305,7 +305,7 @@ Vietnam (no official public database found).
 
 ## Sources
 
-All accessed 2026-11-23, except the INCa and ECLAIRE sources (accessed 2026-12-04).
+All accessed 2026-11-23, except the INCa and ECLAIRE sources (accessed 2026-12-04) and the RENIS, EDA, MOZ and Health Canada notes (checked 2026-12-06).
 
 - INCa clinical trials registry: https://www.cancer.fr/personnes-malades/registre-des-essais-cliniques
 - INCa legal notice: https://www.cancer.fr/pages-transverses/mentions-legales

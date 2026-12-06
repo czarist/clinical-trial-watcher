@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Documentation
+
+- Registry evaluation: the RENIS certificate chain, the October 2026 EDA layout, the MOZ amendment wording and Health Canada's timeouts from GitHub's runners. AGENTS.md explains how to read an unreadable robots.txt and how to handle a missing intermediate certificate without turning off TLS verification.
+
 ## [0.4.1] - 2026-12-06
 
 ### Fixed
