@@ -63,7 +63,7 @@
 | `ctis` | CTIS（欧盟/欧洲经济区） | 门户 JSON API | 是（最后更新） | 是，需注明 EMA |
 | `isrctn` | ISRCTN | XML API | 是（最后编辑） | 是（CC BY / CC0） |
 | `euctr` | EU Clinical Trials Register | 纯文本导出 | 仅新试验 | 是，需注明该注册库 |
-| `drks` | DRKS（德国） | JSON 转储；仅 CC BY 4.0 记录（2025 年起注册或更新） | 是（最后更新） | 是（CC BY 4.0） |
+| `drks` | DRKS（德国） | JSON 转储；仅 CC BY 4.0 记录（2025 年起注册或更新）。自 2026-12-05 起被其 robots.txt 阻止（`Disallow: /*#downloadModal` 被解读为 `Disallow: /*`）；在 BfArM 修正或授予许可之前，导入器不会发出请求。 | 是（最后更新） | 是（CC BY 4.0） |
 | `reec` | REEC（西班牙） | REST API | 最近 90 天的注册 | 是，需注明 AEMPS |
 | `rebec` | ReBEC（巴西） | 网页 | 是（最后批准） | 未确认 |
 | `renis` | RENIS（阿根廷） | XLSX 文件 | 否 | 是（CC BY 4.0） |
@@ -353,7 +353,7 @@ npm run test:performance
 
 通过环境变量配置 QA 时，请用 `php artisan serve --no-reload` 启动服务器，以便 HTTP 进程保留这些设置。
 
-健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。该作业将 `CACHE_STORE` 设为 `array`，因为其中没有 Redis 服务，而 `.env.example` 把缓存指向主机名 `redis`。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；main 上的 CI（运行 46685531942）测得 94.19%、81.20% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
+健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。该作业将 `CACHE_STORE` 设为 `array`，因为其中没有 Redis 服务，而 `.env.example` 把缓存指向主机名 `redis`。该作业为 PDF 注册库安装 `poppler-utils`。在 DRKS 的 robots.txt 禁止所有路径期间，它不在检查范围内。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；main 上的 CI（运行 46685531942）测得 94.19%、81.20% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
 
 Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow 会在隔离的 MySQL 服务中填充合成数据；不要在生产环境运行 `QualityGateSeeder`。运行 `npm run test:performance` 前请安装 k6。GitHub Actions 已配置为在每周一 UTC 05:00（或手动触发）把性能摘要保存为 `performance-baseline` 构建产物。该 workflow 尚未被 Actions 运行过。
 

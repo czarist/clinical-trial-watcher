@@ -63,7 +63,7 @@
 | `ctis` | CTIS(EU/EEA) | 포털 JSON API | 예(최종 업데이트) | 예, EMA 출처 표시 |
 | `isrctn` | ISRCTN | XML API | 예(최종 수정) | 예(CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | 일반 텍스트 내보내기 | 새 임상시험만 | 예, 레지스트리 출처 표시 |
-| `drks` | DRKS(독일) | JSON 덤프, CC BY 4.0 레코드만(2025년부터 등록 또는 업데이트) | 예(최종 업데이트) | 예(CC BY 4.0) |
+| `drks` | DRKS(독일) | JSON 덤프, CC BY 4.0 레코드만(2025년부터 등록 또는 업데이트). 2026-12-05부터 robots.txt로 차단됨(`Disallow: /*#downloadModal`이 `Disallow: /*`로 해석됨). BfArM이 수정하거나 허가할 때까지 임포터는 요청하지 않습니다. | 예(최종 업데이트) | 예(CC BY 4.0) |
 | `reec` | REEC(스페인) | REST API | 최근 90일간의 등록 | 예, AEMPS 인용 |
 | `rebec` | ReBEC(브라질) | 웹 페이지 | 예(최종 승인) | 확인되지 않음 |
 | `renis` | RENIS(아르헨티나) | XLSX 파일 | 아니요 | 예(CC BY 4.0) |
@@ -353,7 +353,7 @@ npm run test:performance
 
 환경 변수로 QA를 설정할 때는 `php artisan serve --no-reload`로 시작하여 HTTP 프로세스가 해당 설정을 유지하도록 하세요.
 
-상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. 이 잡은 Redis 서비스가 없고 `.env.example`이 캐시 호스트를 `redis`로 가리키므로 `CACHE_STORE=array`를 설정합니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. main의 CI(실행 46685531942) 결과는 각각 94.19%, 81.20%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
+상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. 이 잡은 Redis 서비스가 없고 `.env.example`이 캐시 호스트를 `redis`로 가리키므로 `CACHE_STORE=array`를 설정합니다. 이 잡은 PDF 레지스트리를 위해 `poppler-utils`를 설치합니다. DRKS는 robots.txt가 모든 경로를 금지하는 동안 점검에서 제외됩니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. main의 CI(실행 46685531942) 결과는 각각 94.19%, 81.20%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
 
 Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. E2E 및 성능 workflow는 격리된 MySQL 서비스에 합성 데이터를 넣습니다. 운영 환경에서는 `QualityGateSeeder`를 실행하지 마세요. `npm run test:performance` 전에 k6를 설치하세요. GitHub Actions는 주간 성능 요약을 `performance-baseline` artifact로 저장하도록 구성되어 있습니다(매주 월요일 UTC 05:00 또는 수동 실행). 이 workflow는 아직 Actions에서 실행되지 않았습니다.
 

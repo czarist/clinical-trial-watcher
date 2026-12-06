@@ -184,7 +184,9 @@ return [
             'ctis',
             'isrctn',
             'euctr',
-            'drks',
+            // DRKS is left out while its robots.txt disallows every path: the line
+            // "Disallow: /*#downloadModal" reads as "Disallow: /*" because "#" starts
+            // a comment (RFC 9309). See docs/registries-evaluation.md, section 7.
             'reec',
             'rebec',
             'renis',

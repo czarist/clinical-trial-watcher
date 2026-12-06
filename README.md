@@ -63,7 +63,7 @@ Twelve more registries can be imported with `php artisan clinicaltrials:fetch --
 | `ctis` | CTIS (EU/EEA) | Portal JSON API | Yes (last update) | Yes, crediting EMA |
 | `isrctn` | ISRCTN | XML API | Yes (last edit) | Yes (CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | Plain-text export | New trials only | Yes, crediting the register |
-| `drks` | DRKS (Germany) | JSON dump; only CC BY 4.0 records (registered or updated from 2025) | Yes (last update) | Yes (CC BY 4.0) |
+| `drks` | DRKS (Germany) | JSON dump; only CC BY 4.0 records (registered or updated from 2025). Blocked by its robots.txt since 2026-12-05 (`Disallow: /*#downloadModal` reads as `Disallow: /*`); the importer makes no request until BfArM corrects it or grants permission. | Yes (last update) | Yes (CC BY 4.0) |
 | `reec` | REEC (Spain) | REST API | Last 90 days of registrations | Yes, citing AEMPS |
 | `rebec` | ReBEC (Brazil) | Web pages | Yes (last approval) | Not confirmed |
 | `renis` | RENIS (Argentina) | XLSX file | No | Yes (CC BY 4.0) |
@@ -353,7 +353,7 @@ For local browser tests, set `E2E_BASE_URL` to a separate QA server and use a da
 
 When supplying QA settings through environment variables, start the server with `php artisan serve --no-reload` so its HTTP process preserves those settings.
 
-The health check calls the configured production adapters with one minimal read, parses the returned payload and does not write studies. The GitHub Actions workflow [registry-health.yml](.github/workflows/registry-health.yml) runs it at 00:00 and 12:00 UTC and supports manual runs. The job sets `CACHE_STORE=array` because it has no Redis service and `.env.example` points the cache at hostname `redis`. CI uploads `storage/app/coverage.xml` and runs an 80% PHP line, method and class coverage gate; CI on main (run 46685531942) measured 94.19%, 81.20% and 90.74%, so all three backend gates currently pass. Web function coverage is reported separately in `coverage/web/index.html`.
+The health check calls the configured production adapters with one minimal read, parses the returned payload and does not write studies. The GitHub Actions workflow [registry-health.yml](.github/workflows/registry-health.yml) runs it at 00:00 and 12:00 UTC and supports manual runs. The job sets `CACHE_STORE=array` because it has no Redis service and `.env.example` points the cache at hostname `redis`. The job installs `poppler-utils` for the PDF registries. DRKS is left out of the check while its robots.txt disallows every path. CI uploads `storage/app/coverage.xml` and runs an 80% PHP line, method and class coverage gate; CI on main (run 46685531942) measured 94.19%, 81.20% and 90.74%, so all three backend gates currently pass. Web function coverage is reported separately in `coverage/web/index.html`.
 
 Playwright and k6 target a disposable QA environment only. The E2E and performance workflows seed synthetic data in their isolated MySQL service; do not run `QualityGateSeeder` against a production database. Install k6 before `npm run test:performance`. GitHub Actions is configured to store the weekly performance summary as the `performance-baseline` artifact (Mondays at 05:00 UTC, or by hand). Actions has not run that workflow yet.
 

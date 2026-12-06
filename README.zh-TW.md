@@ -63,7 +63,7 @@
 | `ctis` | CTIS（歐盟/歐洲經濟區） | 入口網站 JSON API | 是（最後更新） | 是，須註明 EMA |
 | `isrctn` | ISRCTN | XML API | 是（最後編輯） | 是（CC BY / CC0） |
 | `euctr` | EU Clinical Trials Register | 純文字匯出 | 僅新試驗 | 是，須註明該登錄資料庫 |
-| `drks` | DRKS（德國） | JSON 傾印；僅 CC BY 4.0 紀錄（2025 年起登錄或更新） | 是（最後更新） | 是（CC BY 4.0） |
+| `drks` | DRKS（德國） | JSON 傾印；僅 CC BY 4.0 紀錄（2025 年起登錄或更新）。自 2026-12-05 起遭其 robots.txt 封鎖（`Disallow: /*#downloadModal` 會被解讀為 `Disallow: /*`）；在 BfArM 修正或授予許可之前，匯入程式不會發出請求。 | 是（最後更新） | 是（CC BY 4.0） |
 | `reec` | REEC（西班牙） | REST API | 最近 90 天的登錄 | 是，須註明 AEMPS |
 | `rebec` | ReBEC（巴西） | 網頁 | 是（最後核准） | 未確認 |
 | `renis` | RENIS（阿根廷） | XLSX 檔案 | 否 | 是（CC BY 4.0） |
@@ -353,7 +353,7 @@ npm run test:performance
 
 透過環境變數設定 QA 時，請用 `php artisan serve --no-reload` 啟動伺服器，讓 HTTP 程序保留這些設定。
 
-健康檢查會透過已設定的正式來源 adapter 執行最小讀取、驗證回應結構，不會寫入研究資料。[registry-health.yml](.github/workflows/registry-health.yml) 每天於 UTC 00:00 和 12:00 執行，也可手動觸發。此工作將 `CACHE_STORE` 設為 `array`，因為其中沒有 Redis 服務，而 `.env.example` 將快取指向主機名稱 `redis`。CI 會上傳 `storage/app/coverage.xml`，並執行 PHP 行、方法及類別覆蓋率 80% 的品質門檻；main 上的 CI（執行 46685531942）測得 94.19%、81.20% 和 90.74%，因此三個後端品質門檻均已通過。Web 函式覆蓋率另存於 `coverage/web/index.html`。
+健康檢查會透過已設定的正式來源 adapter 執行最小讀取、驗證回應結構，不會寫入研究資料。[registry-health.yml](.github/workflows/registry-health.yml) 每天於 UTC 00:00 和 12:00 執行，也可手動觸發。此工作將 `CACHE_STORE` 設為 `array`，因為其中沒有 Redis 服務，而 `.env.example` 將快取指向主機名稱 `redis`。此工作會為 PDF 登錄來源安裝 `poppler-utils`。DRKS 的 robots.txt 禁止所有路徑期間，不在檢查範圍內。CI 會上傳 `storage/app/coverage.xml`，並執行 PHP 行、方法及類別覆蓋率 80% 的品質門檻；main 上的 CI（執行 46685531942）測得 94.19%、81.20% 和 90.74%，因此三個後端品質門檻均已通過。Web 函式覆蓋率另存於 `coverage/web/index.html`。
 
 Playwright 和 k6 僅能連線至可拋棄的 QA 環境。E2E 與效能 workflow 會在隔離的 MySQL 服務中載入合成資料；請勿在正式環境執行 `QualityGateSeeder`。執行 `npm run test:performance` 前請先安裝 k6。GitHub Actions 已設定為每週一 UTC 05:00（或手動觸發）將效能摘要保存為 `performance-baseline` artifact。該 workflow 尚未被 Actions 執行過。
 

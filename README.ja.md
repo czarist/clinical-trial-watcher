@@ -63,7 +63,7 @@
 | `ctis` | CTIS（EU/EEA） | ポータルの JSON API | あり（最終更新） | 可（EMA のクレジット表記） |
 | `isrctn` | ISRCTN | XML API | あり（最終編集） | 可（CC BY / CC0） |
 | `euctr` | EU Clinical Trials Register | プレーンテキストのエクスポート | 新規試験のみ | 可（レジストリのクレジット表記） |
-| `drks` | DRKS（ドイツ） | JSON ダンプ。CC BY 4.0 のレコード（2025年以降に登録または更新）のみ | あり（最終更新） | 可（CC BY 4.0） |
+| `drks` | DRKS（ドイツ） | JSON ダンプ。CC BY 4.0 のレコード（2025年以降に登録または更新）のみ。2026-12-05 以降は robots.txt によりブロック（`Disallow: /*#downloadModal` は `Disallow: /*` と解釈される）。BfArM が修正するか許可するまでインポーターはリクエストしません。 | あり（最終更新） | 可（CC BY 4.0） |
 | `reec` | REEC（スペイン） | REST API | 直近90日間の登録 | 可（AEMPS の出典表記） |
 | `rebec` | ReBEC（ブラジル） | Web ページ | あり（最終承認） | 未確認 |
 | `renis` | RENIS（アルゼンチン） | XLSX ファイル | なし | 可（CC BY 4.0） |
@@ -353,7 +353,7 @@ npm run test:performance
 
 環境変数で QA を設定する場合は `php artisan serve --no-reload` で起動し、HTTP プロセスにその設定を引き継いでください。
 
-ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。このジョブは Redis サービスを持たず、`.env.example` がキャッシュのホストを `redis` にしているため、`CACHE_STORE=array` を設定します。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジに 80% のゲートを適用します。main の CI（実行 46685531942）では 94.19%、81.20%、90.74%であり、3つのバックエンドゲートはすべて通過しています。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
+ヘルスチェックは設定済みの本番 adapter で最小限の読み取りを行い、応答構造を検証します。研究データは書き込みません。[registry-health.yml](.github/workflows/registry-health.yml) は毎日 UTC 00:00 と 12:00 に実行され、手動実行もできます。このジョブは Redis サービスを持たず、`.env.example` がキャッシュのホストを `redis` にしているため、`CACHE_STORE=array` を設定します。このジョブは PDF レジストリ用に `poppler-utils` をインストールします。DRKS は robots.txt がすべてのパスを禁止している間、チェック対象外です。CI は `storage/app/coverage.xml` をアップロードし、PHP の行・メソッド・クラスのカバレッジに 80% のゲートを適用します。main の CI（実行 46685531942）では 94.19%、81.20%、90.74%であり、3つのバックエンドゲートはすべて通過しています。Web 関数のカバレッジは `coverage/web/index.html` に別途出力します。
 
 Playwright と k6 は破棄可能な QA 環境だけを対象にしてください。E2E と performance workflow は隔離された MySQL サービスに合成データを投入します。production では `QualityGateSeeder` を実行しないでください。`npm run test:performance` の前に k6 をインストールしてください。GitHub Actions は週次の performance summary を `performance-baseline` artifact として保存するよう設定されています（毎週月曜 UTC 05:00、または手動実行）。この workflow はまだ Actions で実行されていません。
 

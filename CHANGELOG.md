@@ -14,11 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `laravel/framework` updated to 13.45.0 (CVE-2026-142610), with the Symfony components it brings (8.2).
+- Registry health workflow installs `poppler-utils`, so the EDA Egypt and MOZ Ukraine PDFs can be read on the runner. DRKS is left out of the scheduled health check while its robots.txt disallows every path.
 - Fixed-width PDF tables keep two columns printed under the same label: the second is keyed with a number ("Study (2)") instead of overwriting the first.
 
 ### Documentation
 
 - Registry evaluation: INCa (France) is online again without an export or API and needs written permission; the ECLAIRE API (French trials, open, nightly) is listed as a candidate pending confirmation of commercial reuse. The READMEs note the misaligned rows of the EDA PDF.
+- Registry evaluation and READMEs: DRKS is blocked by its robots.txt since 2026-12-05 (`Disallow: /*#downloadModal` reads as `Disallow: /*`) until BfArM corrects the line or grants permission.
 
 ## [0.3.0] - 2026-12-03
 

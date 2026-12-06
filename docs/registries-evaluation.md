@@ -270,7 +270,7 @@ in writing.
 |---|---|---|---|---|
 | ISRCTN | Build | XML API, incremental (`lastEdited`) | Yes (CC BY / CC0) | Nothing; confirming the generic "no database building" clause with ISRCTN is advisable |
 | Health Canada | Build | JSON API, full list | Yes (OGL Canada, attribution) | Nothing. No registry identifiers, so its trials cannot be linked to other registrations |
-| DRKS | Build, CC BY records only | Full JSON dump (ZIP), Crawl-delay 10 s | Yes for CC BY 4.0 records (registered or updated from 2025) | BfArM permission for older records |
+| DRKS | Build, CC BY records only; blocked by robots.txt since 2026-12 | Full JSON dump (ZIP), Crawl-delay 10 s. On 2026-12-05 `drks.de/robots.txt` (redirected to BfArM) holds `Disallow: /*#downloadModal`; "#" starts a comment (RFC 9309), so the rule reads `Disallow: /*` and disallows every path, the dump included. The importer stops before any request and DRKS is out of the scheduled health check | Yes for CC BY 4.0 records (registered or updated from 2025) | BfArM correcting the robots.txt line or written permission for the dump (drks@bfarm.de); BfArM permission for older records |
 | CTIS | Build | Portal JSON API (search and retrieve) | Yes (EMA legal notice, credit EMA) | Written confirmation from EMA that automated calls are tolerated and the notice covers sponsor-supplied data is advisable |
 | REEC | Build | Documented REST, registration-date window | Yes (cite AEMPS and the update date) | Nothing |
 | EU CTR | Build, low priority | Plain-text export by date | Yes (EMA legal notice) | Same EMA confirmation as CTIS |

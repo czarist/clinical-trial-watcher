@@ -25,6 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The EDA Egypt and MOZ Ukraine importers read PDFs with pdftotext, as in the Dockerfile.
+      - name: Install PDF tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.6'

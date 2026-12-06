@@ -63,7 +63,7 @@ Outros doze registros podem ser importados com `php artisan clinicaltrials:fetch
 | `ctis` | CTIS (UE/EEE) | API JSON do portal | Sim (última atualização) | Sim, com crédito à EMA |
 | `isrctn` | ISRCTN | API XML | Sim (última edição) | Sim (CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | Exportação em texto simples | Só estudos novos | Sim, com crédito ao registro |
-| `drks` | DRKS (Alemanha) | Dump JSON; só registros CC BY 4.0 (registrados ou atualizados a partir de 2025) | Sim (última atualização) | Sim (CC BY 4.0) |
+| `drks` | DRKS (Alemanha) | Dump JSON; só registros CC BY 4.0 (registrados ou atualizados a partir de 2025). Bloqueado pelo robots.txt desde 2026-12-05 (`Disallow: /*#downloadModal` vale como `Disallow: /*`); o importador não faz requisições até a BfArM corrigir a linha ou dar permissão. | Sim (última atualização) | Sim (CC BY 4.0) |
 | `reec` | REEC (Espanha) | API REST | Inscrições dos últimos 90 dias | Sim, citando a AEMPS |
 | `rebec` | ReBEC (Brasil) | Páginas web | Sim (última aprovação) | Não confirmado |
 | `renis` | RENIS (Argentina) | Arquivo XLSX | Não | Sim (CC BY 4.0) |
@@ -353,7 +353,7 @@ Nos testes locais de navegador, aponte `E2E_BASE_URL` para um servidor QA separa
 
 Ao fornecer a configuração QA por variáveis de ambiente, inicie o servidor com `php artisan serve --no-reload` para que o processo HTTP preserve essas configurações.
 
-O health check faz uma leitura mínima pelos adapters configurados, valida a estrutura e não grava estudos. O workflow [registry-health.yml](.github/workflows/registry-health.yml) roda às 00:00 e às 12:00 UTC e também pode ser iniciado manualmente. O job define `CACHE_STORE=array` porque não tem serviço Redis e o `.env.example` aponta o cache para o host `redis`. O CI publica `storage/app/coverage.xml` e executa um gate de 80% para cobertura PHP de linhas, métodos e classes; o CI na main (execução 46685531942) mediu 94,19%, 81,20% e 90,74%, portanto os três gates de backend já são atendidos. A cobertura de funções web fica em relatório separado em `coverage/web/index.html`.
+O health check faz uma leitura mínima pelos adapters configurados, valida a estrutura e não grava estudos. O workflow [registry-health.yml](.github/workflows/registry-health.yml) roda às 00:00 e às 12:00 UTC e também pode ser iniciado manualmente. O job define `CACHE_STORE=array` porque não tem serviço Redis e o `.env.example` aponta o cache para o host `redis`. O job instala o `poppler-utils` para os registros em PDF. O DRKS fica fora do check enquanto o robots.txt dele proibir todos os caminhos. O CI publica `storage/app/coverage.xml` e executa um gate de 80% para cobertura PHP de linhas, métodos e classes; o CI na main (execução 46685531942) mediu 94,19%, 81,20% e 90,74%, portanto os três gates de backend já são atendidos. A cobertura de funções web fica em relatório separado em `coverage/web/index.html`.
 
 Playwright e k6 devem usar somente um ambiente QA descartável. Os workflows E2E e de performance criam dados sintéticos em um MySQL isolado; não execute `QualityGateSeeder` em produção. Instale o k6 antes de `npm run test:performance`. O GitHub Actions está configurado para gravar o resumo semanal de performance no artefato `performance-baseline` (segundas-feiras às 05:00 UTC, ou manualmente). Essa execução ainda não aconteceu.
 
