@@ -15,7 +15,8 @@ use App\Services\Registries\Sources\MapsRegistryRecords;
  * model. Text stays in Ukrainian as published.
  *
  * The record id is the protocol code written in the title cell ("…», код дослідження
- * D8890C00001, версія 1.0 від …"): orders carry no registry identifier. The code identifies the
+ * D8890C00001, версія 1.0 від …", or "…, код дослідження R7508-DVT-24116, Поправка 2, від …"
+ * when the protocol version is an amendment): orders carry no registry identifier. The code identifies the
  * record within this source only; it is never used to link registrations of other registries,
  * and the annexes cite no registry identifier, so no secondary identifiers are imported.
  *
@@ -27,7 +28,7 @@ final class MozUkraineMapper implements StudyPayloadMapper
 {
     use MapsRegistryRecords;
 
-    private const string CODE = '/»\s*,?\s*(?:код\s+(?:дослідження|випробування|протоколу)\s*:?\s*)?([^,«»]{2,80}?)\s*,\s*(?:версія|version)\b/iu';
+    private const string CODE = '/»\s*,?\s*(?:код\s+(?:дослідження|випробування|протоколу)\s*:?\s*)?([^,«»]{2,80}?)\s*,\s*(?:версія|version|поправка|amendment)\b/iu';
 
     #[\Override]
     public function payloadId(array $payload): ?string

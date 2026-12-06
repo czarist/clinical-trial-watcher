@@ -130,6 +130,11 @@ final class MozUkraineMapperTest extends TestCase
         // Amendment annexes write the code without "код дослідження".
         $this->assertSame('MB-001-102', $mapper->payloadId(self::payload(2)));
         $this->assertSame('PHASE1, PHASE2', $mapper->map(self::payload(2))->attributes['phase']);
+        // A protocol at an amendment writes "Поправка" instead of "версія" (order 1936 of 03.12.2026).
+        $this->assertSame('R7508-DVT-24116', $mapper->payloadId(['fields' => ['title' => [
+            '«Багатоцентрове, рандомізоване, відкрите дослідження 3 фази для оцінки препарату REGN7508 (ROXI-APEX)»,',
+            'код дослідження R7508-DVT-24116, Поправка 2, від 28 січня 2026 року',
+        ]]]));
     }
 
     public function test_missing_optional_fields_are_null(): void

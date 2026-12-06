@@ -76,6 +76,68 @@ final class EdaEgyptMapperTest extends TestCase
         }
     }
 
+    /**
+     * The fixture is the output of `pdftotext -fixed 4 -enc UTF-8` (poppler 25.12) for pages
+     * 1-33 (rows 1-29) of the EDA edition of 14/10/2026, followed by its closing status legend.
+     */
+    public function test_the_october_2026_layout_is_split_into_its_twelve_columns(): void
+    {
+        $parsed = EdaEgyptClient::parseRegistry((string) file_get_contents(self::FIXTURES.'registry-2026-10-14.txt'));
+
+        // This edition no longer prints "Registry updated"; the client dates it from its link.
+        $this->assertNull($parsed['edition']);
+        $this->assertCount(29, $parsed['rows']);
+        $this->assertSame(array_map(static fn (int $n): string => "{$n}.", range(1, 29)), array_column($parsed['rows'], 'sn'));
+
+        $first = $parsed['rows'][0];
+        $this->assertSame('M15-991', $first['study_code']);
+        $this->assertStringStartsWith('A multi-center, randomized, double-blind', (string) $first['title']);
+        $this->assertSame('Sponsor: Abbvie', $first['sponsor']);
+        $this->assertSame('Approval 26/03/2019', $first['decision']);
+        $this->assertSame('Completed 03/11/2021', $first['status']);
+        $this->assertSame('Risankizumab (Biological)', $first['interventions']);
+        $this->assertSame('NA', $first['report_url']);
+
+        // Row 28 ends on a page of a few lines, whose own gutters are not the table's.
+        $this->assertSame('Conditional Approval 13/06/2024 Final Approval 31/10/2024', $parsed['rows'][27]['decision']);
+        $this->assertSame('Withdrawn 16/01/2025', $parsed['rows'][27]['status']);
+
+        foreach ($parsed['rows'] as $row) {
+            $cells = implode(' ', $row);
+            $this->assertStringNotContainsString('Study Status', $cells);
+            $this->assertStringNotContainsString('edaegypt.gov.eg', $cells);
+            $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $cells);
+        }
+    }
+
+    public function test_the_decision_column_and_the_new_statuses_are_mapped(): void
+    {
+        $parsed = EdaEgyptClient::parseRegistry((string) file_get_contents(self::FIXTURES.'registry-2026-10-14.txt'));
+        $studies = [];
+
+        foreach ($parsed['rows'] as $row) {
+            $study = (new EdaEgyptMapper)->map([...$row, 'edition' => '14/10/2026', 'url' => self::PDF_URL]);
+            $studies[$study->sourceId] = $study;
+        }
+
+        $this->assertCount(29, $studies);
+        $this->assertSame('COMPLETED', $studies['M15-991']->attributes['overall_status']);
+        $this->assertSame('2021-11-03', $studies['M15-991']->attributes['completion_date']);
+        $this->assertSame('2026-10-14', $studies['M15-991']->attributes['status_verified_date']);
+        $this->assertSame('Abbvie', $studies['M15-991']->attributes['sponsor_name']);
+        $this->assertCount(5, $studies['M15-991']->relations['locations']);
+        $this->assertStringContainsString("decision: Approval 26/03/2019\nstatus: Completed 03/11/2021", $studies['M15-991']->raw->content);
+        // "Active" means ongoing without recruitment in this edition's legend.
+        $this->assertSame('ACTIVE_NOT_RECRUITING', $studies['M16-000']->attributes['overall_status']);
+        $this->assertSame('WITHDRAWN', $studies['SerpinPc102']->attributes['overall_status']);
+
+        $pending = (new EdaEgyptMapper)->map([...$parsed['rows'][0], 'decision' => 'Approval 01/09/2026', 'status' => 'Pending activation']);
+        $this->assertSame('NOT_YET_RECRUITING', $pending->attributes['overall_status']);
+        // A refusal has no recruitment equivalent, whatever the status cell says.
+        $refused = (new EdaEgyptMapper)->map([...$parsed['rows'][0], 'decision' => 'Refusal 22/05/2025', 'status' => 'NA']);
+        $this->assertNull($refused->attributes['overall_status']);
+    }
+
     public function test_text_without_the_table_header_is_refused(): void
     {
         $this->expectException(RegistryRequestFailed::class);

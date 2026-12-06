@@ -19,8 +19,8 @@ use App\Services\Registries\Sources\MapsRegistryRecords;
  * key within this registry only; it is never used to link registrations of other registries,
  * and the table cites no registry identifier (NCT, PACTR...), so no secondary identifiers.
  *
- * The status cell lists events ("Approved 26/03/2019 Completed 03/11/2021"); the last one
- * gives the overall status. Approval, refusal and cancellation by EDA have no recruitment
+ * The status cell lists events ("Approved 26/03/2019 Completed 03/11/2021"; since October 2026
+ * the decision has its own cell, read first); the last one gives the overall status. Approval, refusal and cancellation by EDA have no recruitment
  * equivalent, so they map to null.
  */
 final class EdaEgyptMapper implements StudyPayloadMapper
@@ -35,6 +35,10 @@ final class EdaEgyptMapper implements StudyPayloadMapper
         '/\bcompleted?\b/i' => StudyStatus::Completed,
         '/\bwithdrawn\b/i' => StudyStatus::Withdrawn,
         '/\bsuspen(?:ded|sion)\b|\bdosing\s+pause\b/i' => StudyStatus::Suspended,
+        // Statuses defined by the edition of October 2026: "Pending activation: not yet
+        // recruiting" and "Active: not recruiting, the study is ongoing".
+        '/\bpending\s+activation\b/i' => StudyStatus::NotYetRecruiting,
+        '/\bactive\b/i' => StudyStatus::ActiveNotRecruiting,
         '/\b(?:conditional\s+|final\s+)?approv(?:ed|al)\b|\brefus(?:ed|al)\b|\bcancell?ation\b|\bresumed\b/i' => null,
     ];
 
@@ -65,7 +69,8 @@ final class EdaEgyptMapper implements StudyPayloadMapper
             throw new InvalidStudyPayload('The EDA registry row has no study code.');
         }
 
-        $status = $this->text($payload['status'] ?? null);
+        // Since October 2026 EDA's decision has its own column; it precedes the status events.
+        $status = $this->text(trim((is_string($payload['decision'] ?? null) ? $payload['decision'] : '').' '.(is_string($payload['status'] ?? null) ? $payload['status'] : '')));
         $overallStatus = $this->overallStatus($status);
         $dates = [
             'start_date' => null,
@@ -245,8 +250,11 @@ final class EdaEgyptMapper implements StudyPayloadMapper
     {
         $lines = [];
 
-        foreach (EdaEgyptClient::FIELDS as $field) {
-            $lines[] = $field.': '.(is_scalar($payload[$field] ?? null) ? (string) $payload[$field] : '');
+        // The columns of the row's edition, in their order in the table.
+        foreach (array_keys($payload) as $field) {
+            if ($field !== 'edition' && $field !== 'url') {
+                $lines[] = $field.': '.(is_scalar($payload[$field]) ? (string) $payload[$field] : '');
+            }
         }
 
         $lines[] = 'edition: '.(is_scalar($payload['edition'] ?? null) ? (string) $payload['edition'] : '');

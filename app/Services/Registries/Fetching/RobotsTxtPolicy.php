@@ -7,22 +7,27 @@ namespace App\Services\Registries\Fetching;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Sleep;
 
 /**
  * Reads and caches each host's robots.txt. As RFC 9309 requires, a missing file (4xx)
  * allows everything and an unreachable one (5xx or no connection) disallows everything;
- * the second case is cached briefly so the host is asked again soon.
+ * the second case is retried with backoff, then cached briefly so the host is asked again soon.
  */
 final readonly class RobotsTxtPolicy
 {
     private const int UNREACHABLE_TTL_SECONDS = 3600;
 
+    /**
+     * @param  array{times: int, sleep_ms: int, max_sleep_ms: int}  $retry
+     */
     public function __construct(
         private HttpFactory $http,
         private Cache $cache,
         private string $userAgent,
         private int $cacheHours,
         private int $timeoutSeconds,
+        private array $retry = ['times' => 1, 'sleep_ms' => 0, 'max_sleep_ms' => 0],
     ) {}
 
     public function allows(string $url): bool
@@ -40,42 +45,83 @@ final readonly class RobotsTxtPolicy
         return $delay !== null ? (int) round($delay * 1000) : null;
     }
 
+    /**
+     * Whether the host's robots.txt could be read (or was missing). When it could not,
+     * allows() refuses every URL of the host: a temporary condition, not the host's rules.
+     */
+    public function reachable(string $url): bool
+    {
+        return $this->entry($url)['reachable'];
+    }
+
+    /** Why the host's robots.txt could not be read ("HTTP 503", a connection error), if it could not. */
+    public function unreachableReason(string $url): ?string
+    {
+        return $this->entry($url)['reason'];
+    }
+
     private function rules(string $url): RobotsTxt
+    {
+        $entry = $this->entry($url);
+
+        return $entry['reachable'] ? RobotsTxt::parse($entry['content']) : RobotsTxt::disallowAll();
+    }
+
+    /**
+     * @return array{reachable: bool, content: string, reason: string|null}
+     */
+    private function entry(string $url): array
     {
         $origin = parse_url($url, PHP_URL_SCHEME).'://'.parse_url($url, PHP_URL_HOST)
             .(($port = parse_url($url, PHP_URL_PORT)) ? ':'.$port : '');
         $key = 'robots-txt:'.sha1($origin);
         $cached = $this->cache->get($key);
 
-        if (is_array($cached)) {
-            return $cached['reachable'] ? RobotsTxt::parse($cached['content']) : RobotsTxt::disallowAll();
+        if (is_array($cached) && is_bool($cached['reachable'] ?? null) && is_string($cached['content'] ?? null)) {
+            $reason = $cached['reason'] ?? null;
+
+            return ['reachable' => $cached['reachable'], 'content' => $cached['content'], 'reason' => is_string($reason) ? $reason : null];
         }
 
-        [$reachable, $content] = $this->fetch($origin.'/robots.txt');
-        $this->cache->put(
-            $key,
-            ['reachable' => $reachable, 'content' => $content],
-            $reachable ? $this->cacheHours * 3600 : self::UNREACHABLE_TTL_SECONDS,
-        );
+        [$reachable, $content, $reason] = $this->fetch($origin.'/robots.txt');
+        $entry = ['reachable' => $reachable, 'content' => $content, 'reason' => $reason];
+        $this->cache->put($key, $entry, $reachable ? $this->cacheHours * 3600 : self::UNREACHABLE_TTL_SECONDS);
 
-        return $reachable ? RobotsTxt::parse($content) : RobotsTxt::disallowAll();
+        return $entry;
     }
 
     /**
-     * @return array{bool, string} whether the host answered, and the rules ('' allows everything)
+     * Retries a server error or a failed connection like any other registry request.
+     *
+     * @return array{bool, string, string|null} whether the host answered, the rules ('' allows everything)
+     *                                          and, when it did not answer, why
      */
     private function fetch(string $robotsUrl): array
     {
-        try {
-            $response = $this->http->withUserAgent($this->userAgent)->timeout($this->timeoutSeconds)->get($robotsUrl);
-        } catch (ConnectionException) {
-            return [false, ''];
-        }
+        $times = max(1, $this->retry['times']);
 
-        return match (true) {
-            $response->successful() => [true, mb_substr($response->body(), 0, 500_000)],
-            $response->status() >= 500 => [false, ''],
-            default => [true, ''],
-        };
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $response = $this->http->withUserAgent($this->userAgent)->timeout($this->timeoutSeconds)->get($robotsUrl);
+
+                if ($response->successful()) {
+                    return [true, mb_substr($response->body(), 0, 500_000), null];
+                }
+
+                if ($response->status() < 500) {
+                    return [true, '', null];
+                }
+
+                $reason = "HTTP {$response->status()}";
+            } catch (ConnectionException $exception) {
+                $reason = 'no connection: '.str_replace($robotsUrl, 'robots.txt', $exception->getMessage());
+            }
+
+            if ($attempt >= $times) {
+                return [false, '', $reason];
+            }
+
+            Sleep::for(min($this->retry['sleep_ms'] * (2 ** ($attempt - 1)), $this->retry['max_sleep_ms']))->milliseconds();
+        }
     }
 }

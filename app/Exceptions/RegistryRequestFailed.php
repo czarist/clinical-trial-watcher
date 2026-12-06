@@ -21,6 +21,11 @@ final class RegistryRequestFailed extends RuntimeException
         return new self('Could not connect to the registry: '.$previous->getMessage(), 0, $previous);
     }
 
+    public static function cutShort(int $received, int $declared): self
+    {
+        return new self("The registry download ended after {$received} of {$declared} bytes, after the allowed retries.");
+    }
+
     public static function notCached(string $url): self
     {
         return new self("No stored copy of {$url} to read again; run the import without --from-cache.");

@@ -21,8 +21,8 @@ use Carbon\CarbonInterface;
  * payload per study. Each edition repeats every study, so a run reads the whole newest PDF
  * once and pages through its rows with an offset token; `updatedSince` is ignored.
  *
- * Table layout (pdftotext -layout): ten columns, each logical row spanning many lines and
- * often continuing on the next page, with a colour legend and a form footer on every page.
+ * Table layout (pdftotext with a fixed pitch, see PITCH): ten or twelve columns (see LAYOUTS),
+ * each logical row spanning many lines and often continuing on the next page, with a colour legend and a form footer on every page.
  * The header is printed once; its labels are centred while cells are left-aligned, so the
  * column boundaries of each page are taken from the blank gutters of that page, nearest to
  * the header's labels, and a header line is written at the start of each page for TextTable.
@@ -31,17 +31,38 @@ final class EdaEgyptClient implements StudyRegistryClient
 {
     public const string DEFAULT_LANDING_URL = 'https://www.edaegypt.gov.eg/en/publications-reports-and-eda-in-numbers/eda-publications/periodic-lists/periodic-list-of-ca-of-of-biological-and-innovative-products-and-clinical-studies/';
 
-    /** Labels on the first line of the table header, in order, used to find the table. */
-    public const array HEADER = ['SN', 'Submission', 'Study', 'Sponsor/', 'Study Title', 'Study', 'Sites', 'Status/Date', 'Conditions', 'Interventions'];
+    /**
+     * Table layouts of the editions, tried in order on each line until one header matches:
+     * - header: labels on the first line of the table header, in order, used to find the table;
+     * - columns: distinct column labels written at each page's column boundaries for TextTable,
+     *   taken from the header's lines ("Study" heads several columns, over "Code" and "Phase");
+     * - fields: payload keys of the columns, in the order of the columns.
+     *
+     * Up to July 2026 the status cell also held EDA's decision ("Approved 26/03/2019
+     * Completed 03/11/2021"); from October 2026 the decision has its own column, the title
+     * comes before the sponsor, and a last column links the published assessment report.
+     */
+    public const array LAYOUTS = [
+        [
+            'header' => ['SN', 'Submission', 'Study', 'Sponsor/', 'Study Title', 'Study', 'Sites', 'Status/Date', 'Conditions', 'Interventions'],
+            'columns' => ['SN', 'Submission', 'Code', 'Sponsor', 'Study Title', 'Phase', 'Sites', 'Status', 'Conditions', 'Interventions'],
+            'fields' => ['sn', 'submission_date', 'study_code', 'sponsor', 'title', 'phase', 'sites', 'status', 'conditions', 'interventions'],
+        ],
+        [
+            'header' => ['SN', 'Submissio', 'Study', 'Study Title', 'Sponsor/', 'Study', 'EDA', 'Status/Date', 'Sites Activation', 'Conditions', 'Interventions', 'Published'],
+            'columns' => ['SN', 'Submission', 'Code', 'Study Title', 'Sponsor', 'Phase', 'Decision', 'Status', 'Sites', 'Conditions', 'Interventions', 'Published'],
+            'fields' => ['sn', 'submission_date', 'study_code', 'title', 'sponsor', 'phase', 'decision', 'status', 'sites', 'conditions', 'interventions', 'report_url'],
+            // Read with a fixed pitch (PITCH): every page keeps the columns at the same offsets.
+            'fixed_pitch' => true,
+        ],
+    ];
 
     /**
-     * Distinct column labels written at each page's column boundaries for TextTable, taken from
-     * the header's lines ("Study" heads two columns, over "Code" and "Phase").
+     * Character width in points for pdftotext -fixed. The twelve narrow columns of the October
+     * 2026 edition are often one space apart under -layout, which also respaces every page;
+     * a fixed pitch keeps the gutters and puts each column at the same offset on every page.
      */
-    public const array COLUMNS = ['SN', 'Submission', 'Code', 'Sponsor', 'Study Title', 'Phase', 'Sites', 'Status', 'Conditions', 'Interventions'];
-
-    /** Payload keys of the columns, in the order of COLUMNS. */
-    public const array FIELDS = ['sn', 'submission_date', 'study_code', 'sponsor', 'title', 'phase', 'sites', 'status', 'conditions', 'interventions'];
+    public const int PITCH = 4;
 
     /** Lines repeated on every page: title, colour legend, form footer. */
     private const array NOISE = [
@@ -50,12 +71,18 @@ final class EdaEgyptClient implements StudyRegistryClient
         '/QF:\s*BioInn|Page\s+\d+\s+of\s+\d+/i',
         '/^\s*(?:Color|Indicator)?\s*(?:Green|Blue|Orange|Gray|Grey|Red)?\s*(?:Biological|Pharmaceutical|Medical\s+Device|Innovative|Herbal)\s*$/i',
         '/^\s*(?:Color|Indicator)\s*$/i',
+        // Since October 2026 the legend shares its lines with EDA's address, e-mail and phone,
+        // written in Arabic; the table itself is in English.
+        '/\p{Arabic}/u',
     ];
 
     /** How far before and after its label a column may start (characters). */
     private const int EDGE_BEFORE = 12;
 
     private const int EDGE_AFTER = 3;
+
+    /** How far a page's cut may stray from its column's usual offset under a fixed pitch. */
+    private const int DRIFT = 3;
 
     /** @var array{url: string, studies: list<array<string, string|null>>}|null */
     private ?array $edition = null;
@@ -86,6 +113,17 @@ final class EdaEgyptClient implements StudyRegistryClient
      */
     public static function latestPdfUrl(string $html, string $pageUrl): ?string
     {
+        return self::latestEdition($html, $pageUrl)['url'] ?? null;
+    }
+
+    /**
+     * The newest edition linked from the landing page, with its date as written in the link
+     * (dd/mm/yyyy, the format of the PDF's own "Registry updated" line).
+     *
+     * @return array{date: string, url: string}|null
+     */
+    public static function latestEdition(string $html, string $pageUrl): ?array
+    {
         $document = new HtmlDocument($html);
         $latest = null;
 
@@ -105,7 +143,11 @@ final class EdaEgyptClient implements StudyRegistryClient
             }
         }
 
-        return $latest[1] ?? null;
+        if ($latest === null) {
+            return null;
+        }
+
+        return ['date' => implode('/', array_reverse(explode('-', $latest[0]))), 'url' => $latest[1]];
     }
 
     /**
@@ -119,14 +161,31 @@ final class EdaEgyptClient implements StudyRegistryClient
     {
         $edition = preg_match('#Registry updated\s+(\d{1,2}/\d{1,2}/\d{4})#i', $text, $match) === 1 ? $match[1] : null;
         $labels = null;
-        $lines = [];
+        $layout = null;
+        $pages = [];
+        $ended = false;
 
         foreach (explode("\f", $text) as $page) {
             $body = [];
 
             foreach (preg_split('/\R/u', $page) ?: [] as $line) {
+                // The legend of the study statuses follows the last row (since October 2026).
+                if (preg_match('/^\s*\*\s*Study\s+Status\s*:/i', $line) === 1) {
+                    $ended = true;
+
+                    break;
+                }
+
                 if ($labels === null) {
-                    $labels = self::labelOffsets($line);
+                    foreach (self::LAYOUTS as $candidate) {
+                        $labels = self::labelOffsets($line, $candidate['header']);
+
+                        if ($labels !== null) {
+                            $layout = $candidate;
+
+                            break;
+                        }
+                    }
 
                     continue;
                 }
@@ -136,29 +195,41 @@ final class EdaEgyptClient implements StudyRegistryClient
                 }
 
                 // Skip the rest of the multi-line header, up to the first row (text in the SN column).
-                if ($lines === [] && $body === [] && mb_strlen(rtrim(mb_substr($line, 0, $labels[1]))) === 0) {
+                if ($pages === [] && $body === [] && mb_strlen(rtrim(mb_substr($line, 0, $labels[1]))) === 0) {
                     continue;
                 }
 
                 $body[] = rtrim($line);
             }
 
-            if ($labels === null || $body === []) {
-                continue;
+            if ($labels !== null && $body !== []) {
+                $pages[] = ['body' => $body, 'cuts' => self::cuts($body, $labels)];
             }
 
-            $lines[] = self::headerLine(self::cuts($body, $labels));
-            array_push($lines, ...$body);
+            if ($ended) {
+                break;
+            }
         }
 
-        if ($labels === null) {
+        if ($labels === null || $layout === null) {
             throw RegistryRequestFailed::invalidPayload();
+        }
+
+        if ($layout['fixed_pitch'] ?? false) {
+            $pages = self::alignedCuts($pages);
+        }
+
+        $lines = [];
+
+        foreach ($pages as $page) {
+            $lines[] = self::headerLine($page['cuts'], $layout['columns']);
+            array_push($lines, ...$page['body']);
         }
 
         $rows = [];
 
-        foreach ((new TextTable(self::COLUMNS))->parse(implode("\n", $lines)) as $cells) {
-            $rows[] = array_combine(self::FIELDS, array_values($cells));
+        foreach ((new TextTable($layout['columns']))->parse(implode("\n", $lines)) as $cells) {
+            $rows[] = array_combine($layout['fields'], array_values($cells));
         }
 
         return ['edition' => $edition, 'rows' => $rows];
@@ -170,15 +241,18 @@ final class EdaEgyptClient implements StudyRegistryClient
     private function readEdition(): array
     {
         $pdfUrl = config('registries.options.eda_egypt.pdf_url');
+        $linkedDate = null;
 
         if (! is_string($pdfUrl) || $pdfUrl === '') {
             $landingUrl = (string) config('registries.options.eda_egypt.landing_url', self::DEFAULT_LANDING_URL);
             $landing = $this->fetcher->get($this->source, $landingUrl);
-            $pdfUrl = self::latestPdfUrl($landing->body, $landingUrl);
+            $latest = self::latestEdition($landing->body, $landingUrl);
 
-            if ($pdfUrl === null) {
+            if ($latest === null) {
                 throw new RegistryRequestFailed('No registry PDF is linked from the EDA landing page; its layout may have changed.');
             }
+
+            ['url' => $pdfUrl, 'date' => $linkedDate] = $latest;
         }
 
         $document = $this->fetcher->get($this->source, $pdfUrl);
@@ -190,7 +264,7 @@ final class EdaEgyptClient implements StudyRegistryClient
         $path = $document->toTemporaryFile('pdf');
 
         try {
-            $text = $this->extractor->extract($path);
+            $text = $this->extractor->extract($path, self::PITCH);
         } catch (\RuntimeException $exception) {
             throw new RegistryRequestFailed('The EDA registry PDF could not be read: '.$exception->getMessage(), 0, $exception);
         } finally {
@@ -201,7 +275,8 @@ final class EdaEgyptClient implements StudyRegistryClient
         $studies = [];
 
         foreach ($parsed['rows'] as $row) {
-            $studies[] = [...$row, 'edition' => $parsed['edition'], 'url' => $document->url];
+            // Editions from October 2026 no longer print "Registry updated": use the link's date.
+            $studies[] = [...$row, 'edition' => $parsed['edition'] ?? $linkedDate, 'url' => $document->url];
         }
 
         return ['url' => $document->url, 'studies' => $studies];
@@ -210,14 +285,15 @@ final class EdaEgyptClient implements StudyRegistryClient
     /**
      * Character offset of each header label when the line is the table header.
      *
+     * @param  list<string>  $header
      * @return list<int>|null
      */
-    private static function labelOffsets(string $line): ?array
+    private static function labelOffsets(string $line, array $header): ?array
     {
         $offsets = [];
         $from = 0;
 
-        foreach (self::HEADER as $label) {
+        foreach ($header as $label) {
             $position = mb_strpos($line, $label, $from);
 
             if ($position === false) {
@@ -305,16 +381,54 @@ final class EdaEgyptClient implements StudyRegistryClient
     }
 
     /**
+     * With a fixed pitch the columns sit at nearly the same offsets on every page (some pages
+     * are shifted by a character or two as a whole), but a page with few lines (the end of a
+     * long row) leaves gaps that are not the table's gutters. A page's cut is kept unless it
+     * strays from the median cut of its column, moved by the page's own shift, by more than
+     * DRIFT characters; it is then replaced by that expected cut.
+     *
+     * @param  list<array{body: list<string>, cuts: list<int>}>  $pages
+     * @return list<array{body: list<string>, cuts: list<int>}>
+     */
+    private static function alignedCuts(array $pages): array
+    {
+        if ($pages === []) {
+            return [];
+        }
+
+        $median = static function (array $values): int {
+            sort($values);
+
+            return (int) $values[intdiv(count($values), 2)];
+        };
+        $columns = array_keys($pages[0]['cuts']);
+        $medians = array_map(static fn (int $index): int => $median(array_column(array_column($pages, 'cuts'), $index)), $columns);
+
+        foreach ($pages as $number => $page) {
+            $shift = $median(array_map(static fn (int $index): int => $page['cuts'][$index] - $medians[$index], $columns));
+
+            foreach ($columns as $index) {
+                if ($index > 0 && abs($page['cuts'][$index] - $medians[$index] - $shift) > self::DRIFT) {
+                    $pages[$number]['cuts'][$index] = $medians[$index] + $shift;
+                }
+            }
+        }
+
+        return $pages;
+    }
+
+    /**
      * A header line with each label at its cut, or the labels at fixed positions when two
      * cuts are too close for their labels (TextTable then keeps the previous columns).
      *
      * @param  list<int>  $cuts
+     * @param  list<string>  $columns
      */
-    private static function headerLine(array $cuts): string
+    private static function headerLine(array $cuts, array $columns): string
     {
         $line = '';
 
-        foreach (self::COLUMNS as $index => $label) {
+        foreach ($columns as $index => $label) {
             if (mb_strlen($line) > $cuts[$index]) {
                 return '';
             }

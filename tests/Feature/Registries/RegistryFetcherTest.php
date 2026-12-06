@@ -212,8 +212,59 @@ final class RegistryFetcherTest extends TestCase
     {
         Http::fake(['registry.test/robots.txt' => Http::response('', 503)]);
 
-        $this->expectException(RegistryAccessRefused::class);
-        $this->fetcher()->get($this->source, self::PAGE);
+        try {
+            $this->fetcher()->get($this->source, self::PAGE);
+            $this->fail('The request should have been refused.');
+        } catch (RegistryAccessRefused $exception) {
+            // Reported as an unreadable file with its cause, not as rules of the host.
+            $this->assertStringContainsString('robots.txt for '.self::PAGE.' could not be read (HTTP 503)', $exception->getMessage());
+        }
+
+        // Asked again with backoff, as often as any other request; the page itself never.
+        Http::assertSentCount(3);
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/trials'));
+    }
+
+    public function test_a_robots_txt_that_fails_once_is_read_on_the_next_attempt(): void
+    {
+        Http::fake([
+            'registry.test/robots.txt' => Http::sequence()->push('busy', 502)->push("User-agent: *\nDisallow: /private"),
+            'registry.test/trials*' => Http::response('{"items":[]}'),
+        ]);
+
+        $document = $this->fetcher()->get($this->source, self::PAGE);
+
+        $this->assertSame('{"items":[]}', $document->body);
+        Sleep::assertSlept(fn ($duration): bool => (int) $duration->totalMilliseconds === 500, 1);
+    }
+
+    public function test_a_download_shorter_than_its_declared_length_is_fetched_again(): void
+    {
+        Http::fake([
+            'registry.test/robots.txt' => Http::response('', 404),
+            'registry.test/trials*' => Http::sequence()
+                ->push('{"items"', 200, ['Content-Length' => '12'])
+                ->push('{"items":[]}', 200, ['Content-Length' => '12']),
+        ]);
+
+        $this->assertSame('{"items":[]}', $this->fetcher()->get($this->source, self::PAGE)->body);
+    }
+
+    public function test_a_download_that_keeps_ending_early_fails_without_being_stored(): void
+    {
+        Http::fake([
+            'registry.test/robots.txt' => Http::response('', 404),
+            'registry.test/trials*' => Http::response('{"items"', 200, ['Content-Length' => '12']),
+        ]);
+
+        try {
+            $this->fetcher()->get($this->source, self::PAGE);
+            $this->fail('A cut-short download should fail.');
+        } catch (RegistryRequestFailed $exception) {
+            $this->assertStringContainsString('ended after 8 of 12 bytes', $exception->getMessage());
+        }
+
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
     public function test_documented_apis_are_not_checked_against_robots_txt(): void

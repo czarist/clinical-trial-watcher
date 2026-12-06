@@ -110,7 +110,11 @@ final readonly class SourceHealthCheckRunner
     private function classification(Throwable $exception): string
     {
         if ($exception instanceof RegistryAccessRefused) {
-            return str_contains($exception->getMessage(), 'HTTP') ? 'authentication' : 'configuration';
+            return match (true) {
+                str_contains($exception->getMessage(), 'could not be read') => 'connectivity',
+                str_contains($exception->getMessage(), 'HTTP') => 'authentication',
+                default => 'configuration',
+            };
         }
 
         if (! $exception instanceof RegistryRequestFailed) {

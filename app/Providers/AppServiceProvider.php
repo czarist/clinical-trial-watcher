@@ -70,6 +70,7 @@ final class AppServiceProvider extends ServiceProvider
             (string) config('registries.fetching.user_agent'),
             (int) config('registries.fetching.robots_cache_hours'),
             (int) config('registries.fetching.timeout'),
+            config('registries.fetching.retry'),
         ));
 
         $this->app->singleton(RegistryFetcher::class, fn (Application $app): RegistryFetcher => new RegistryFetcher(

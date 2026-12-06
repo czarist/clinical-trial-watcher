@@ -52,7 +52,7 @@ final class MozUkraineClientTest extends TestCase
         {
             public function __construct(private readonly MozUkraineClientTest $test) {}
 
-            public function extract(string $path): string
+            public function extract(string $path, ?int $fixedPitch = null): string
             {
                 return $this->test->pdfText();
             }

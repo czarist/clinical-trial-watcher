@@ -26,6 +26,15 @@ final class RegistryAccessRefused extends RuntimeException
         return new self("robots.txt disallows {$url} for {$source}. ".self::ADVICE);
     }
 
+    /**
+     * The host's robots.txt answered with a server error or not at all: RFC 9309 then treats
+     * every path as disallowed until it can be read again.
+     */
+    public static function robotsUnreachable(string $source, string $url, ?string $reason = null): self
+    {
+        return new self("robots.txt for {$url} could not be read (".($reason ?? 'server error or no connection')."), so every path of {$source} counts as disallowed (RFC 9309). No request was made; the next run asks again.");
+    }
+
     public static function byServer(string $source, int $status): self
     {
         return new self("{$source} blocked the request (HTTP {$status}, login or captcha). ".self::ADVICE, $status);

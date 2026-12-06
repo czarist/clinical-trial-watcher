@@ -1,0 +1,1056 @@
+                                                                              Clinical Trials Registry at EDA
+             SN     Submissio         Study         Study Title       Sponsor/       Study          EDA          Status/Date:        Sites Activation       Conditions /       Interventions      Published
+                      n Date           Code                             CRO          Phase      Regulatory        - Pending                Date             Therapeutic        Used IMPs &            CT-
+                                    (Specified                                        (I, II,    Decision /        activation         “At which the             Area               its type        APSAR/
+                                    as per the                                       III, or        Date         - Recruiting       clinical trials will                        (Biological,          CT-
+                                    submitted                                          IV)                         - Active          be conducted in                          Pharmaceutical,      AmPSA
+                                     protocol)                                                                  -  Completed              Egypt”                                 Innovative,        R URL
+                                                                                                                - Withdrawn                                                      Herbal, or
+                                                                                                                -  Suspended                                                  medical device)
+                                                                                                                - Terminated
+               1.   27/12/2018      M15-991       A multi-center,     Sponsor:     III          Approval          Completed        1- CRC, Faculty         moderately     to   Risankizumab           NA
+                                                  randomized,         Abbvie                    26/03/2019        03/11/2021       of Medicine,            severely  active
+                                                  double-blind,                                                                    Alexandria              Crohn’s             (Biological)
+                                                  placebo-                                                                         University/NA           disease     who
+                                                  controlled                                                                       2-Internal              failed      prior
+                                                  induction                                                                        Medicine                biologic
+                                                  study to assess                                                                  Department,             treatment
+                                                  the efficacy                                                                     Faculty of
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 1 of 102
+                                                  and safety of                                                                    Medicine, Cairo
+                                                  Risankizumab                                                                     University/NA
+                                                  in subjects                                                                      3- MASRI CRC,
+                                                  with                                                                             Faculty of Medicine
+                                                  moderately to                                                                    Ain Shams
+                                                  severely active                                                                  University/NA
+                                                  Crohn’s                                                                          4- National
+                                                  disease who                                                                      Hepatology and
+                                                  failed prior                                                                     Tropical Medicine
+                                                  biologic                                                                         Institute
+                                                  treatment                                                                        (NHTMRI)/NA
+                                                                                                                                   5-Internal
+                                                                                                                                   Medicine
+                                                                                                                                   Department,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Zagazig
+                                                                                                                                   University/NA
+               2.   27/12/2018      M16-000       A Multicenter,     Sponsor:      III          Approval             Active        1- Two sites at the    Crohn’s             Risankizumab            NA
+                                                  Randomized,        Abbvie                     26/03/2019        25/02/2021       Faculty of             disease
+                                                                                                                                   Medicine, CRC,                             (Biological)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 2 of 102
+                                                  Double-Blind,                                                                    Alexandria
+                                                  Placebo-                                                                         University
+                                                  Controlled 52-                                                                   (17/11/20219)
+                                                  Week                                                                             2-National
+                                                  Maintenance                                                                      Hepatology and
+                                                  and an Open-                                                                     Tropical medicine
+                                                  Label                                                                            Research institute
+                                                  Extension                                                                         (NHTMRI)/NA
+                                                  Study of the                                                                     3-Faculty of
+                                                  Efficacy and                                                                     Medicine, Cairo
+                                                  Safety of                                                                        University
+                                                  Risankizumab                                                                     (22/10/2019)
+                                                  in Subjects                                                                      4-MASRI CRC,
+                                                  with Crohn's                                                                     Faculty of
+                                                  Disease who                                                                      Medicine Ain
+                                                  respond to                                                                       Shams University
+                                                  induction                                                                        (01/10/2019)
+                                                  treatment in                                                                     5- Faculty of
+                                                  M16-006 or                                                                       Medicine, Zagazig
+                                                  M15-991, or                                                                      University /NA
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 3 of 102
+                                                  completed
+                                                  M15-989
+               3.   28/02/2019      M16-066       A  Multicenter,     Sponsor:     III          Approval             Active       1-  CRC, Faculty         Ulcerative         Risankizumab            NA
+                                                  Randomized,         Abbvie                    10/06/2019        15/05/2023         of Medicine,          Colitis
+                                                  Double-Blind,                                                                      Alexandria                               (Biological)
+                                                  Placebo-                                                                           University
+                                                  Controlled   52-                                                                   (10/10/2019)
+                                                  Week                                                                            2-  Air Force
+                                                  Maintenance                                                                        Specialized
+                                                  and   an  Open-                                                                    Hospital
+                                                  Label                                                                              Research
+                                                  Extension                                                                          (02/10/2019)
+                                                  Study    of  the                                                                3- National Liver
+                                                  Efficacy     and                                                                   Institute,
+                                                  Safety         of                                                                  Menoufia
+                                                  Risankizumab                                                                       University
+                                                  in      Subjects                                                                   (03/10/2019)
+                                                  with
+                                                  Ulcerative
+                                                  Colitis
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 4 of 102
+               4.   28/02/2019      M16-067       Multicenter        Sponsor:      III          Approval        Completed          1- CRC, faculty of      Active             Risankizumab            NA
+                                                  randomized         Abbvie                     10/06/2019      30/11/2023         medicine,               ulcerative
+                                                  double-blind                                                                     Alexandria              colitis.           (Biological)
+                                                  placebo-                                                                         University
+                                                  controlled                                                                       (02/2022)
+                                                  induction                                                                        2- National Liver
+                                                  study          to                                                                Institute,
+                                                  evaluate     the                                                                 Menoufia
+                                                  efficacy     and                                                                 University
+                                                  safety         of                                                                (02/2022)
+                                                  Risankizumab                                                                     3- Air Force
+                                                  in      subjects                                                                 Specialized
+                                                  with                                                                             Hospital
+                                                  moderately     to                                                                (02/2022)
+                                                  severely  active
+                                                  ulcerative
+                                                  colitis.
+               5.   18/09/2019      ARTEMI        A multicenter,     Sponsor:      IV           Approval        Withdrawn          1- Internal             Type 2             Insulin glargine        NA
+                                    S-DM          multinational,     SANOVI                     09/02/2020                         Medicine                diabetes           “Toujeo”
+                                                  prospective,                                                                     Department, CRC,        mellitus           (Biological)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 5 of 102
+                                    “LPS1539      interventional,                                                                  Faculty of
+                                    6”            single-arm, Phase                                                                Medicine,
+                                                  IV study                                                                         Alexandria
+                                                  evaluating the                                                                   university/NA
+                                                   clinical efficacy                                                               2- Internal
+                                                  and safety of 26                                                                 Medicine
+                                                  weeks                                                                            Department,
+                                                  of treatment with                                                                Faculty of
+                                                   insulin glargine                                                                Medicine,
+                                                  300 U/mL (Gla-                                                                   Alexandria
+                                                  300) in patients                                                                 University/NA
+                                                  with Type 2                                                                      3- GOTHI/NA
+                                                  diabetes mellitus                                                                4- Faculty of
+                                                  uncontrolled on                                                                  Medicine,
+                                                  basal insulin                                                                    Menoufia
+                                                                                                                                   University/NA
+                                                                                                                                   5- Internal
+                                                                                                                                   Medicine
+                                                                                                                                   Department,
+                                                                                                                                   Faculty of
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 6 of 102
+                                                                                                                                   Medicine, Ain
+                                                                                                                                   Shams University
+                                                                                                                                   /NA
+               6.   18/11/2019      STAND         A    phase    II,   Sponsor:     II           Approval        Withdrawn          1-   Abu El Resh        Sickle       cell   Crizanlizumab          NA
+                                                  multicenter,        Novartis                  05/05/2020      03/08/2021              Children           anemia              (Biological)
+                                                  randomized,                                                                           Hospital/NA
+                                                  open label, two
+                                                  arm        study
+                                                  comparing    the
+                                                  effect         of
+                                                  crizanlizumab
+                                                  +   SOC    alone
+                                                  on         renal
+                                                  function       in
+                                                  sickle       cell
+                                                  disease
+                                                  patients     ≥16
+                                                  years       with
+                                                  chronic  kidney
+                                                  disease  due   to
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 7 of 102
+                                                  sickle       cell
+                                                  nephropathy
+               7.   24/03/2020      STEAD         A   Phase    III,   Sponsor:     III          Approval        Withdrawn          1- Faculty of           Sickle       cell   Crizanlizumab          NA
+                                    FAST          multicenter,        Novartis                  05/05/2020      03/08/2021         Medicine,               anemia
+                                                  double-blind                                                                     Alexandria                                 (Biological)
+                                                  study to assess                                                                  University/NA
+                                                  efficacy     and                                                                 2- Faculty of
+                                                  safety   of  two                                                                 Medicine, Ain
+                                                  doses          of                                                                Shams University
+                                                  crizanlizumab                                                                    /NA
+                                                  vs      placebo
+                                                  with or without
+                                                  hydroxyurea     /
+                                                  hydroxycarba
+                                                  mide    therapy,
+                                                  in   adolescent
+                                                  and        adult
+                                                  sickle       cell
+                                                  disease
+                                                  patients    with
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 8 of 102
+                                                  vaso-occlusive
+                                                  crisis
+               8.   30/03/2020      WA40404       A Phase III b       Sponsor:     IIIb         Approval        Withdrawn          1-Sayed Galal           Primary            Ocrelizumab             NA
+                                                  Multicenter,        Roche                     23/08/2020      25/08/2021         Hospital/NA             progressive
+                                                  Randomized,                                                                      2-Faculty of            multiple           (Biological)
+                                                  double-blind,                                                                    Medicine,               sclerosis
+                                                  Placebo-                                                                         Alexandria
+                                                  controlled study                                                                 University/NA
+                                                  to evaluate the                                                                  3-MASRI CRC,
+                                                  efficacy and                                                                     Faculty of
+                                                  safety of                                                                        Medicine Ain
+                                                  Ocrelizumab in                                                                   Shams
+                                                  adults with                                                                      University/NA
+                                                  primary
+                                                  progressive
+                                                  Multiple
+                                                  Sclerosis
+               9.   14/09/2020      1368-         Open        label   Sponsor:     IIb          Approval        Withdrawn          1- Dermatology          Generalized        Spesolimab              NA
+                                    0025          long        term                              18/05/2021      31/10/2021         department,             pustular
+                                                  extension                                                                        Faculty of              psoriasis          (Biological)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                  Issue Date: 08/07/2026                  Rev Date: 04/10/2026                  Page 9 of 102
+                                                  study to assess    Boehringe                                                     Medicine,
+                                                  the  safety  and   r                                                             Alexandria
+                                                  efficacy       of  Ingelheim                                                     University
+                                                  BI655130                                                                         Hospital/NA
+                                                  treatment      in
+                                                  patients    with
+                                                  generalized
+                                                  pustular
+                                                  psoriasis
+               10.  22/09/2020      CNBG20        Multicenter,       Sponsor:      III          Approval        Completed          Activation date:        COVID-19           Inactivated          Click
+                                    20003SQ       Randomized,        China                      28/03/2022      31/07/2022         09/2020                 Prophylaxis        SARS-COV-1           Here
+                                                  Double    blind,   National                                                      1- Vacsera Health                          Vaccine
+                                                  parallel           Biotec                                                        Care Facility
+                                                  placebo            Group                                                         2- Kameya                                  (Biological)
+                                                  controlled,        company                                                       Medical Center
+                                                  Phase         III  limited
+                                                  clinical trial to
+                                                  evaluate     the   Wuhan
+                                                  protective         institute
+                                                  efficacy, safety   of
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 10 of 102
+                                                  and                biological
+                                                  immunogenicit      products
+                                                  y              of  Co. Ltd
+                                                  Inactivated
+                                                  SARS-COV-2         Beijin
+                                                  Vaccines       in  institute
+                                                  healthy            of
+                                                  population         biological
+                                                  aged   18  years   products
+                                                  old and above      Co.Ltd
+
+               11.  13/04/2021      D910DC0       A phase 3          Sponsor:      III          Approval        Completed          1- CRC, Faculty         Hepatocellular      Durvalumab\         Click
+                                    0001          randomized         AstraZen                   12/12/2021      27/07/2026         of Medicine,            carcinoma           Bevacizumab         Here
+                                   (Emerald-2)    double blind       eca                                                           Alexandria              patients at high
+                                                  placebo                                                                          University              risk           of   (Biological)
+                                                  controlled         CRO:                                                          (30/12/2021)            recurrence
+                                                  multicenter        IQVIA                                                         2- National Liver       after   curative
+                                                  study of                                                                         Institute,              hepatic
+                                                  durvalumab                                                                       Menoufia                resection      or
+                                                  monotherapy                                                                                              ablation
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 11 of 102
+                                                  or in                                                                            University
+                                                  combination                                                                      (08/11/2021)
+                                                  with                                                                             3- National
+                                                  bevacizumab                                                                      Hepatology &
+                                                  as adjuvant                                                                      Tropical Medicine
+                                                  therapy in                                                                       Research Institute
+                                                  patients with                                                                    (08/11/2021)
+                                                  hepatocellular                                                                   4- Air Force
+                                                  carcinoma                                                                        Specialized
+                                                  who are at                                                                       Hospital
+                                                  high risk of                                                                     (08/11/2021)
+                                                  recurrence                                                                       5- Clinical
+                                                  after curative                                                                   Oncology
+                                                  hepatic                                                                          Department,
+                                                  resection or                                                                     Faculty of
+                                                  ablation                                                                         Medicine, Assiut
+                                                                                                                                   University
+                                                                                                                                   (11/11/2021)
+                                                                                                                                   6-Oncology
+                                                                                                                                   Department,
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 12 of 102
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine,
+                                                                                                                                   Mansoura
+                                                                                                                                   University
+                                                                                                                                   (13/12/2021)
+                                                                                                                                   7-MASRI CRC,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Ain
+                                                                                                                                   Shams University
+                                                                                                                                   (17/11/2021)
+                                                                                                                                   8-National Cancer
+                                                                                                                                   Institute
+                                                                                                                                   (08/11/2021)
+               12.  19/05/2021      01-           A phase III,        Sponsor:     III          Approval        Completed          Activation date:        COVID-19           Sputnik Light        Click
+                                    Sputnik-      randomized,         Human                     24/08/2021      31/08/2022         Dec 2022                Prophylaxis        vector vaccine       Here
+                                    Light-        double-blind,       vaccine                                                      1- National
+                                    2021          placebo-            LLC                                                          hepatology and                             (Biological)
+                                                  controlled          (Global),                                                    tropical medicine
+                                                  international       Russian                                                      center
+                                                  multi-site clinical ministry
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 13 of 102
+                                                  trial in parallel   of                                                           2- Katameya
+                                                  assignment to       healthcare                                                   Medical Center
+                                                  evaluate efficacy, –
+                                                  immunogenicity      Gamalya
+                                                  and safety of the   (Local)
+                                                  Sputnik Light
+                                                  vector vaccine in CRO:
+                                                  adults in the       PDC
+                                                  SARS-Cov-2
+                                                  infection
+                                                  prophylactic
+                                                  treatment
+               13.  25/05/2021      KATE-3        A  randomized,      Sponsor:      III         Approval        Withdrawn          1- NEMROCK,             HER2-positive      Trastuzumab             NA
+                                                  multi-center,       Roche                     05/12/2021      19/12/2022         Faculty of              and     PD-L1-     Emtansine/
+                                                  double    blind,                                                                 Medicine, Kasr          positive locally   Atezolizumab
+                                                  placebo-                                                                         Al-Ainy Hospital,       advanced       or
+                                                  controlled                                                                       Cairo University        metastatic         (Biological)
+                                                  phase III study                                                                  /NA                     breast cancer
+                                                  of the  efficacy
+                                                  and   safety   of
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 14 of 102
+                                                  Trastuzumab                                                                      2- Shefaa Al-
+                                                  Emtansine      in                                                                Orman
+                                                  combination                                                                      Hospital/NA
+                                                  with                                                                             3- Baheya
+                                                  Atezolizumab                                                                     Hospital /NA
+                                                  or  placebo    in
+                                                  Pts         with
+                                                  HER2-positive
+                                                  and     PD-L1-
+                                                  positive locally
+                                                  advanced       or
+                                                  metastatic
+                                                  breast    cancer
+                                                  who         have
+                                                  received   prior
+                                                  Trastuzumab +
+                                                  Atezolizumab
+                                                  and     Taxane-
+                                                  based therapy
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 15 of 102
+               14.  18/08/2021      MO42541       A    phase   III,  Sponsor:      III          Approval        Active             1- Air Force            Hepatocellular     Atezolizumab/        Click
+                                                  open       label,  Roche                      02/02/2022      19/04/2024         Specialized             carcinoma          Lenvatinib/          Here
+                                                  randomized                                                                       Hospital                                   Sorafenib
+                                                  study          of  CRO:                                                          (17/01/2024)
+                                                  Atezolizumab       IQVIA for                                                                                                (Biological)
+                                                  with               Monitoring
+                                                  Lenvatinib     or
+                                                  Sorafenib
+                                                  versus
+                                                  Lenvatinib     or
+                                                  sorafenib alone
+                                                  in
+                                                  hepatocellular
+                                                  carcinoma
+                                                  previously
+                                                  treated     with
+                                                  Atezolizumab
+                                                  and
+                                                  Bevacizumab
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 16 of 102
+               15.  02/09/2021      COVID_        A    Phase     1   Sponsor:      I            Approval        Suspended           1- National            Covid-19           Inactivated          Click
+                                    VACC_1        Clinical   Trial   National                   09/11/2021      09/12/2021         Research Center         Prophylaxis        SARS-CoV-2           Here
+                                                  to Evaluate the    research                                                      (11/11/2021)                               Vaccine
+                                                  Safety,            center
+                                                  Tolerability,                                                                                                               (Biological)
+                                                  and                CRO:
+                                                  Immunogenici       Clinmax
+                                                  ty             of
+                                                  Inactivated
+                                                  SARS-CoV-2
+                                                  Vaccine
+                                                  Against
+                                                  COVID-19       in
+                                                  Healthy Adults
+               16.  17/01/2022      SPHINX-       Safety       and   Sponsor:      I            Approval        Completed          Al-Manial               Covid-19           EgyVax               Click
+                                    EGYPT         Immunogenici       - EVA                      03/02/2022      30/04/2023         Specialized             Prophylaxis        Vaccine              Here
+                                    SPHINX2       ty   Study     of  PHARM                                                         University                                 (Biological)
+                                    2122020       EgyVax             A                                                             Hospital, Cairo
+                                                  Vaccine            - VSVRI                                                       University
+                                                  Candidate     for
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 17 of 102
+                                                  Prophylaxis    of  - supreme                                                     Hospitals
+                                                  SARS-CoV-2         council of                                                    (06/02/2022)
+                                                  Infection          university
+                                                  (COVID-19)         hospitals
+                                                                     - Ministry
+                                                                     of higher
+                                                                     education
+                                                                     and
+                                                                     scientific
+                                                                     research
+
+                                                                      CRO:
+                                                                      Dataclin
+               17.  04/11/2021      GBT2104       A   randomized      Sponsor:     III          Approval        Completed          1-Pediatric             sickle       cell   Inclacumab          Click
+                                    -131          double   blinded    Global                    14/06/2022      30/05/2025         Department,             disease                                 Here
+                                                  placebo             blood                                                        Faculty of              patients    with    (Biological)
+                                                  controlled          therapeuti                                                   Medicine,               Vaso-
+                                                  multicentre         cs Inc. \                                                    Mansoura                occlusive crisis
+                                                  study to access     Pfizer                                                       University/NA
+                                                  the  safety  and
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 18 of 102
+                                                  efficacy       of  CRO:                                                          2-Pediatric
+                                                  Inclacumab     in   MCT                                                          Department,
+                                                  participants                                                                     Faculty of
+                                                  with sickle cell                                                                 Medicine, Zagazig
+                                                  disease                                                                          University
+                                                  experiencing                                                                     (28/02/2023)
+                                                  Vaso-                                                                            3- MASRI-CRC,
+                                                  occlusive crisis                                                                 Faculty of
+                                                                                                                                   Medicine, Ain
+                                                                                                                                   Shams University
+                                                                                                                                   (04/03/2023)
+                                                                                                                                   4-Pediatric
+                                                                                                                                   Hematology
+                                                                                                                                   Department&
+                                                                                                                                   CRC, Faculty of
+                                                                                                                                   Medicine,
+                                                                                                                                   Alexandria
+                                                                                                                                   University/NA
+                                                                                                                                   5- Abo El-Resh
+                                                                                                                                   Hospital &CRC,
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 19 of 102
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Cairo
+                                                                                                                                   University and
+                                                                                                                                   Hematology
+                                                                                                                                   Department,
+                                                                                                                                   (28/02/2023)
+               18.  04/01/2022      GBT2104       A Randomized,       Sponsor:     III          Approval        Withdrawn          1-Pediatric             Sickle       cell   Inclacumab             NA
+                                    -132          Double-blind,       Global                    14/06/2022      29/06/2023         Department,             disease
+                                                  Placebo-            blood                                                        Faculty of              patients    with    (Biological)
+                                                  controlled,         therapeuti                                                   Medicine,               Vaso-
+                                                  Multicenter         cs Inc.\                                                     Mansoura                occlusive crisis
+                                                  Study of a          Pfizer                                                       University/NA
+                                                  Single Dose of                                                                   2-Pediatric
+                                                  Inclacumab to                                                                    Department,
+                                                  Reduce Re-          CRO:                                                         Faculty of
+                                                  admission in        MCT                                                          Medicine, Zagazig
+                                                  Participants                                                                     University/NA
+                                                  with Sickle Cell                                                                 3- MASRI, CRC,
+                                                  Disease and                                                                      Faculty of
+                                                  Recurrent                                                                        Medicine Ain
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 20 of 102
+                                                  Vaso-occlusive                                                                   Shams
+                                                  Crises (GBT-                                                                     University/NA
+                                                  132)                                                                             4-Pediatric
+                                                                                                                                   Hematology
+                                                                                                                                   Department, CRC,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine,
+                                                                                                                                   Alexandria
+                                                                                                                                   University/NA
+                                                                                                                                   5- CRC, Faculty of
+                                                                                                                                   Medicine, Cairo
+                                                                                                                                   University and
+                                                                                                                                   Hematology
+                                                                                                                                   Department, Abo
+                                                                                                                                   El-Resh
+                                                                                                                                   Hospital/NA
+               19.  28/11/2021      GBT2104       An   Open-label    Sponsor:      III          Approval        Withdrawn          1-Pediatric            sickle        cell   Inclacumab             NA
+                                    -133          Extension          Global                     14/06/2022      17/12/2023         Department,            disease
+                                                  Study          to  blood                                                         Faculty of                                 (Biological)
+                                                  Evaluate     the   therapeuti                                                    Medicine,
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 21 of 102
+                                                  Long-term          cs Inc.\                                                      Mansoura
+                                                  Safety         of  Pfizer                                                        University/NA
+                                                  Inclacumab                                                                       2- Pediatric
+                                                  Administered                                                                     Department,
+                                                  to  Participants   CRO:                                                          Faculty of
+                                                  with      Sickle   MCT                                                           Medicine, Zagazig
+                                                  Cell    Disease                                                                  University/NA
+                                                  Who        Have                                                                  3- MASRI, CRC,
+                                                  Participated   in                                                                Faculty of
+                                                  an  Inclacumab                                                                   Medicine Ain
+                                                  Clinical Trial                                                                   Shams
+                                                                                                                                   University/NA
+                                                                                                                                   4-Pediatric
+                                                                                                                                   Hematology
+                                                                                                                                   Department&
+                                                                                                                                   CRC, Faculty of
+                                                                                                                                   Medicine,
+                                                                                                                                   Alexandria/NA
+                                                                                                                                   University Hospital
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 22 of 102
+                                                                                                                                   5- Abo El-Resh
+                                                                                                                                   Hospital &CRC,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Cairo
+                                                                                                                                   University and
+                                                                                                                                   Hematology
+                                                                                                                                   Department/NA
+               20.  08\06\2022      Consonan      An open-label,      Sponsor:      III         Approval        Completed          1- CRC, Faculty         Progressive        Ocrelizumab          Click
+                                    ce-           single-arm 4-       F.                        20/09/2022      08/02/2026         of Medicine,            multiple                                Here
+                                    MN39159       year study to       HOFFMA                                                       Alexandria              sclerosis          (Biological)
+                                                  evaluate            NN-LA                                                        University
+                                                  effectiveness       ROCHE                                                        (05/03/2019)
+                                                  and safety of       LTD                                                          2- MASRI-CRC,
+                                                  ocrelizumab                                                                      Faculty of
+                                                  treatment in        CRO:                                                         Medicine, Ain
+                                                  patients with       IQVIA                                                        Shams University
+                                                  progressive        (for                                                          (25/02/2021)
+                                                  multiple           monitoring
+                                                  sclerosis          activities
+                                                                     only)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 23 of 102
+               21.  14/08/2022      CAIN457       A  randomized,     Sponsor:      III          Approval        Terminated         1- CRC, Faculty         Treatments     of   Secukinumab           Click
+                                    A2310         double-blind,      Novartis                   04/12/2022      (by the            of Medicine,            severe   chronic                          Here
+                                                  placebo-     and                                              Sponsor)           Alexandria              plaque
+                                                  active             CRO:                                       31/03/2023         University              psoriasis           (Biological)
+                                                  controlled         MCT                                                           Hospital
+                                                  multicenter                                                                      (11/01/2017)
+                                                  trial          to                                                                2- Dermatology
+                                                  demonstrate                                                                      Department,
+                                                  efficacy       of                                                                Faculty of
+                                                  subcutaneous                                                                     Medicine, Ain
+                                                  Secukinumab                                                                      Shams University
+                                                  compared       to                                                                Hospital
+                                                  placebo      and                                                                 (22/01/2017)
+                                                  etanercept (in a
+                                                  single   blinded
+                                                  arm)        after
+                                                  twelve    weeks
+                                                  of    treatment,
+                                                  and   to  assess
+                                                  the       safety,
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 24 of 102
+                                                  tolerability,
+                                                  and   long-term
+                                                  efficacy       in
+                                                  subjects from 6
+                                                  to less than  18
+                                                  years   of   age
+                                                  with      severe
+                                                  chronic   plaque
+                                                  psoriasis
+               22.  19/12/2022      Recbio        A  multi-center    Sponsor:      II/III       Refusal               NA           1.Egyptian CDC          Prophylactic        Recombinant            NA
+                                                  randomized         Jiangsu                    20/04/2022                         2.Katameya              Vaccine       for   two component
+                                                  double     blind   Recbio                                                        Medical Center          COVID-19            COVID-19
+                                                  placebo-           Technolo                                                      3.National                                  vaccine
+                                                  controlled         gy Co.,                                                       Hepatology and
+                                                  phase   2/3 trial  Ltd                                                           Tropical Medicine                          (Biological)
+                                                  to evaluate  the                                                                 Research Institute
+                                                  efficacy, safety   CRO:                                                          (NHTMRI)
+                                                  and                PDC
+                                                  immunogenicit
+                                                  y     of     the
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 25 of 102
+                                                  recombinant
+                                                  two
+                                                  component
+                                                  COVID-19
+                                                  vaccine (CHO)
+                                                  cell   in  adult
+                                                  aged   18  years
+                                                  and older
+               23.  06/06/2023      FUZION        A    Phase     3,  Sponsor:      III          Approval        Recruiting         1- National             Fistulizing        Guselkumab           Click
+                                    CNTO19        Randomized,        Janssen                    13/08/2023      09/12/2024         Hepatology              perianal                                Here
+                                    59CRD         Placebo-           Research                                                      and Tropical            Crohn’s            (Biological)
+                                                  controlled,        and                                                           Medicine                disease
+                                                  Parallel-group,    Develop                                                       Research
+                                                  Multicenter        ment                                                          Institute
+                                                  Study          to                                                                (NHTMRI)/
+                                                  Evaluate     the   CRO:                                                          (09/12/2024)
+                                                  Efficacy     and   MCT                                                           2-   CRC, Faculty
+                                                  Safety         of                                                                 of Medicine,
+                                                  Guselkumab in                                                                     Alexandria
+                                                  Participants                                                                      University
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 26 of 102
+                                                  with                                                                             (09/12/2024)
+                                                  Fistulizing,                                                                     3-   Department of
+                                                  Perianal                                                                          Internal
+                                                  Crohn’s                                                                           Medicine, Kasr
+                                                  Disease                                                                           Al Aini Hospital,
+                                                  “FUZION                                                                           Cairo University
+                                                  CD”                                                                               (09/12/2024)
+                                                                                                                                   4-   MASRI CRC,
+                                                                                                                                    Faculty of
+                                                                                                                                    Medicine, Ain
+                                                                                                                                    Shams University
+                                                                                                                                    (09/12/2024)
+               24.  14/05/2023      MP-           A    Phase     I,  Sponsor:      I            Approval        Completed          1- CRS clinical         Inflammatory       Adessia              Click
+                                    ADA1-01       randomized,        Minaphar                   10/08/2023      17/11/2023         research services,      disease                                 Here
+                                                  double-blind,      m                                                             Berlin GmbH/NA          (Biosimilar to     (Biological)
+                                                  2-arm,   parallel                                                                2- CRS clinical         Humira)
+                                                  group   trial  to  CRO:                                                          research services,
+                                                  compare            CRS                                                           Mannheim
+                                                  pharmacokinet      Clinical                                                      GmbH/NA
+                                                  ics of  Adessia    Research
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 27 of 102
+                                                  with        EU-    Services
+                                                  authorized         Berlin
+                                                  Humira         in  GmbH
+                                                  healthy    male
+                                                  and      female
+                                                  participants”
+               25.  04/05/2023      MOM-          Efficacy     and   Sponsor:      II\III       Approval        Terminated (by      1- National Cancer     Warm               M281                 Click
+                                    M281-         Safety         of  Janssen                    19/07/2023      the sponsor)        Institute, Cairo       Autoimmune                              Here
+                                    006           M281           in  Research                                   21/02/2025          University             Hemolytic          (Biological)
+                                                  Adults      with   and                                                            (13/03/2024)           Anemia
+                                                  Warm               Develop                                                        2- Oncology center,
+                                                  Autoimmune         ment                                                           Mansoura
+                                                  Hemolytic                                                                         University Hospital
+                                                  Anemia:        A   CRO:                                                           (13/03/2024)
+                                                  Multicenter,       MCT                                                            3- Department of
+                                                  Randomized,                                                                       Internal Medicine,
+                                                  Double-blind,                                                                     Kasr Al Eini
+                                                  Placebo-                                                                          Hospital, Cairo
+                                                  controlled                                                                        University
+                                                  Study    with   a                                                                 (13/03/2024)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 28 of 102
+                                                  Long-term                                                                        4- Naser Institute
+                                                  Open-label                                                                       Hospital for
+                                                  Extension”                                                                       Research and
+                                                                                                                                   Treatment
+                                                                                                                                   (13/03/2024)
+                                                                                                                                   5- CRC, Faculty of
+                                                                                                                                   Medicine,
+                                                                                                                                   Alexandria
+                                                                                                                                   University
+                                                                                                                                   (13/03/2024)
+                                                                                                                                   6- MASRI CRC,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Ain
+                                                                                                                                   Shams University
+                                                                                                                                   (13/03/2024)
+               26.  09\10/2023      EMERAL        A Phase III,       Sponsor:      III          Approval        Active:            1- Oncology            Locoregional        Durvalumab /         Click
+                                    D-3)          Randomized,       AstraZeneca                 08/02/2024      22/08/2024         Department             Hepatocellular      Tremelimumab/        Here
+                    shift to        D910VC0       Open-Label,                                                                      &CRC, Faculty of       Carcinoma       Lenvatinib /TACE
+                    amendment       0001          Sponsor-           CRO:                                                          Medicine, Alex
+                    submission                    Blinded,           IQVIA                                                         University/NA
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 29 of 102
+                    26\12\2023                    Multicenter                                                                      2- National                                (Biological)
+                                                  Study of                                                                         Hepatology
+                                                  Durvalumab in                                                                    and Tropical
+                                                  Combination                                                                      Medicine
+                                                  with                                                                             Research
+                                                  Tremelimumab                                                                     Institute
+                                                  ± Lenvatinib                                                                     (NHTMRI)
+                                                  Given                                                                            (09/06/2024)
+                                                  Concurrently                                                                     3- Egyptian Liver
+                                                  with                                                                             Hospital
+                                                  Transarterial                                                                    (13/06/2024)
+                                                  Chemoemboli                                                                      4-National Liver
+                                                  zation (TACE)                                                                    Institute,
+                                                  Compared to                                                                      Menoufia
+                                                  TACE Alone                                                                       (25/01/2024)
+                                                  in Patients
+                                                  with
+                                                  Locoregional
+                                                  Hepatocellular
+                                                  Carcinoma
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 30 of 102
+                                                  (EMERALD-
+                                                  3)
+               27.  14/12/2023      BCD-178       A   Double-Blind,Sponsor:        III          Approval        Withdrawn          1-Clinical              Her-2   positive    BCD-178                NA
+                                                  Randomized          JSC                       22/04/2024      25\12\2024         Oncology                breast cancer
+                                                  Clinical Study of BIOCAD                                                         Department,                                 (Biological)
+                                                  the  Efficacy  and                                                               Faculty of
+                                                  Safety   of  BCD-CRO:                                                            Medicine,
+                                                  178 and Perjeta® Dataclin                                                        Alexandria
+                                                  as   Neoadjuvant                                                                 University
+                                                  Therapy          of                                                              Hospital/NA
+                                                  HER2-Positive                                                                    2- Clinical
+                                                  Breast Cancer                                                                    Oncology
+                                                                                                                                   Department,
+                                                                                                                                   Faculty of
+                                                                                                                                   Medicine, Cairo
+                                                                                                                                   University
+                                                                                                                                   Hospital/NA
+               28.  08/01/2024      SerpinPc      A Global,          Sponsor:      IIb          Conditional     Withdrawn          1- MASRI CRC,           Hemophilia     A    SerpinPC 102           NA
+                                    102           Open-label,        Apcintex                   Approval        16/01/2025         Faculty of              or  Moderately
+                                                  Adaptive                                      13/06/2024                         Medicine, Ain           Severe         to   (Biological)
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 31 of 102
+                                                  Design Study       CRO:                                                          Shams                   Severe
+                                                  to Investigate     MCT                                                           University/NA           Hemophilia B
+                                                  the Efficacy                                  Final
+                                                  and Safety of                                 Approval
+                                                  SerpinPC in                                   31/10/2024
+                                                  Subjects with
+                                                  Severe
+                                                  Hemophilia A
+                                                  or Moderately
+                                                  Severe to
+                                                  Severe
+                                                  Hemophilia B
+                                                  (AP-0102)
+               29.  08/01/2024      SerpinPC      A Global,          Sponsor:      IIb          Conditional     Withdrawn         1-   MASRI CRC,          Hemophilia     B    Serpin PC 103          NA
+                                    103           Open-label         Apcintex                   Approval        16/01/2025           Faculty of            with Inhibitors
+                                                  Study to                                      13/06/2024                           Medicine Ain                              (Biological)
+                                                  Investigate the    CRO:                                                            Shams
+                                                  Efficacy and       MCT                        Final                                University/NA
+                                                  Safety of                                     Approval
+                                                  SerpinPC in                                   31/10/2024
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                        QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 32 of 102
+                                                  Subjects with
+                                                  Hemophilia B
+                                                  with Inhibitors
+                                                  (AP-0103)
+                    * Study Status:
+                        - Pending activation: Not yet recruiting: The study has not started recruiting participants.
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                       QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 101 of 102
+                       - Recruiting: The study is currently recruiting participants.
+                       -  Active: Not recruiting,    the study is ongoing, and participants are receiving an intervention or being           examined     or  followed    up,  but   potential
+                         participants are not currently being recruited or enrolled.
+                       - Suspended: The study has stopped early but may start again.
+                       - Terminated: The study has stopped early and will not start again. But the participants may be still examined or followed up.
+                       - Completed: The study has ended normally, and participants are no longer being examined or treated                  (that  is, the last  participant's  last visit has
+                         occurred.
+
+
+
+
+                             Green        Biological
+                               Blue  Pharmaceutical
+                 Color      Orange   Medical Device                                                                                ‫ الجيزة‬- ‫ العجوزة‬،‫ شارع وزارة الزراعة‬51 :‫الـعـنـــــــــــــــــــــوان‬
+              Indicator       Gray        Innovative                                 bio.admin@edaegypt.gov.eg/ ‫ المكتب اإلداري‬،bio.tech@edaegypt.gov.eg / ‫ المكتب الفني‬:‫الـبـريـد اإللـكـتـرونــي‬
+                               Red           Herbal                                                                                                        0237484988 :‫التــــــلــيــــــفـــــــــون‬
+                                                                                                                                                       www.edaegypt.gov.eg        :‫موقع الهيئة‬
+
+                       QF:BioInn.231.01                Issue/ Rev No.: 4/2                 Issue Date: 08/07/2026                   Rev Date: 04/10/2026                 Page 102 of 102

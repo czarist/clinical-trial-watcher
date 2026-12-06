@@ -10,7 +10,11 @@ namespace App\Services\Registries\Parsing;
 interface PdfTextExtractor
 {
     /**
+     * @param  int|null  $fixedPitch  character width in points: text is placed at its x position
+     *                                divided by the pitch, so columns sit at the same offsets on
+     *                                every page; null lets each page's layout set the spacing
+     *
      * @throws \RuntimeException when the file is not a readable PDF
      */
-    public function extract(string $path): string;
+    public function extract(string $path, ?int $fixedPitch = null): string;
 }

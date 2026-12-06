@@ -164,7 +164,9 @@ final class RegistryFetcher
         }
 
         if ($access->method->honoursRobotsTxt() && ! $this->robots->allows($url)) {
-            throw RegistryAccessRefused::byRobots($source->name(), $url);
+            throw $this->robots->reachable($url)
+                ? RegistryAccessRefused::byRobots($source->name(), $url)
+                : RegistryAccessRefused::robotsUnreachable($source->name(), $url, $this->robots->unreachableReason($url));
         }
 
         $interval = max(
@@ -236,6 +238,16 @@ final class RegistryFetcher
 
             if (! $response->successful()) {
                 throw RegistryRequestFailed::fromStatus($response->status());
+            }
+
+            if (self::isCutShort($response)) {
+                if ($attempt >= $this->retry['times']) {
+                    throw RegistryRequestFailed::cutShort(strlen($response->body()), (int) $response->header('Content-Length'));
+                }
+
+                $this->backoff($attempt, null);
+
+                continue;
             }
 
             if ($this->persistResponses) {
@@ -313,6 +325,20 @@ final class RegistryFetcher
             : $this->retry['sleep_ms'] * (2 ** ($attempt - 1));
 
         Sleep::for(min($delay, $this->retry['max_sleep_ms']))->milliseconds();
+    }
+
+    /**
+     * A body shorter than the Content-Length the server declared: the connection closed early.
+     * Only checked when the body was not decompressed, where the header counts other bytes.
+     */
+    private static function isCutShort(Response $response): bool
+    {
+        $declared = $response->header('Content-Length');
+
+        return ctype_digit($declared)
+            && $response->header('Content-Encoding') === ''
+            && $response->header('X-Encoded-Content-Encoding') === ''
+            && strlen($response->body()) < (int) $declared;
     }
 
     private static function isChallenge(Response $response): bool

@@ -33,6 +33,9 @@ final class EdaEgyptClientTest extends TestCase
     /** Text the fake extractor returns for any PDF. */
     private string $pdfText = '';
 
+    /** Pitch the client asked the extractor for. */
+    private ?int $fixedPitch = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,16 +56,18 @@ final class EdaEgyptClientTest extends TestCase
         {
             public function __construct(private readonly EdaEgyptClientTest $test) {}
 
-            public function extract(string $path): string
+            public function extract(string $path, ?int $fixedPitch = null): string
             {
-                return $this->test->pdfText();
+                return $this->test->pdfText($fixedPitch);
             }
         });
         $this->app->forgetInstance(SourceRegistry::class);
     }
 
-    public function pdfText(): string
+    public function pdfText(?int $fixedPitch = null): string
     {
+        $this->fixedPitch = $fixedPitch;
+
         return $this->pdfText;
     }
 
@@ -102,6 +107,43 @@ final class EdaEgyptClientTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === self::PDF_URL);
         // robots.txt, landing page and PDF, once for both pages.
         Http::assertSentCount(3);
+    }
+
+    public function test_the_october_2026_edition_is_read_with_a_fixed_pitch_and_dated_by_its_link(): void
+    {
+        $this->pdfText = (string) file_get_contents(self::FIXTURES.'registry-2026-10-14.txt');
+        $this->fakeRegistry();
+
+        $page = $this->client()->fetchPage(100);
+
+        $this->assertSame(EdaEgyptClient::PITCH, $this->fixedPitch);
+        $this->assertCount(29, $page->studies);
+        $this->assertNull($page->nextPageToken);
+        $this->assertSame('M15-991', $page->studies[0]['study_code']);
+        // No "Registry updated" line in this edition: the date written in its landing-page link.
+        $this->assertSame('15/10/2026', $page->studies[0]['edition']);
+    }
+
+    public function test_an_october_2026_import_persists_the_studies_and_a_second_import_changes_nothing(): void
+    {
+        $this->pdfText = (string) file_get_contents(self::FIXTURES.'registry-2026-10-14.txt');
+        $this->fakeRegistry();
+        $importer = $this->app->make(ClinicalTrialImporter::class);
+
+        $first = $importer->import(new ImportOptions(full: true, source: EdaEgyptSource::KEY));
+
+        $this->assertSame(ImportRunStatus::Succeeded, $first->status);
+        $this->assertSame(29, ClinicalTrial::query()->where('source', EdaEgyptSource::KEY)->count());
+        $trial = ClinicalTrial::query()->where('source', EdaEgyptSource::KEY)->where('source_id', 'M16-000')->sole();
+        $this->assertSame('ACTIVE_NOT_RECRUITING', $trial->overall_status);
+        $this->assertSame('2026-10-15', $trial->status_verified_date?->toDateString());
+        $this->assertSame(5, $trial->locations()->count());
+
+        $second = $importer->import(new ImportOptions(full: true, source: EdaEgyptSource::KEY));
+
+        $this->assertSame(ImportRunStatus::Succeeded, $second->status);
+        $this->assertSame(29, $second->studies_unchanged);
+        $this->assertSame(29, ClinicalTrial::query()->where('source', EdaEgyptSource::KEY)->count());
     }
 
     public function test_a_configured_pdf_url_skips_the_landing_page(): void
