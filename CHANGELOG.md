@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - Mailpit in Docker Compose for local email testing: `.env.example` sends mail by SMTP to the `mailpit` service, and its inbox is at `http://localhost:8025` (`FORWARD_MAILPIT_UI_PORT`). CI keeps `MAIL_MAILER=log`.
@@ -15,11 +17,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `laravel/framework` updated to 13.45.0 (CVE-2026-142610), with the Symfony components it brings (8.2).
 - Registry health workflow installs `poppler-utils`, so the EDA Egypt and MOZ Ukraine PDFs can be read on the runner. DRKS is left out of the scheduled health check while its robots.txt disallows every path.
+- EDA Egypt importer reads the registry edition of October 2026 (twelve columns with a separate EDA decision, the Arabic address block on every page, no "Registry updated" line): the PDF is extracted with a fixed pitch, the edition is dated by its landing-page link, and the "Active" and "Pending activation" statuses map to active-not-recruiting and not-yet-recruiting. The July 2026 layout is still read.
+- MOZ Ukraine importer accepts protocol codes followed by an amendment ("…, Поправка 2") instead of a version.
+- A robots.txt that cannot be read (server error or no connection) is retried with the usual backoff, then reported with its cause ("HTTP 503", the connection error) and classified as a connectivity failure by the registry health check, instead of as a robots.txt rule; requests to that host are still refused, as RFC 9309 requires.
+- Registry downloads shorter than their declared Content-Length are fetched again and never stored, so a connection that closes early (as in a TFDA run that got an incomplete ZIP) no longer reaches the parser or replays from the stored copy.
 - Fixed-width PDF tables keep two columns printed under the same label: the second is keyed with a number ("Study (2)") instead of overwriting the first.
 
 ### Documentation
 
-- Registry evaluation: INCa (France) is online again without an export or API and needs written permission; the ECLAIRE API (French trials, open, nightly) is listed as a candidate pending confirmation of commercial reuse. The READMEs note the misaligned rows of the EDA PDF.
+- Registry evaluation: INCa (France) is online again without an export or API and needs written permission; the ECLAIRE API (French trials, open, nightly) is listed as a candidate pending confirmation of commercial reuse.
+- READMEs: the EDA PDF is read with a fixed character pitch (every row of the 14/10/2026 edition checked against the published PDF), and polite access describes the retried and reported unreadable robots.txt and the refetched cut-short downloads.
 - Registry evaluation and READMEs: DRKS is blocked by its robots.txt since 2026-12-05 (`Disallow: /*#downloadModal` reads as `Disallow: /*`) until BfArM corrects the line or grants permission.
 
 ## [0.3.0] - 2026-12-03
@@ -137,7 +144,8 @@ First release.
 - Laravel Sanctum; the API uses JWT only.
 - The framework's example tests and welcome page.
 
-[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/czarist/clinical-trial-watcher/releases/tag/v0.1.0
