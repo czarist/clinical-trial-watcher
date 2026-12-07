@@ -86,7 +86,7 @@
 | `sukl` | SÚKL (체코) | 웹사이트의 검색 API | 서면 허가, `REGISTRY_PERMISSION_SUKL` | 불가 |
 | `orphanet` | Orphanet 임상시험 | Orphadata XML 덤프 | Orphanet-AISBL과의 계약, `REGISTRY_PERMISSION_ORPHANET` 및 `REGISTRY_ORPHANET_DUMP_URL` | 불가 |
 
-키로 보호되는 API와 UMIN의 매핑은 사용할 수 있는 키나 샘플이 없어 문서를 바탕으로 합성 fixture로 만들었습니다. 첫 실제 실행에서 확인하세요. EDA PDF는 고정 문자 폭으로 읽으므로 열이 모든 페이지에서 같은 위치를 유지합니다. 2026/10/14 판의 모든 행을 게시된 PDF와 대조했습니다. 새 레이아웃에서는 단어가 열 사이로 옮겨질 수 있으므로 EDA 기록에 의존하기 전에 게시된 PDF를 확인하세요.
+키로 보호되는 API의 매핑은 사용할 수 있는 키가 없어 문서를 바탕으로 합성 fixture로 만들었습니다. 첫 실제 실행에서 확인하세요. UMIN의 매핑은 2026/12/06 덤프와 대조했습니다. EDA PDF는 고정 문자 폭으로 읽으므로 열이 모든 페이지에서 같은 위치를 유지합니다. 2026/10/14 판의 모든 행을 게시된 PDF와 대조했습니다. 새 레이아웃에서는 단어가 열 사이로 옮겨질 수 있으므로 EDA 기록에 의존하기 전에 게시된 PDF를 확인하세요.
 
 - **모든 가져오기 도구는 법률 검토를 통과했습니다.** 검토 내용은 각 소스 클래스와 [docs/registries-evaluation.md](docs/registries-evaluation.md)(7절)에 기록되어 있으며, 이 문서에는 아직 가져올 수 없는 레지스트리와 각각에 필요한 사항(WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA 등)도 나와 있습니다.
 - **약관에서 상업적 이용이 확인되지 않는 레지스트리의 레코드는 출처를 밝혀 무료로 표시하지만 AI 다이제스트에서는 제외합니다.** 레지스트리가 재사용을 서면으로 확인할 때까지 이렇게 처리합니다.
@@ -106,7 +106,7 @@
 
 ### 검색
 
-- 페이지 단위 검색과 다양한 필터: 제목과 요약의 단어(MySQL 전문 검색), 질환, 키워드, MeSH 용어, 모집 상태, 임상 단계, 연구 유형, 후원 기관, 국가, 도시, 시작일·최초 게시일·최종 업데이트일, 결과 유무, 특정 지점으로부터의 거리.
+- 페이지 단위 검색과 다양한 필터: 제목과 요약의 단어(MySQL 전문 검색), 질환, 키워드, MeSH 용어, 모집 상태, 임상 단계, 연구 유형, 등록처(여러 등록처에 등록된 연구는 그중 어느 것으로도 찾을 수 있으며, 웹 앱에서는 각 등록처의 국기가 있는 버튼으로 표시), 후원 기관, 국가, 도시, 시작일·최초 게시일·최종 업데이트일, 결과 유무, 특정 지점으로부터의 거리.
 - 모든 관련 목록을 보여 주는 연구 페이지: 연구 기관, 중재, 군(arm), 결과 변수, 참여 기준, 식별자, 공동 연구 기관, MeSH 용어, PubMed 링크가 포함된 출판물, 가져오기에서 기록한 상태 변경.
 
 ### 알림
@@ -153,7 +153,7 @@
 
 Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 페이지, 일치 항목과 AI 다이제스트 설정이 있는 알림, AI 다이제스트 보고서, 샘플 다이제스트, 팀(구성원, 초대, 공유 검색), 계정 및 요금제, 그리고 사용자·요금제·역할·가져오기 관리를 포함합니다. 모든 페이지는 Tailwind CSS 4 유틸리티로 스타일이 지정되어 있으며 휴대폰에서도 동작합니다. 작은 화면에서는 메뉴와 검색 필터가 패널로 열립니다.
 
-방문자는 공개 웹사이트를 볼 수 있습니다: 홈(`/`), 요금(`/pricing`, 요금제 테이블에서 읽음), 데이터 출처(`/sources`: 연구를 가져올 수 있는 각 등록처와 그 라이선스 및 출처 표시), 이용약관(`/terms`), 개인정보 처리방침(`/privacy`), 쿠키 정책(`/cookies`)이며 모든 언어로 제공됩니다. 법적 문서에는 EU/EEA, 영국, 브라질, 미국, 캐나다, 일본, 한국, 중국 본토, 대만, 스페인어권 라틴아메리카에 대한 절이 있습니다. 운영자 정보는 `LEGAL_*` 설정(`config/legal.php` 참조)에서 가져오며, `LEGAL_DOCUMENTS_REVIEWED=true`로 변호사 검토가 기록될 때까지 초안 안내가 표시됩니다. 가입 시 이 문서에 동의해야 하며, 동의한 버전(`legal.version`)과 시각이 계정에 저장됩니다. 쿠키 배너는 선택적 브라우저 저장소(현재는 기기에 기억하는 언어뿐)를 사용하기 전에 동의를 구하며, Global Privacy Control 신호는 거부로 처리됩니다. Public Sans 글꼴은 앱이 직접 제공하므로 페이지는 제3자로부터 아무것도 불러오지 않습니다. 홈페이지에는 SVG 일러스트, 합성 데이터로 그린 제품 미리보기, AI로 생성한 장식 이미지(`public/images/`), 앱 스크린샷(`public/images/screenshots/`, 합성 데이터를 넣은 QA 데이터베이스를 대상으로 `E2E_BASE_URL=<QA 서버> node scripts/capture-screenshots.mjs`로 다시 생성)을 보여 줍니다. 각 섹션은 화면에 들어올 때 AOS로 애니메이션되며, 방문자가 동작 줄이기를 선호하면 움직이지 않습니다.
+방문자는 공개 웹사이트를 볼 수 있습니다: 홈(`/`), 요금(`/pricing`, 요금제 테이블에서 읽음), 데이터 출처(`/sources`: 연구를 가져올 수 있는 각 등록처와 그 라이선스 및 출처 표시), 이용약관(`/terms`), 개인정보 처리방침(`/privacy`), 쿠키 정책(`/cookies`)이며 모든 언어로 제공됩니다. 법적 문서에는 EU/EEA, 영국, 브라질, 미국, 캐나다, 일본, 한국, 중국 본토, 대만, 스페인어권 라틴아메리카에 대한 절이 있습니다. 운영자 정보는 `LEGAL_*` 설정(`config/legal.php` 참조)에서 가져오며, `LEGAL_DOCUMENTS_REVIEWED=true`로 변호사 검토가 기록될 때까지 초안 안내가 표시됩니다. 가입 시 이 문서에 동의해야 하며, 동의한 버전(`legal.version`)과 시각이 계정에 저장됩니다. 쿠키 배너는 선택적 브라우저 저장소(기기에 기억하는 언어와 라이트·다크·시스템 색상 테마)를 사용하기 전에 동의를 구하며, Global Privacy Control 신호는 거부로 처리됩니다. Public Sans 글꼴은 앱이 직접 제공하므로 페이지는 제3자로부터 아무것도 불러오지 않습니다. 홈페이지에는 SVG 일러스트, 합성 데이터로 그린 제품 미리보기, AI로 생성한 장식 이미지(`public/images/`), 앱 스크린샷(`public/images/screenshots/`, 합성 데이터를 넣은 QA 데이터베이스를 대상으로 `E2E_BASE_URL=<QA 서버> node scripts/capture-screenshots.mjs`로 다시 생성)을 보여 줍니다. 각 섹션은 화면에 들어올 때 AOS로 애니메이션되며, 방문자가 동작 줄이기를 선호하면 움직이지 않습니다.
 
 ### 언어
 
@@ -181,7 +181,7 @@ Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 �
 | 결제 | Laravel Cashier 16.11을 통한 Stripe |
 | HTTP 클라이언트 | ClinicalTrials.gov API용 Guzzle 8.6 (Laravel HTTP 클라이언트) |
 | 이메일 | Laravel Mail 및 알림 (`MAIL_MAILER`, 로컬 개발에서는 SMTP로 Mailpit에 전송, 받은편지함은 `http://localhost:8025`) |
-| 웹 앱 | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3(스크롤 애니메이션), Public Sans(`public/fonts/`에서 제공) |
+| 웹 앱 | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, flag-icons 7.6, AOS 2.3(스크롤 애니메이션), Public Sans(`public/fonts/`에서 제공) |
 | 프런트엔드 빌드 | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | PHP 테스트 및 품질 | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (오류 페이지) |
 | 프런트엔드 테스트 및 품질 | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (`@typescript/typescript6` 6.0 기반) |
@@ -209,7 +209,7 @@ docker-compose exec app php artisan db:seed
 docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 ```
 
-`.env.example`에는 `docker-compose.yml`에서 사용하는 데이터베이스 값이 이미 들어 있습니다. 시작 시 `app` 컨테이너는 MySQL을 기다리고, `vendor/`가 없으면 `composer install`을 실행하며, `APP_KEY`와 `JWT_SECRET`이 비어 있으면 생성하고, 마이그레이션을 실행합니다. `queue`와 `scheduler` 컨테이너는 대기열 작업과 일일 스케줄을 실행하고, `redis`는 캐시를 담당하며, `node` 컨테이너는 Vite 개발 서버를 실행합니다.
+`.env.example`에는 `docker-compose.yml`에서 사용하는 데이터베이스 값이 이미 들어 있습니다. 시작 시 `app` 컨테이너는 MySQL을 기다리고, Docker 볼륨 `vendor`가 비어 있거나 `composer.lock`이 바뀌면 `composer install`을 실행하며(PHP 의존성은 바인드 마운트가 아닌 이 볼륨에 있어 Docker Desktop에서도 요청이 빠릅니다. 호스트의 `vendor/`는 갱신되지 않으므로 편집기가 사용한다면 그곳에서도 `composer install`을 실행하세요), `APP_KEY`와 `JWT_SECRET`이 비어 있으면 생성하고, 마이그레이션을 실행합니다. `queue`와 `scheduler` 컨테이너는 대기열 작업과 일일 스케줄을 실행하고, `redis`는 캐시를 담당하며, `node` 컨테이너는 Vite 개발 서버를 실행합니다.
 
 `http://localhost:8000`을 열고 시드된 관리자 계정 `admin@admin.com` / `password`로 로그인하세요. 이 자격 증명은 로컬 개발 전용입니다. 앱이 보내는 모든 이메일(확인, 비밀번호 재설정, 알림, 다이제스트, 초대)은 실제 메일함이 아니라 `http://localhost:8025`의 Mailpit 받은편지함으로 갑니다.
 
@@ -287,6 +287,7 @@ AI 다이제스트는 예약 실행되지 않으므로, 모델은 누군가 요�
 | `PUT` | `/account/locale` | 토큰 | 계정 언어 변경(`locale`: `en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/trials` | `view_clinical_trials` | 검색(연구당 결과 하나, 각 결과에 `registry`, `registry_url`, 약관이 요구하는 `attribution` 포함). 아래 필터(레지스트리 키인 `source[]` 포함), `sort`, `page`, `per_page`(최대 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | 모든 관련 목록, 정규화된 `identifiers`, 다른 등록(`also_registered_as`, 또는 다른 레코드 아래에 표시되는 레코드의 경우 `duplicate_of`)을 포함한 연구 |
+| `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | 레지스트리 키(예: `umin`)와 해당 레지스트리의 식별자로 모든 연구를 조회하며, 내용은 위 행과 같습니다. 웹 앱은 NCT 번호가 없는 기록에 이 경로를 사용합니다. |
 | `GET` `POST` | `/alerts` | `create_alerts`, 이메일 확인 완료 | 저장된 검색 목록 조회 또는 생성. 팀 공유 검색은 `team_id` 사용(소유자는 생성, 구성원은 목록 조회) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 소유자, 팀 구성원은 공유 검색 조회 가능 | 저장된 검색 조회, 변경, 삭제. `ai_digest_enabled`, `ai_digest_frequency`(`daily`, `weekly`), `ai_digest_language`(`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) 포함 |
 | `GET` | `/alerts/{id}/matches` | 소유자, 팀 구성원 | 일치한 연구 |

@@ -86,7 +86,7 @@
 | `sukl` | SÚKL（チェコ） | Web サイトの検索 API | 書面による許可、`REGISTRY_PERMISSION_SUKL` | 不可 |
 | `orphanet` | Orphanet の臨床試験 | Orphadata の XML ダンプ | Orphanet-AISBL との契約、`REGISTRY_PERMISSION_ORPHANET` と `REGISTRY_ORPHANET_DUMP_URL` | 不可 |
 
-キーが必要な API と UMIN のマッピングは、キーもサンプルも入手できなかったため、ドキュメントをもとに合成フィクスチャで作成しました。最初の本番実行で確認してください。 EDA の PDF は固定の文字幅で読み取るため、列はどのページでも同じ位置に保たれます。2026/10/14 版のすべての行を公開された PDF と照合しました。新しいレイアウトでは語が列の間で移ることがあるため、EDA の記録に依拠する前に、公開された PDF を確認してください。
+キーが必要な API のマッピングは、キーを入手できなかったため、ドキュメントをもとに合成フィクスチャで作成しました。最初の本番実行で確認してください。UMIN のマッピングは 2026/12/06 のダンプと照合済みです。 EDA の PDF は固定の文字幅で読み取るため、列はどのページでも同じ位置に保たれます。2026/10/14 版のすべての行を公開された PDF と照合しました。新しいレイアウトでは語が列の間で移ることがあるため、EDA の記録に依拠する前に、公開された PDF を確認してください。
 
 - **すべてのインポーターは法務レビューを通過しています。** レビューは各ソースクラスと [docs/registries-evaluation.md](docs/registries-evaluation.md)（第7節）に記録されており、同文書にはまだインポートできないレジストリとそれぞれに必要な事項（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA など）も記載されています。
 - **規約で商用利用が確認できないレジストリのレコードは、出典を明記して無料で表示しますが、AI ダイジェストには含めません。** レジストリが再利用を書面で確認するまでこの扱いです。
@@ -106,7 +106,7 @@
 
 ### 検索
 
-- ページ分割された検索で、タイトルと概要に含まれる語（MySQL 全文検索）、疾患・状態、キーワード、MeSH 用語、募集状況、フェーズ、試験の種類、スポンサー、国、都市、開始日・初回公開日・最終更新日、結果の有無、地点からの距離で絞り込めます。
+- ページ分割された検索で、タイトルと概要に含まれる語（MySQL 全文検索）、疾患・状態、キーワード、MeSH 用語、募集状況、フェーズ、試験の種類、登録簿(複数の登録簿に登録された試験はそのいずれでも一致します。Web アプリでは各登録簿の国旗付きボタン)、スポンサー、国、都市、開始日・初回公開日・最終更新日、結果の有無、地点からの距離で絞り込めます。
 - 試験ページにはすべての関連リストが表示されます。実施施設、介入、群、評価項目、適格基準、識別子、共同研究者、MeSH 用語、PubMed へのリンク付きの文献、インポートで記録された状況の変更です。
 
 ### アラート
@@ -153,7 +153,7 @@
 
 Laravel が配信する Vue 3 のシングルページアプリです。検索ページと試験ページ、一致した試験と AI ダイジェストの設定を含むアラート、AI ダイジェストのレポート、サンプルダイジェスト、チーム（メンバー、招待、共有検索）、アカウントとプラン、そしてユーザー・プラン・ロール・インポートの管理画面を備えています。すべてのページは Tailwind CSS 4 のユーティリティで組まれており、スマートフォンでも使えます。小さな画面では、メニューと検索フィルターがパネルとして開きます。
 
-訪問者は公開サイトを閲覧できます：ホーム（`/`）、料金（`/pricing`、プランテーブルから取得）、データソース（`/sources`：試験をインポートできる各登録簿とそのライセンスおよび帰属表示）、利用規約（`/terms`）、プライバシーポリシー（`/privacy`）、Cookie ポリシー（`/cookies`）で、すべての言語に対応します。法的文書には EU/EEA、英国、ブラジル、米国、カナダ、日本、韓国、中国本土、台湾、スペイン語圏ラテンアメリカの節があります。運営者の情報は `LEGAL_*` 設定（`config/legal.php` を参照）から表示され、`LEGAL_DOCUMENTS_REVIEWED=true` で弁護士の確認が記録されるまで草案である旨が表示されます。登録時にはこれらへの同意が必要で、同意したバージョン（`legal.version`）と日時がアカウントに保存されます。Cookie バナーは任意のブラウザストレージ（現在は端末に記憶する言語のみ）を使う前に同意を求め、Global Privacy Control シグナルは拒否として扱われます。Public Sans フォントはアプリ自身が配信するため、ページは第三者から何も読み込みません。 ホームページには SVG イラスト、架空のデータで描いた製品プレビュー、AI で生成した装飾画像（`public/images/`）、アプリのスクリーンショット（`public/images/screenshots/`。架空のデータを入れた QA データベースに対して `E2E_BASE_URL=<QA サーバー> node scripts/capture-screenshots.mjs` で再生成）を表示します。各セクションは画面に入ると AOS でアニメーションしますが、訪問者が視差効果を減らす設定にしている場合は動きません。
+訪問者は公開サイトを閲覧できます：ホーム（`/`）、料金（`/pricing`、プランテーブルから取得）、データソース（`/sources`：試験をインポートできる各登録簿とそのライセンスおよび帰属表示）、利用規約（`/terms`）、プライバシーポリシー（`/privacy`）、Cookie ポリシー（`/cookies`）で、すべての言語に対応します。法的文書には EU/EEA、英国、ブラジル、米国、カナダ、日本、韓国、中国本土、台湾、スペイン語圏ラテンアメリカの節があります。運営者の情報は `LEGAL_*` 設定（`config/legal.php` を参照）から表示され、`LEGAL_DOCUMENTS_REVIEWED=true` で弁護士の確認が記録されるまで草案である旨が表示されます。登録時にはこれらへの同意が必要で、同意したバージョン（`legal.version`）と日時がアカウントに保存されます。Cookie バナーは任意のブラウザストレージ（端末に記憶する言語と、ライト・ダーク・システムのカラーテーマ）を使う前に同意を求め、Global Privacy Control シグナルは拒否として扱われます。Public Sans フォントはアプリ自身が配信するため、ページは第三者から何も読み込みません。 ホームページには SVG イラスト、架空のデータで描いた製品プレビュー、AI で生成した装飾画像（`public/images/`）、アプリのスクリーンショット（`public/images/screenshots/`。架空のデータを入れた QA データベースに対して `E2E_BASE_URL=<QA サーバー> node scripts/capture-screenshots.mjs` で再生成）を表示します。各セクションは画面に入ると AOS でアニメーションしますが、訪問者が視差効果を減らす設定にしている場合は動きません。
 
 ### 言語
 
@@ -181,7 +181,7 @@ Web アプリ、API メッセージ、メール、AI ダイジェストは、英
 | 課金 | Laravel Cashier 16.11 経由の Stripe |
 | HTTP クライアント | ClinicalTrials.gov API 用の Guzzle 8.6（Laravel HTTP クライアント） |
 | メール | Laravel Mail と通知（`MAIL_MAILER`、ローカル開発では SMTP で Mailpit に送信。受信箱は `http://localhost:8025`） |
-| Web アプリ | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（スクロールアニメーション）、Public Sans（`public/fonts/` から配信） |
+| Web アプリ | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、flag-icons 7.6、AOS 2.3（スクロールアニメーション）、Public Sans（`public/fonts/` から配信） |
 | フロントエンドのビルド | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP のテストと品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（エラーページ） |
 | フロントエンドのテストと品質 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（`@typescript/typescript6` 6.0 上で実行） |
@@ -209,7 +209,7 @@ docker-compose exec app php artisan db:seed
 docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 ```
 
-`.env.example` には、`docker-compose.yml` で使われるデータベースの値があらかじめ設定されています。起動時に `app` コンテナは MySQL を待ち、`vendor/` がなければ `composer install` を実行し、`APP_KEY` と `JWT_SECRET` が空なら生成し、マイグレーションを実行します。`queue` と `scheduler` コンテナはキューに入ったジョブと毎日のスケジュールを実行し、`redis` はキャッシュを保持し、`node` コンテナは Vite の開発サーバーを動かします。
+`.env.example` には、`docker-compose.yml` で使われるデータベースの値があらかじめ設定されています。起動時に `app` コンテナは MySQL を待ち、Docker ボリューム `vendor` が空か `composer.lock` が変わったときに `composer install` を実行し(PHP の依存関係はバインドマウントではなくこのボリュームに置かれ、Docker Desktop でもリクエストが速く保たれます。ホストの `vendor/` は更新されないため、エディターが参照する場合はそこでも `composer install` を実行してください)、`APP_KEY` と `JWT_SECRET` が空なら生成し、マイグレーションを実行します。`queue` と `scheduler` コンテナはキューに入ったジョブと毎日のスケジュールを実行し、`redis` はキャッシュを保持し、`node` コンテナは Vite の開発サーバーを動かします。
 
 `http://localhost:8000` を開き、シードされた管理者 `admin@admin.com` / `password` でログインします。この認証情報はローカル開発専用です。アプリが送るメール（確認、パスワードリセット、アラート、ダイジェスト、招待）はすべて実際のメールボックスではなく、`http://localhost:8025` の Mailpit 受信箱に届きます。
 
@@ -287,6 +287,7 @@ AI ダイジェストはスケジュール実行されないため、モデル�
 | `PUT` | `/account/locale` | トークン | アカウントの言語を変更（`locale`：`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`） |
 | `GET` | `/trials` | `view_clinical_trials` | 検索（試験ごとに1件の結果。各結果にその `registry`、`registry_url`、規約が求める `attribution` を含む）。フィルターは下記（レジストリのキーである `source[]` を含む）、`sort`、`page`、`per_page`（最大 100） |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | すべての関連リスト、正規化された `identifiers`、別登録（`also_registered_as`、または別のレコードの下に表示されるレコードでは `duplicate_of`）を含む試験 |
+| `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | レジストリのキー（例: `umin`）とそのレジストリでの識別子で任意の試験を取得します。内容は上の行と同じです。Web アプリは NCT 番号のない記録にこのルートを使います。 |
 | `GET` `POST` | `/alerts` | `create_alerts`、確認済みメール | 保存済み検索の一覧または作成。チームの共有検索には `team_id`（オーナーが作成し、メンバーは一覧を取得） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | オーナー。チームメンバーは共有検索を閲覧可 | 保存済み検索の取得・変更・削除。`ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）、`ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`）を含む |
 | `GET` | `/alerts/{id}/matches` | オーナー、チームメンバー | 一致した試験 |

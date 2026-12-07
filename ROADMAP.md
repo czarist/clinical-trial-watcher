@@ -212,9 +212,9 @@ Importers
 - [X] DRKS (Germany): JSON dump streamed from the ZIP; only CC BY 4.0 records (registered or updated from 2025). Older records need BfArM permission.
 - [X] REEC (Spain): documented REST API, keyed by EU CT/EudraCT number so it links to CTIS; re-reads the last 90 days of registrations.
 - [ ] CRIS (South Korea): importer built (`cris`) on the official data.go.kr API; KOGL Type 2 forbids commercial use, so its records are shown with attribution and kept out of AI digests. Needs `REGISTRY_CRIS_SERVICE_KEY` and a first live run; ask KDCA if AI digests should include it.
-- [ ] UMIN-CTR (Japan): importer built (`umin`) from the documentation only (its robots.txt disallows AI agents, so no sample was fetched) and off until written permission from UMIN Center (`REGISTRY_PERMISSION_UMIN`); the FAQ forbids commercial web services that display the data.
+- [X] UMIN-CTR (Japan): daily CSV dump (`umin`), on with written permission (`REGISTRY_PERMISSION_UMIN`; granted, per the operator, on 2026-12-07) and kept out of AI digests (the FAQ forbids commercial web services that display the data). Checked against the dump of 2026-12-06 (63,509 rows, a line of column groups above the column names, 456 pre-2006 `C000000000` numbers); the first live page imported 100 studies without failures within the default 128 MB of memory.
 - [X] TFDA Drug Clinical Trial Status (Taiwan): monthly ZIP of CSV (export 205), rows grouped per trial; no trial-level status and no registry identifiers.
-- [ ] ANZCTR (Australia and New Zealand): importer built (`anzctr`) and off until ANZCTR's express approval of automated collection (`REGISTRY_PERMISSION_ANZCTR`); ask for an XML feed, which would replace the page reader.
+- [ ] ANZCTR (Australia and New Zealand): importer built (`anzctr`); approval of automated collection granted, per the operator, on 2026-12-07 (`REGISTRY_PERMISSION_ANZCTR`), but the first live run found no trials: the search is an ASP.NET postback behind reCAPTCHA and a Cloudflare challenge, which are never worked around. Ask ANZCTR for an XML feed or export, which would replace the page reader.
 - [X] RENIS (Argentina): cumulative XLSX (newest file found on the dataset page, or `REGISTRY_RENIS_FILE_URL`), CC BY 4.0, NCT numbers linked. SISA (reCAPTCHA) is not read.
 - [X] ReBEC (Brazil): HTML list and trial pages (robots.txt disallows the TRDS XML); commercial use not confirmed, so kept out of AI digests. Ask DECIT/Fiocruz to confirm reuse or allow the XML.
 - [ ] WHO ICTRP (international): blocked — robots.txt disallows the whole site, bulk files need paid institutional access, and section 4(d) forbids commercial use. Needs WHO access and a written waiver; until then the registries it aggregates are imported from their own sources.
@@ -223,16 +223,16 @@ Importers
 - [X] EDA clinical trials registry (Egypt): cumulative PDF parsed with `pdftotext -layout`; no registry id (study code used, never for linking); commercial use not confirmed.
 - [ ] CDE/NMPA drug trial registration and disclosure platform (China): blocked — every page returns an anti-bot challenge; needs written permission or a data arrangement with CDE.
 - [ ] HMA-EMA catalogue of real-world data studies (EU): blocked — robots.txt disallows `/search` (listing and CSV export); needs permission or an export from EMA.
-- [ ] HRA Research Summaries (UK): importer built (`hra`, records keyed and linked by IRAS number) and off until written permission from HRA (`REGISTRY_PERMISSION_HRA`); reuse is otherwise limited to research or private study.
+- [X] HRA Research Summaries (UK): importer (`hra`, records keyed and linked by IRAS number), on with written permission (`REGISTRY_PERMISSION_HRA`; granted, per the operator, on 2026-12-07) and kept out of AI digests (reuse is otherwise limited to research or private study). The first live run imported 20 studies.
 - [ ] RNEC (Portugal, INFARMED): blocked — reuse only "not for profit"; its trials are CTIS trials (same EU CT numbers), already covered.
 - [ ] INCa cancer trials registry (France): back online on cancer.fr (re-checked 2026-12-04) but without export or API, and reuse needs a request to INCa's legal service; it mostly overlaps ECLAIRE, CTIS and ClinicalTrials.gov.
 - [ ] API ECLAIRE (France, FHIR R4): open API without a key, about 21,700 French studies (JARDE, devices, IVD, CTIS), most of them in no other imported registry. Ask eclaire@sante.gouv.fr to confirm the licence and commercial reuse, then build the importer (keyed by EU CT number or ID-RCB, contact names dropped). See `docs/registries-evaluation.md`.
-- [ ] Orphanet research and clinical trials (rare diseases): importer built (`orphanet`, ORPHAcodes as conditions) and off until an Orphanet-AISBL contract (`REGISTRY_PERMISSION_ORPHANET`, `REGISTRY_ORPHANET_DUMP_URL`).
+- [ ] Orphanet research and clinical trials (rare diseases): importer built (`orphanet`, ORPHAcodes as conditions); permission granted, per the operator, on 2026-12-07 (`REGISTRY_PERMISSION_ORPHANET`), but it still needs `REGISTRY_ORPHANET_DUMP_URL`, the dump address delivered under the Orphanet-AISBL contract.
 - [ ] Plataforma Brasil (CEP/Conep): blocked — public pages lack CAAE, phase and status; needs an official extract from Conep/CNS. ReBEC records already cite CAAE numbers (linkable).
 - [ ] TİTCK Clinical Research Portal (Turkey): blocked — a firewall rejects even robots.txt; needs permission and an allow-listed route or export.
 - [X] MOZ orders authorizing trials (Ukraine): orders listing and annex PDFs; amendment annexes skipped; commercial use not confirmed. The State Expert Center register is behind a firewall: ask for access.
 - [X] Pharmacy and Poisons Board trials system (Kenya): approved, stopped and suspended lists and detail pages; no registry identifiers; commercial use not confirmed.
-- [ ] SÚKL clinical trials database (Czechia): importer built (`sukl`, linked by EudraCT number) and off until SÚKL's prior consent (`REGISTRY_PERMISSION_SUKL`); it mostly duplicates EU CTR and CTIS.
+- [ ] SÚKL clinical trials database (Czechia): importer built (`sukl`, linked by EudraCT number); consent granted, per the operator, on 2026-12-07 (`REGISTRY_PERMISSION_SUKL`), but on that day its robots.txt timed out without a byte, so the host disallows the run (RFC 9309). Run it again later, or from another network; it mostly duplicates EU CTR and CTIS.
 
 - Not planned: EMA Clinical Data Publication (terms allow only non-commercial use, login required; link to it only); Australian Clinical Trials and Australian Cancer Trials (copies of ANZCTR); KDCA registration statistics (from CRIS); AACT (a ClinicalTrials.gov mirror); AIFA observational studies (not public yet); Hungary (OGYÉI) and Vietnam (no official public database found).
 
@@ -347,6 +347,22 @@ Objective: configure Stripe for the paid plans and verify every billing flow end
 - [ ] Operator: Brazilian taxes on the subscriptions (ISS, PIS/COFINS, service invoices) are outside Stripe; settle them with an accountant. Turn on `BILLING_AUTOMATIC_TAX` only if Stripe Tax becomes available for the account or the business moves to an account in a supported country, then check one sandbox checkout with an address before live mode.
 - [X] Test a failed renewal in the sandbox with a Stripe test clock. Done 2026-12-06 (synthetic local user on a test clock): when the renewal failed, Stripe and the app both moved to `past_due` through the webhook and the account went back to Free at once (Cashier's default: `past_due` is not a valid subscription); paying the open invoice with a working card made it `active` and Pro AI again; after a second failure Stripe's retries ended in `canceled`, which the webhook copied, and the account stayed on Free. The portal allows payment method updates for that fix.
 - [X] Document the sandbox setup in the README and every translated README, and list the steps to switch to live keys and a production webhook endpoint. Done 2026-12-06: "Billing setup" covers the sandbox (keys, prices, Stripe CLI, test cards, portal, tax and receipts) and going live (live prices and settings, `cashier:webhook` for the production endpoint, one real purchase refunded).
+
+### Stage 13. Interface refinements
+
+Objective: polish the web app and the website, make every registry visible, and make the local environment fast enough to work in.
+
+- [X] Each registry shown with its country flag (flag-icons, bundled locally) or a globe for international registries, in search results, study pages, the home page and the data sources page.
+- [X] Studies without an NCT number open at `/studies/{source}/{source_id}` (API `GET /trials/{source}/{source_id}`); before, they linked to `/studies/null`.
+- [X] Registry filter in the search and alert filters (chips with flags, kept in the URL), with the source filter rewritten to compare ids from indexes instead of timing out.
+- [X] Light, dark and system color themes, remembered on the device only with preferences consent and applied before the page draws.
+- [X] Language follows the browser, then the device's time zone region, then English; the language menu restyled for contrast.
+- [X] Animated SVG illustrations ("How it works" and the alerts section), a parallax hero with a soft edge, an icon-only header logo leading home, and a header that no longer wraps.
+- [X] New app screenshots from the QA database with synthetic data.
+- [X] Local Docker: PHP dependencies in a `vendor` volume (a warm request went from about 3.5 s to 0.15 s on Windows).
+- [ ] Richer synthetic data for the screenshots: the QA database has a single study, so the search screenshot shows one result.
+
+Verification on 2026-12-07: the full PHP suite passed (658 tests; line 94.82%, method 81.85%, class 91.30%) before the theme, filter and Docker changes; after them the search, deduplication, alert and full-text tests passed (22 tests). Vitest passed 47 tests, the type check and the production build passed, and the pages were checked in the browser (theme switch, parallax, alerts scene, logo link, registry filter with 100 UMIN studies). Playwright was not run in this stage.
 
 ## Next steps
 

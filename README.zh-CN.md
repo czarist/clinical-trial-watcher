@@ -86,7 +86,7 @@
 | `sukl` | SÚKL（捷克） | 网站的搜索 API | 书面许可，`REGISTRY_PERMISSION_SUKL` | 否 |
 | `orphanet` | Orphanet 临床试验 | Orphadata XML 转储 | 与 Orphanet-AISBL 的合同、`REGISTRY_PERMISSION_ORPHANET` 和 `REGISTRY_ORPHANET_DUMP_URL` | 否 |
 
-由于没有可用的密钥或样本，需要密钥的 API 和 UMIN 的映射是根据其文档并使用合成 fixture 构建的；请在首次实际运行时进行核对。 EDA 的 PDF 以固定字符宽度读取，因此各列在每一页上的位置都相同；2026 年 10 月 14 日版本的每一行都已与已发布的 PDF 核对。新的版式仍可能使文字移到相邻列；在依赖 EDA 记录之前，请核对已发布的 PDF。
+由于没有可用的密钥，需要密钥的 API 的映射是根据其文档并使用合成 fixture 构建的；请在首次实际运行时进行核对。UMIN 的映射已与 2026 年 12 月 6 日的数据转储核对。 EDA 的 PDF 以固定字符宽度读取，因此各列在每一页上的位置都相同；2026 年 10 月 14 日版本的每一行都已与已发布的 PDF 核对。新的版式仍可能使文字移到相邻列；在依赖 EDA 记录之前，请核对已发布的 PDF。
 
 - **每个导入器都通过了法律审查**，审查记录在其源类和 [docs/registries-evaluation.md](docs/registries-evaluation.md)（第 7 节）中；该文档还列出了暂时无法导入的注册库及各自所需条件（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA 等）。
 - **条款未确认允许商业使用的注册库，其记录会附带署名免费显示，但不纳入 AI 摘要**，直到该注册库以书面形式确认允许再利用。
@@ -106,7 +106,7 @@
 
 ### 搜索
 
-- 分页搜索，可按以下条件筛选：标题和摘要中的词语（MySQL 全文检索）、疾病/状况、关键词、MeSH 术语、招募状态、分期、研究类型、申办方、国家、城市、开始日期、首次发布日期和最后更新日期、是否有结果，以及与某个地点的距离。
+- 分页搜索，可按以下条件筛选：标题和摘要中的词语（MySQL 全文检索）、疾病/状况、关键词、MeSH 术语、招募状态、分期、研究类型、注册库（在多个注册库登记的研究与其中任何一个匹配；网页应用中以带各注册库旗帜的按钮显示）、申办方、国家、城市、开始日期、首次发布日期和最后更新日期、是否有结果，以及与某个地点的距离。
 - 研究详情页包含所有关联列表：研究机构、干预措施、研究组、结局指标、入选标准、标识符、合作方、MeSH 术语、带 PubMed 链接的出版物，以及导入过程中记录的状态变更。
 
 ### 提醒
@@ -153,7 +153,7 @@
 
 由 Laravel 提供的 Vue 3 单页应用：搜索和研究页面、提醒及其匹配结果与 AI 摘要设置、AI 摘要报告、摘要示例、团队（成员、邀请和共享搜索）、账户与套餐，以及用户、套餐、角色和导入的管理。所有页面都使用 Tailwind CSS 4 工具类，并支持手机：在小屏幕上，菜单和搜索筛选会以面板形式打开。
 
-访客可以看到公开网站：首页（`/`）、价格（`/pricing`，读取自套餐表）、数据来源（`/sources`：可导入研究的每个注册库及其许可和署名要求）、使用条款（`/terms`）、隐私政策（`/privacy`）和 Cookie 政策（`/cookies`），提供所有语言版本。法律文件包含欧盟/欧洲经济区、英国、巴西、美国、加拿大、日本、韩国、中国大陆、台湾地区和西班牙语拉丁美洲的章节。文件中的运营方信息来自 `LEGAL_*` 设置（见 `config/legal.php`），在 `LEGAL_DOCUMENTS_REVIEWED=true` 记录律师已审阅之前会显示草稿提示。注册时必须接受这些文件，接受的版本（`legal.version`）和时间保存在账户中。Cookie 横幅会在使用任何可选浏览器存储之前征求同意（目前仅为在设备上记住的语言），Global Privacy Control 信号视为拒绝。Public Sans 字体由应用自身提供，页面不从第三方加载任何内容。 首页展示 SVG 插图、使用虚构数据绘制的产品预览、AI 生成的装饰图片（`public/images/`）以及应用截图（`public/images/screenshots/`，可针对填充了虚构数据的 QA 数据库运行 `E2E_BASE_URL=<QA 服务器> node scripts/capture-screenshots.mjs` 重新生成）。各区块在滚动进入视野时使用 AOS 动画，访客偏好减少动态效果时除外。
+访客可以看到公开网站：首页（`/`）、价格（`/pricing`，读取自套餐表）、数据来源（`/sources`：可导入研究的每个注册库及其许可和署名要求）、使用条款（`/terms`）、隐私政策（`/privacy`）和 Cookie 政策（`/cookies`），提供所有语言版本。法律文件包含欧盟/欧洲经济区、英国、巴西、美国、加拿大、日本、韩国、中国大陆、台湾地区和西班牙语拉丁美洲的章节。文件中的运营方信息来自 `LEGAL_*` 设置（见 `config/legal.php`），在 `LEGAL_DOCUMENTS_REVIEWED=true` 记录律师已审阅之前会显示草稿提示。注册时必须接受这些文件，接受的版本（`legal.version`）和时间保存在账户中。Cookie 横幅会在使用任何可选浏览器存储之前征求同意（在设备上记住的语言，以及浅色、深色或跟随系统的颜色主题），Global Privacy Control 信号视为拒绝。Public Sans 字体由应用自身提供，页面不从第三方加载任何内容。 首页展示 SVG 插图、使用虚构数据绘制的产品预览、AI 生成的装饰图片（`public/images/`）以及应用截图（`public/images/screenshots/`，可针对填充了虚构数据的 QA 数据库运行 `E2E_BASE_URL=<QA 服务器> node scripts/capture-screenshots.mjs` 重新生成）。各区块在滚动进入视野时使用 AOS 动画，访客偏好减少动态效果时除外。
 
 ### 语言
 
@@ -181,7 +181,7 @@ Web 应用、API 消息、电子邮件和 AI 摘要提供以下语言：英语�
 | 计费 | Stripe，通过 Laravel Cashier 16.11 |
 | HTTP 客户端 | Guzzle 8.6（Laravel HTTP 客户端），用于访问 ClinicalTrials.gov API |
 | 电子邮件 | Laravel Mail 和通知（`MAIL_MAILER`；本地开发时通过 SMTP 发送到 Mailpit，收件箱位于 `http://localhost:8025`） |
-| Web 应用 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、AOS 2.3（滚动动画）、Public Sans（由 `public/fonts/` 提供） |
+| Web 应用 | Vue 3.5、Vue Router 5.5、Pinia 4.1、TypeScript 7.0、Tailwind CSS 4.3、Font Awesome 7.3 Free、flag-icons 7.6、AOS 2.3（滚动动画）、Public Sans（由 `public/fonts/` 提供） |
 | 前端构建 | Vite 8.3、`laravel-vite-plugin` 3.2、`@vitejs/plugin-vue` 6.0 |
 | PHP 测试与质量 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（错误页面） |
 | 前端测试与质量 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（基于 `@typescript/typescript6` 6.0） |
@@ -209,7 +209,7 @@ docker-compose exec app php artisan db:seed
 docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 ```
 
-`.env.example` 已包含 `docker-compose.yml` 使用的数据库配置。启动时，`app` 容器会等待 MySQL 就绪，在缺少 `vendor/` 时运行 `composer install`，在 `APP_KEY` 和 `JWT_SECRET` 为空时生成它们，并运行迁移。`queue` 和 `scheduler` 容器负责执行队列任务和每日调度，`redis` 存放缓存，`node` 容器运行 Vite 开发服务器。
+`.env.example` 已包含 `docker-compose.yml` 使用的数据库配置。启动时，`app` 容器会等待 MySQL 就绪，在 Docker 卷 `vendor` 为空或 `composer.lock` 变更时运行 `composer install`（PHP 依赖放在该卷中而不是绑定挂载中，使 Docker Desktop 上的请求保持快速；主机上的 `vendor/` 不会更新，如果编辑器需要读取它，也请在主机上运行 `composer install`），在 `APP_KEY` 和 `JWT_SECRET` 为空时生成它们，并运行迁移。`queue` 和 `scheduler` 容器负责执行队列任务和每日调度，`redis` 存放缓存，`node` 容器运行 Vite 开发服务器。
 
 打开 `http://localhost:8000`，使用预置的管理员账户 `admin@admin.com` / `password` 登录。这些凭据仅用于本地开发。应用发送的所有邮件（确认、密码重置、提醒、摘要、邀请）都会进入 `http://localhost:8025` 的 Mailpit 收件箱，而不是真实邮箱。
 
@@ -287,6 +287,7 @@ AI 摘要不再定时生成，因此只有在有人请求摘要时才会调用�
 | `PUT` | `/account/locale` | 令牌 | 修改账户语言（`locale`：`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`） |
 | `GET` | `/trials` | `view_clinical_trials` | 搜索，每项研究一个结果，每个结果带有其 `registry`、`registry_url` 以及其条款要求的 `attribution`；筛选条件见下文（包括 `source[]`，即注册库键名），以及 `sort`、`page`、`per_page`（最多 100） |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | 研究及其所有关联列表、规范化后的 `identifiers`，以及它的其他注册（`also_registered_as`；若该记录显示在另一条记录之下，则为 `duplicate_of`） |
+| `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | 按注册库键（例如 `umin`）及其在该注册库中的标识符获取任意研究，内容与上一行相同。网页应用对没有 NCT 编号的记录使用此路由。 |
 | `GET` `POST` | `/alerts` | `create_alerts`，已确认邮箱 | 列出或创建已保存的搜索；使用 `team_id` 处理团队共享的搜索（所有者创建，成员查看列表） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 所有者；团队成员可读取共享的搜索 | 读取、修改或删除已保存的搜索，包括 `ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）和 `ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`） |
 | `GET` | `/alerts/{id}/matches` | 所有者、团队成员 | 匹配的研究 |

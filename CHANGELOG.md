@@ -6,6 +6,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `RegistryFetcher::get(..., decodeContent: false)` keeps a body as sent when a server labels a compressed file with `Content-Encoding`, and checks it against its declared length.
+- `CsvReader::rows($path, headerRows: 2)` reads a CSV whose first line labels groups of columns; a column name used more than once gets its group ("Funding Source: Organization").
+- `GET /api/trials/{source}/{source_id}` returns any study by its registry and identifier there; the web app opens records without an NCT number at `/studies/{source}/{source_id}`.
+- The website and the app show each registry's country flag (bundled `flag-icons`, MIT; no request to another site) on the home page, the sources page, search results and the study page. ISRCTN is shown as international.
+- The "How it works" drawings move in a slow loop (the lens scans the list, the bell rings, the timeline advances), except when the visitor prefers reduced motion.
+- With no saved choice and no offered browser language, the web app picks the usual language of the region the device's time zone is in (for example `America/Sao_Paulo` → Português), else English.
+- Light, dark and system color themes: three buttons in the website header and one button in the app header. The choice is remembered on the device only when preferences storage is allowed (`ctw.theme`, listed in the cookie policy), and is applied before the page draws.
+- The home page hero scrolls with a parallax effect and ends in a soft line instead of a hard edge; the alerts section shows an animated SVG scene (the bell rings, rows light up, an email floats out) instead of a picture. Both stay still when the visitor prefers reduced motion.
+- New screenshots of the app on the home page, taken from a QA database with synthetic data.
+- A registry filter in the search and alert filters: chips with each registry's flag, kept in the URL (`source`). A study registered in several registries matches any of them.
+- The header shows only the logo, slightly larger, and it always leads to the home page.
+
+### Fixed
+
+- The registry filter (`source[]`) no longer reads every study row: it compares only ids collected from indexes, so filtering 7,600 local studies takes about 1 s instead of timing out (HTTP 504).
+- Slow local pages on Docker Desktop: PHP dependencies now live in a `vendor` Docker volume instead of the bind mount, installed by the entrypoint when the volume is empty or `composer.lock` changes. A warm API request went from about 3.5 s to 0.15 s and `artisan` from about 11 s to 1 s on Windows.
+- UMIN-CTR imports its real dump, checked on 2026-12-06 (63,509 rows):
+  - the line of column groups above the column names is read;
+  - the sponsor comes from the "Institute" column;
+  - pre-2006 `C000000000` numbers and numbers ending in `_` are accepted;
+  - the whole IRB contact group stays out of the kept row.
+- Search results, alert matches and duplicate links from registries other than ClinicalTrials.gov opened `/studies/null`; they now open the study.
+- The language menu was unreadable when open in dark mode (dark text on a dark list); it now has its own colors, a globe icon and a visible focus ring.
+- The app header no longer breaks "AI digests" over two lines, also with longer Spanish and Portuguese labels.
+- The disclaimer said every study came from ClinicalTrials.gov; it now speaks of public registry data, in the app and in the search API's `meta.disclaimer`.
+- The home and sources pages share one request for the registry list.
+- The UMIN dump is now downloaded as sent, about 45 MB instead of about 185 MB inflated by the HTTP client, so an import fits in the default 128 MB of memory. A copy stored uncompressed earlier is still read.
+
+### Documentation
+
+- Registry evaluation and roadmap, after the operator reported on 2026-12-07 that HRA, ANZCTR, SÚKL, Orphanet and UMIN-CTR gave written permission:
+  - HRA and UMIN-CTR import, still outside AI digests;
+  - ANZCTR's search sits behind reCAPTCHA and a Cloudflare challenge and needs an XML feed;
+  - SÚKL's host did not answer;
+  - Orphanet needs its contracted dump address.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

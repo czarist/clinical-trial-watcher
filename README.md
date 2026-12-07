@@ -86,7 +86,7 @@ Eight more importers are built and tested but stay off until the operator provid
 | `sukl` | SÚKL (Czechia) | Search API of the website | Written permission, `REGISTRY_PERMISSION_SUKL` | No |
 | `orphanet` | Orphanet clinical trials | Orphadata XML dump | An Orphanet-AISBL contract, `REGISTRY_PERMISSION_ORPHANET` and `REGISTRY_ORPHANET_DUMP_URL` | No |
 
-The mappings of the key-protected APIs and of UMIN were built from their documentation with synthetic fixtures, because no key or sample was available; check them on the first live run. The EDA PDF is read with a fixed character pitch, so its columns keep the same position on every page; every row of the edition of 14/10/2026 was checked against the published PDF. A new layout can still move words between columns, so check the published PDF before relying on an EDA record.
+The mappings of the key-protected APIs were built from their documentation with synthetic fixtures, because no key was available; check them on the first live run. UMIN's mapping was checked against its dump of 2026-12-06. The EDA PDF is read with a fixed character pitch, so its columns keep the same position on every page; every row of the edition of 14/10/2026 was checked against the published PDF. A new layout can still move words between columns, so check the published PDF before relying on an EDA record.
 
 - **Every importer passed a legal review** recorded in its source class and in [docs/registries-evaluation.md](docs/registries-evaluation.md) (section 7), which also lists the registries that cannot be imported yet and what each one needs (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA and others).
 - **Records of registries whose terms do not confirm commercial use are shown for free with attribution but left out of AI digests**, until the registry confirms reuse in writing.
@@ -106,7 +106,7 @@ Each record keeps its registry (`source`) and its identifier there (`source_id`)
 
 ### Search
 
-- Paginated search with filters for words in the title and summary (MySQL full-text), condition, keyword, MeSH term, recruitment status, phase, study type, sponsor, country, city, start, first-posted and last-update dates, results, and distance from a point.
+- Paginated search with filters for words in the title and summary (MySQL full-text), condition, keyword, MeSH term, recruitment status, phase, study type, registry (a study registered in several registries matches any of them; in the web app, chips with each registry's flag), sponsor, country, city, start, first-posted and last-update dates, results, and distance from a point.
 - A study page with every related list: sites, interventions, arms, outcomes, eligibility, identifiers, collaborators, MeSH terms, publications with links to PubMed, and the status changes recorded by the import.
 
 ### Alerts
@@ -153,7 +153,7 @@ Each record keeps its registry (`source`) and its identifier there (`source_id`)
 
 A Vue 3 single-page app served by Laravel: search and study pages, alerts with their matches and AI digest settings, AI digest reports, sample digests, teams (members, invitations and shared searches), account and plan, and administration of users, plans, roles and imports. Every page is styled with Tailwind CSS 4 utilities and works on phones: the menu and the search filters open as panels on small screens.
 
-Visitors see a public website: home (`/`), pricing (`/pricing`, read from the plans table), data sources (`/sources`: every registry studies can be imported from, with its licence and attribution), terms of use (`/terms`), privacy policy (`/privacy`) and cookie policy (`/cookies`), in every language. The legal documents have sections for the EU/EEA, the United Kingdom, Brazil, the United States, Canada, Japan, South Korea, mainland China, Taiwan and Spanish-speaking Latin America. They name the operator from the `LEGAL_*` settings (see `config/legal.php`) and show a draft notice until `LEGAL_DOCUMENTS_REVIEWED=true` records that a lawyer reviewed them. Registration requires accepting them; the accepted version (`legal.version`) and time are stored on the account. A cookie banner asks before any optional browser storage is used (today only the language remembered on the device), and a Global Privacy Control signal counts as a refusal. The Public Sans font is served by the app itself, so pages load nothing from third parties. The home page shows SVG illustrations, product previews drawn with synthetic data, AI-generated decorative images (`public/images/`) and screenshots of the app (`public/images/screenshots/`, refreshed with `E2E_BASE_URL=<QA server> node scripts/capture-screenshots.mjs` against a QA database seeded with synthetic data). Sections animate with AOS as they scroll into view, except when the visitor prefers reduced motion.
+Visitors see a public website: home (`/`), pricing (`/pricing`, read from the plans table), data sources (`/sources`: every registry studies can be imported from, with its licence and attribution), terms of use (`/terms`), privacy policy (`/privacy`) and cookie policy (`/cookies`), in every language. The legal documents have sections for the EU/EEA, the United Kingdom, Brazil, the United States, Canada, Japan, South Korea, mainland China, Taiwan and Spanish-speaking Latin America. They name the operator from the `LEGAL_*` settings (see `config/legal.php`) and show a draft notice until `LEGAL_DOCUMENTS_REVIEWED=true` records that a lawyer reviewed them. Registration requires accepting them; the accepted version (`legal.version`) and time are stored on the account. A cookie banner asks before any optional browser storage is used (the language and the light, dark or system color theme remembered on the device), and a Global Privacy Control signal counts as a refusal. The Public Sans font is served by the app itself, so pages load nothing from third parties. The home page shows SVG illustrations, product previews drawn with synthetic data, AI-generated decorative images (`public/images/`) and screenshots of the app (`public/images/screenshots/`, refreshed with `E2E_BASE_URL=<QA server> node scripts/capture-screenshots.mjs` against a QA database seeded with synthetic data). Sections animate with AOS as they scroll into view, except when the visitor prefers reduced motion.
 
 ### Languages
 
@@ -181,7 +181,7 @@ Versions installed on 2026-11-23. Constraints are in `composer.json` and `packag
 | Billing | Stripe through Laravel Cashier 16.11 |
 | HTTP client | Guzzle 8.6 (Laravel HTTP client) for the ClinicalTrials.gov API |
 | Email | Laravel Mail and notifications (`MAIL_MAILER`; SMTP to Mailpit in local development, whose inbox is at `http://localhost:8025`) |
-| Web app | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, AOS 2.3 (scroll animations), Public Sans (served from `public/fonts/`) |
+| Web app | Vue 3.5, Vue Router 5.5, Pinia 4.1, TypeScript 7.0, Tailwind CSS 4.3, Font Awesome 7.3 Free, flag-icons 7.6, AOS 2.3 (scroll animations), Public Sans (served from `public/fonts/`) |
 | Front-end build | Vite 8.3, `laravel-vite-plugin` 3.2, `@vitejs/plugin-vue` 6.0 |
 | PHP tests and quality | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (error pages) |
 | Front-end tests and quality | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (on `@typescript/typescript6` 6.0) |
@@ -209,7 +209,7 @@ docker-compose exec app php artisan db:seed
 docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 ```
 
-`.env.example` already has the database values used by `docker-compose.yml`. On start, the `app` container waits for MySQL, runs `composer install` if `vendor/` is missing, generates `APP_KEY` and `JWT_SECRET` when they are empty, and runs the migrations. The `queue` and `scheduler` containers run the queued jobs and the daily schedule, `redis` holds the cache, and the `node` container runs the Vite dev server.
+`.env.example` already has the database values used by `docker-compose.yml`. On start, the `app` container waits for MySQL, runs `composer install` when the `vendor` Docker volume is empty or `composer.lock` changed (PHP dependencies live in that volume instead of the bind mount, which keeps requests fast on Docker Desktop; `vendor/` on the host is not updated, so run `composer install` there too if your editor reads it), generates `APP_KEY` and `JWT_SECRET` when they are empty, and runs the migrations. The `queue` and `scheduler` containers run the queued jobs and the daily schedule, `redis` holds the cache, and the `node` container runs the Vite dev server.
 
 Open `http://localhost:8000` and log in with the seeded administrator, `admin@admin.com` / `password`. These credentials are for local development only. Every email the app sends (confirmation, password reset, alerts, digests, invitations) lands in the Mailpit inbox at `http://localhost:8025` instead of a real mailbox.
 
@@ -287,6 +287,7 @@ All routes are under `/api` and return JSON. Protected routes need `Authorizatio
 | `PUT` | `/account/locale` | token | Change the account language (`locale`: `en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/trials` | `view_clinical_trials` | Search, one result per study, each with its `registry`, `registry_url` and the `attribution` its terms require; filters below (including `source[]`, a registry key), `sort`, `page`, `per_page` (up to 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | Study with every related list, its normalized `identifiers`, and its other registrations (`also_registered_as`, or `duplicate_of` for a record shown under another one) |
+| `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | Any study by its registry key (e.g. `umin`) and its identifier there, with the same content as above. The web app uses it for records without an NCT number. |
 | `GET` `POST` | `/alerts` | `create_alerts`, confirmed email | List or create saved searches; `team_id` for a team's shared ones (owner creates, members list) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | owner; team members can read shared ones | Read, change or delete a saved search, including `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) and `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | owner, team members | Studies that matched |
