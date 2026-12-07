@@ -207,6 +207,7 @@ const messages: Messages = {
         updated: 'Atualizado',
     },
     study: {
+        createAlert: 'Criar um alerta para “{condition}”',
         translate: 'Traduzir para {language}',
         translating: 'Traduzindo…',
         machineTranslated: 'Tradução automática do texto do registro. Pode conter erros; o original é a referência.',

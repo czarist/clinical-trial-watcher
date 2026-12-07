@@ -207,6 +207,7 @@ const messages: Messages = {
         updated: '更新于',
     },
     study: {
+        createAlert: '为“{condition}”创建提醒',
         translate: '翻译为{language}',
         translating: '正在翻译…',
         machineTranslated: '登记文本的机器翻译，可能有误；请以原文为准。',

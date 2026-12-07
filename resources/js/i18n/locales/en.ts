@@ -209,6 +209,7 @@ const en = {
         updated: 'Updated',
     },
     study: {
+        createAlert: 'Create an alert for “{condition}”',
         translate: 'Translate to {language}',
         translating: 'Translating…',
         machineTranslated: 'Machine translation of the registry text. It may contain errors; the original is the reference.',

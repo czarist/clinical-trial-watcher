@@ -6,10 +6,12 @@ import { api, ApiError } from '@/api/client';
 import type { TrialDetail, TrialTranslation } from '@/api/types';
 import { formatDate, formatNumber, locale, LOCALES, t } from '@/i18n';
 import { phaseLabel, statusLabel, studyPath, studyTypeLabel } from '@/registry';
+import { useAuthStore } from '@/stores/auth';
 
 /** A ClinicalTrials.gov study by its NCT number, or any study by its registry and identifier there. */
 const props = defineProps<{ nctId?: string; source?: string; sourceId?: string }>();
 
+const auth = useAuthStore();
 const trial = ref<TrialDetail | null>(null);
 const error = ref<string | null>(null);
 
@@ -105,7 +107,12 @@ watch(locale, () => {
                 </p>
                 <h1 data-aos="fade-up">{{ text.briefTitle }}</h1>
                 <p v-if="text.officialTitle && trial.official_title !== trial.brief_title" class="muted">{{ text.officialTitle }}</p>
-                <div v-if="trial.translatable && !translation?.same_language" class="my-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-test="translation">
+                <div class="my-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                    <!-- A new alert for studies on this study's main condition (in the registry's words). -->
+                    <RouterLink v-if="auth.can('create_alerts') && trial.conditions.length > 0" class="button secondary" :to="{ path: '/alerts/new', query: { condition: trial.conditions[0] } }" data-test="create-alert">
+                        <i class="fas fa-bell mr-1.5" aria-hidden="true" />{{ t('study.createAlert', { condition: trial.conditions[0] }) }}
+                    </RouterLink>
+                    <div v-if="trial.translatable && !translation?.same_language" class="contents" data-test="translation">
                     <template v-if="translation">
                         <span class="muted"><i class="fas fa-language mr-1.5" aria-hidden="true" />{{ t('study.machineTranslated') }}</span>
                         <button type="button" class="cursor-pointer font-semibold text-mint-text underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint" :aria-pressed="showOriginal" @click="showOriginal = !showOriginal">{{ showOriginal ? t('study.showTranslation') : t('study.showOriginal') }}</button>
@@ -114,6 +121,7 @@ watch(locale, () => {
                         <i class="fas mr-1.5" :class="translating ? 'fa-circle-notch fa-spin' : 'fa-language'" aria-hidden="true" />{{ translating ? t('study.translating') : t('study.translate', { language: languageName }) }}
                     </button>
                     <span v-if="translationError" class="text-danger" role="alert">{{ translationError }}</span>
+                    </div>
                 </div>
                 <StatusTrack class="my-6 max-w-[520px]" :status="trial.overall_status" />
                 <p class="notice warning">{{ t('app.disclaimer') }}</p>

@@ -207,6 +207,7 @@ const messages: Messages = {
         updated: '업데이트',
     },
     study: {
+        createAlert: '“{condition}” 알림 만들기',
         translate: '{language}(으)로 번역',
         translating: '번역 중…',
         machineTranslated: '등록 텍스트의 기계 번역입니다. 오류가 있을 수 있으니 원문을 기준으로 하세요.',

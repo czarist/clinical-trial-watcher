@@ -1,7 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrialDetail, TrialTranslation } from '@/api/types';
 import { setLocale } from '@/i18n';
+import { useAuthStore } from '@/stores/auth';
+import type { User } from '@/api/types';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -65,7 +68,7 @@ async function render(trial: TrialDetail, stored: TrialTranslation | null) {
     });
     const wrapper = mount(StudyPage, {
         props: { source: trial.source, sourceId: trial.source_id },
-        global: { stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, StatusTrack: true, RegistryBadge: true } },
+        global: { stubs: { RouterLink: { props: ['to'], template: `<a :href="typeof to === 'string' ? to : JSON.stringify(to)"><slot /></a>` }, StatusTrack: true, RegistryBadge: true } },
     });
     await flushPromises();
 
@@ -76,6 +79,7 @@ describe('StudyPage translation', () => {
     beforeEach(async () => {
         get.mockReset();
         post.mockReset();
+        setActivePinia(createPinia());
         await setLocale('pt_BR');
     });
 
@@ -122,5 +126,29 @@ describe('StudyPage translation', () => {
 
         expect(wrapper.find('[data-test="translation"]').exists()).toBe(false);
         expect(get).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('StudyPage alert', () => {
+    beforeEach(async () => {
+        get.mockReset();
+        setActivePinia(createPinia());
+        await setLocale('pt_BR');
+    });
+
+    it("offers an alert for the study's main condition to readers who can create alerts", async () => {
+        useAuthStore().user = { permissions: ['create_alerts'] } as unknown as User;
+        const wrapper = await render(study({ conditions: ['Thrombose', 'Embolie'] }), null);
+
+        const link = wrapper.find('[data-test="create-alert"]');
+        expect(link.text()).toContain('Thrombose');
+        expect(JSON.parse(link.attributes('href') ?? '{}')).toEqual({ path: '/alerts/new', query: { condition: 'Thrombose' } });
+    });
+
+    it('offers no alert without the permission or without a condition', async () => {
+        expect((await render(study(), null)).find('[data-test="create-alert"]').exists()).toBe(false);
+
+        useAuthStore().user = { permissions: ['create_alerts'] } as unknown as User;
+        expect((await render(study({ conditions: [] }), null)).find('[data-test="create-alert"]').exists()).toBe(false);
     });
 });

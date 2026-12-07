@@ -207,6 +207,7 @@ const messages: Messages = {
         updated: '更新日',
     },
     study: {
+        createAlert: '「{condition}」のアラートを作成',
         translate: '{language}に翻訳',
         translating: '翻訳しています…',
         machineTranslated: '登録テキストの機械翻訳です。誤りを含む可能性があります。原文を基準にしてください。',
