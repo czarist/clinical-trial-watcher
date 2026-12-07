@@ -129,7 +129,7 @@ test('visitors see the website, pricing, data sources and legal documents', asyn
     await page.goto('/');
     await expect(page.locator('h1')).toHaveText('Know when the clinical trials you follow change.');
     // Every picture is served by the app itself and actually loads.
-    for (const src of ['/images/hero-network.webp', '/images/alerts-cards.webp', '/images/screenshots/search.jpg', '/images/screenshots/study.jpg', '/images/screenshots/digest.jpg']) {
+    for (const src of ['/images/hero-network.webp', '/images/screenshots/search.jpg', '/images/screenshots/study.jpg', '/images/screenshots/digest.jpg']) {
         const image = page.locator(`img[src="${src}"]`);
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);

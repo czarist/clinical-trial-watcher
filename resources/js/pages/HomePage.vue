@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { api } from '@/api/client';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { PublicRegistry } from '@/api/types';
+import AlertsIllustration from '@/components/AlertsIllustration.vue';
 import PreviewAlertEmail from '@/components/PreviewAlertEmail.vue';
 import PreviewSearch from '@/components/PreviewSearch.vue';
+import RegistryBadge from '@/components/RegistryBadge.vue';
 import SiteIllustration from '@/components/SiteIllustration.vue';
 import { t, type MessageKey } from '@/i18n';
+import { startParallax } from '@/motion';
+import { loadRegistries } from '@/registries';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
 const registries = ref<PublicRegistry[]>([]);
+const hero = ref<HTMLElement | null>(null);
+let stopParallax = (): void => undefined;
 
 onMounted(async () => {
+    if (hero.value) stopParallax = startParallax(hero.value);
     try {
-        registries.value = (await api.get<{ data: PublicRegistry[] }>('/registries')).data;
+        registries.value = await loadRegistries();
     } catch {
         // The page reads well without the list; the sources page reports the error.
     }
 });
+onBeforeUnmount(() => stopParallax());
 
 const steps: { icon: string; art: 'search' | 'alert' | 'changes'; title: MessageKey; text: MessageKey }[] = [
     { icon: 'fa-magnifying-glass', art: 'search', title: 'site.home.steps.search.title', text: 'site.home.steps.search.text' },
@@ -41,11 +48,15 @@ const screens: { src: string; caption: MessageKey }[] = [
 
 <template>
     <div class="overflow-x-clip">
-        <section class="relative isolate overflow-hidden bg-ink text-white">
+        <section ref="hero" class="relative isolate overflow-hidden bg-ink text-white">
             <!-- Decorative AI-generated background; the text stays readable over its empty left half. -->
-            <img src="/images/hero-network.webp" alt="" width="1280" height="720" class="absolute inset-0 -z-10 h-full w-full object-cover object-right opacity-60 md:opacity-100" fetchpriority="high" />
+            <img src="/images/hero-network.webp" alt="" width="1280" height="720" class="absolute inset-x-0 -top-[15%] -z-10 h-[115%] w-full object-cover object-right opacity-60 will-change-transform md:opacity-100" data-parallax="0.35" fetchpriority="high" />
             <div class="absolute inset-0 -z-10 bg-linear-to-r from-ink via-ink/85 to-ink/10" aria-hidden="true" />
-            <div class="mx-auto max-w-[1180px] px-4 py-16 md:py-28">
+            <!-- The picture fades out before the edge, which ends in a soft mint line and glow. -->
+            <div class="absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-ink to-transparent" aria-hidden="true" />
+            <div class="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-mint/70 to-transparent" aria-hidden="true" />
+            <div class="pointer-events-none absolute inset-x-0 -bottom-6 mx-auto h-12 max-w-3xl rounded-full bg-mint/15 blur-2xl" aria-hidden="true" />
+            <div class="mx-auto max-w-[1180px] px-4 py-16 md:py-28" data-parallax="-0.08">
                 <p class="mb-3 text-sm font-semibold tracking-wide text-mint uppercase" data-aos="fade-up">{{ t('site.home.eyebrow') }}</p>
                 <h1 class="max-w-[20ch] text-4xl leading-tight md:text-5xl" data-aos="fade-up" data-aos-delay="80">{{ t('site.home.title') }}</h1>
                 <p class="mt-4 max-w-[62ch] text-lg text-[#c9d4e6]" data-aos="fade-up" data-aos-delay="160">{{ t('site.home.lede') }}</p>
@@ -92,7 +103,7 @@ const screens: { src: string; caption: MessageKey }[] = [
                     <h2 id="alerts-title"><i class="fas fa-bell mr-2 text-mint-text" aria-hidden="true" />{{ t('site.home.alertsTitle') }}</h2>
                     <p class="text-lg text-muted">{{ t('site.home.alertsText') }}</p>
                 </div>
-                <img src="/images/alerts-cards.webp" alt="" width="1280" height="720" loading="lazy" class="w-full rounded-panel" data-aos="zoom-in" />
+                <AlertsIllustration data-aos="zoom-in" />
             </section>
 
             <section class="mt-16" aria-labelledby="features-title">
@@ -126,8 +137,8 @@ const screens: { src: string; caption: MessageKey }[] = [
                 <h2 id="sources-title" data-aos="fade-up"><i class="fas fa-building-columns mr-2 text-mint-text" aria-hidden="true" />{{ t('site.home.sourcesTitle') }}</h2>
                 <p data-aos="fade-up">{{ t('site.home.sourcesText') }}</p>
                 <ul v-if="registries.length" class="my-4 flex list-none flex-wrap gap-2 p-0">
-                    <li v-for="(registry, index) in registries" :key="registry.key" class="rounded-full border border-line bg-surface px-3 py-1 text-sm" data-aos="zoom-in" :data-aos-delay="Math.min(index * 40, 400)">
-                        <i class="fas fa-database mr-1.5 text-xs text-mint-text" aria-hidden="true" />{{ registry.name }}
+                    <li v-for="(registry, index) in registries" :key="registry.key" class="rounded-full border border-line bg-surface px-3 py-1.5 text-sm shadow-[0_1px_2px_rgb(11_20_39/0.05)]" data-aos="zoom-in" :data-aos-delay="Math.min(index * 40, 400)">
+                        <RegistryBadge :source="registry.key" :name="registry.name" />
                     </li>
                 </ul>
                 <RouterLink to="/sources">{{ t('site.home.sourcesLink') }} <i class="fas fa-arrow-right text-xs" aria-hidden="true" /></RouterLink>
