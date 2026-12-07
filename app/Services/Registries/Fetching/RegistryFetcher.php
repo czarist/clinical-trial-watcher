@@ -80,15 +80,17 @@ final class RegistryFetcher
      * @param  array<string, string>  $headers
      * @param  array<string, string>  $secretQuery  query parameters sent but never stored or logged (API keys
      *                                              of registries that take them in the query string)
+     * @param  (\Closure(string): bool)|null  $isComplete  for downloads sent without Content-Length: false for a body
+     *                                                     that ended early, which is retried and never stored
      *
      * @throws RegistryAccessRefused when the request must not be made
      * @throws RegistryRequestFailed when the registry cannot be read after the allowed retries
      */
-    public function get(RegistrySource $source, string $url, array $query = [], array $headers = [], array $secretQuery = []): FetchedDocument
+    public function get(RegistrySource $source, string $url, array $query = [], array $headers = [], array $secretQuery = [], ?\Closure $isComplete = null): FetchedDocument
     {
         return $this->rememberResponse(
             $source->key(),
-            $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery),
+            $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery, $isComplete),
         );
     }
 
@@ -104,7 +106,7 @@ final class RegistryFetcher
      */
     public function post(RegistrySource $source, string $url, array $payload, array $headers = []): FetchedDocument
     {
-        return $this->rememberResponse($source->key(), $this->request($source, $url, $payload, $headers, []));
+        return $this->rememberResponse($source->key(), $this->request($source, $url, $payload, $headers, [], null));
     }
 
     /** @return array{status_code: ?int, content_type: ?string}|null */
@@ -145,8 +147,9 @@ final class RegistryFetcher
      * @param  array<string, mixed>|null  $payload  JSON body of a POST, or null for a GET
      * @param  array<string, string>  $headers
      * @param  array<string, string>  $secretQuery
+     * @param  (\Closure(string): bool)|null  $isComplete
      */
-    private function request(RegistrySource $source, string $url, ?array $payload, array $headers, array $secretQuery): FetchedDocument
+    private function request(RegistrySource $source, string $url, ?array $payload, array $headers, array $secretQuery, ?\Closure $isComplete): FetchedDocument
     {
         $storeKey = $payload === null ? $url : $url.'#'.hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
         $stored = $this->persistResponses ? $this->store->find($source->key(), $storeKey) : null;
@@ -182,16 +185,22 @@ final class RegistryFetcher
         return $this->exclusively(
             $source->key(),
             $timeout,
-            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval, $timeout),
+            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval, $timeout, $isComplete),
         );
     }
 
     /**
      * @param  array<string, mixed>|null  $payload
      * @param  array<string, string>  $headers
+     * @param  (\Closure(string): bool)|null  $isComplete
      */
-    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval, int $timeout): FetchedDocument
+    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval, int $timeout, ?\Closure $isComplete): FetchedDocument
     {
+        // A stored copy that ended early (kept before the check existed) must not answer a 304.
+        if ($stored !== null && $isComplete !== null && ! $isComplete((string) $this->store->body($stored))) {
+            $stored = null;
+        }
+
         $conditional = $payload !== null ? [] : array_filter([
             'If-None-Match' => $stored?->etag,
             'If-Modified-Since' => $stored?->last_modified,
@@ -246,9 +255,13 @@ final class RegistryFetcher
                 throw RegistryRequestFailed::fromStatus($response->status());
             }
 
-            if (self::isCutShort($response)) {
+            $endedEarly = $isComplete !== null && ! $isComplete($response->body());
+
+            if (self::isCutShort($response) || $endedEarly) {
                 if ($attempt >= $this->retry['times']) {
-                    throw RegistryRequestFailed::cutShort(strlen($response->body()), (int) $response->header('Content-Length'));
+                    throw $endedEarly
+                        ? RegistryRequestFailed::endedEarly(strlen($response->body()))
+                        : RegistryRequestFailed::cutShort(strlen($response->body()), (int) $response->header('Content-Length'));
                 }
 
                 $this->backoff($attempt, null);

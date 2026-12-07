@@ -26,6 +26,11 @@ final class RegistryRequestFailed extends RuntimeException
         return new self("The registry download ended after {$received} of {$declared} bytes, after the allowed retries.");
     }
 
+    public static function endedEarly(int $received): self
+    {
+        return new self("The registry download ended early, after {$received} bytes, on every allowed attempt.");
+    }
+
     public static function notCached(string $url): self
     {
         return new self("No stored copy of {$url} to read again; run the import without --from-cache.");

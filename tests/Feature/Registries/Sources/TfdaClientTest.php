@@ -7,13 +7,16 @@ namespace Tests\Feature\Registries\Sources;
 use App\Enums\ImportRunStatus;
 use App\Exceptions\RegistryRequestFailed;
 use App\Models\ClinicalTrials\ClinicalTrial;
+use App\Models\RegistryPage;
 use App\Services\ClinicalTrials\Import\ClinicalTrialImporter;
 use App\Services\ClinicalTrials\Import\ImportOptions;
 use App\Services\Registries\ClinicalTrialsGovSource;
+use App\Services\Registries\Fetching\RawPageStore;
 use App\Services\Registries\SourceRegistry;
 use App\Services\Registries\Sources\Tfda\TfdaClient;
 use App\Services\Registries\Sources\Tfda\TfdaSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
@@ -98,6 +101,63 @@ final class TfdaClientTest extends TestCase
 
         $this->expectException(RegistryRequestFailed::class);
         $this->client()->fetchPage(100);
+    }
+
+    public function test_a_download_that_stops_early_is_retried_and_not_stored(): void
+    {
+        // The export is sent without Content-Length, so only the missing end of the ZIP shows it.
+        $zip = self::fixture('export_205.zip');
+        Http::fake([
+            'data.fda.gov.tw/robots.txt' => Http::response('', 404),
+            'data.fda.gov.tw/data/opendata/export/205/csv' => Http::sequence()
+                ->push(substr($zip, 0, intdiv(strlen($zip), 2)), 200, ['Content-Type' => 'application/zip', 'ETag' => '"cut"'])
+                ->push($zip, 200, ['Content-Type' => 'application/zip', 'ETag' => '"full"']),
+        ]);
+
+        $this->assertCount(6, $this->client()->fetchPage(100)->studies);
+        $this->assertSame('"full"', RegistryPage::query()->where('source', TfdaSource::KEY)->sole()->etag);
+    }
+
+    public function test_a_download_that_always_stops_early_fails_after_the_retries(): void
+    {
+        $zip = self::fixture('export_205.zip');
+        $this->fakeExport(substr($zip, 0, intdiv(strlen($zip), 2)));
+
+        try {
+            $this->client()->fetchPage(100);
+            $this->fail('A truncated export was accepted.');
+        } catch (RegistryRequestFailed $exception) {
+            $this->assertStringContainsString('ended early', $exception->getMessage());
+        }
+
+        Http::assertSentCount(1 + 3);
+        $this->assertSame(0, RegistryPage::query()->count());
+    }
+
+    public function test_a_stored_copy_that_stopped_early_is_not_revalidated(): void
+    {
+        $zip = self::fixture('export_205.zip');
+        $this->app->make(RawPageStore::class)->put(TfdaSource::KEY, TfdaClient::DEFAULT_URL, substr($zip, 0, 100), [
+            'status' => 200, 'etag' => '"cut"', 'last_modified' => null, 'content_type' => 'application/zip',
+        ]);
+        Http::fake([
+            'data.fda.gov.tw/robots.txt' => Http::response('', 404),
+            'data.fda.gov.tw/data/opendata/export/205/csv' => fn (Request $request) => $request->hasHeader('If-None-Match')
+                ? Http::response('', 304)
+                : Http::response($zip, 200, ['Content-Type' => 'application/zip']),
+        ]);
+
+        $this->assertCount(6, $this->client()->fetchPage(100)->studies);
+        Http::assertNotSent(fn (Request $request): bool => $request->hasHeader('If-None-Match'));
+    }
+
+    public function test_only_a_body_ending_with_the_zip_directory_counts_as_complete(): void
+    {
+        $zip = self::fixture('export_205.zip');
+
+        $this->assertTrue(TfdaClient::endsAsZip($zip));
+        $this->assertFalse(TfdaClient::endsAsZip(substr($zip, 0, -10)));
+        $this->assertFalse(TfdaClient::endsAsZip('<html></html>'));
     }
 
     public function test_a_response_that_is_not_a_zip_fails(): void

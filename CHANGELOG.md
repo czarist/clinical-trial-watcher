@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - TFDA allows 300 seconds per request: its trials ZIP timed out after 60 seconds from GitHub's runners and failed the scheduled registry health run of 2026-12-07.
+- A TFDA download that stops early is fetched again and never stored. The export has no Content-Length, so the 12:17 UTC health run of 2026-12-07 parsed a truncated ZIP (ZipArchive error 35) without retrying it. A download now counts as complete only when the ZIP ends with its end-of-central-directory record (`RegistryFetcher::get(..., isComplete:)`), and a stored copy that fails the check is not used for a conditional request.
 
 ### Documentation
 

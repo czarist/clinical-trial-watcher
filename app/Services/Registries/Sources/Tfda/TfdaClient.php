@@ -160,6 +160,30 @@ final class TfdaClient implements StudyRegistryClient
     }
 
     /**
+     * Whether the body ends with a ZIP end-of-central-directory record (22 bytes plus a comment
+     * of at most 64 KiB): a download that stopped early does not. The fetcher retries such a
+     * body instead of storing it; extractCsv() still checks each entry's size and CRC.
+     */
+    public static function endsAsZip(string $body): bool
+    {
+        if (! str_starts_with($body, "PK\x03\x04")) {
+            return false;
+        }
+
+        $tail = substr($body, -(22 + 0xFFFF));
+        $record = strrpos($tail, "PK\x05\x06");
+
+        if ($record === false || strlen($tail) < $record + 22) {
+            return false;
+        }
+
+        // The record ends the file: its last field is the length of the comment that follows it.
+        $comment = unpack('v', $tail, $record + 20);
+
+        return $comment !== false && $record + 22 + $comment[1] === strlen($tail);
+    }
+
+    /**
      * Header labels of the CSV, without the byte order mark.
      *
      * @return list<string>
@@ -192,7 +216,7 @@ final class TfdaClient implements StudyRegistryClient
         $this->forget();
 
         $url = (string) config('registries.options.tfda.url', self::DEFAULT_URL);
-        $document = $this->fetcher->get($this->source, $url);
+        $document = $this->fetcher->get($this->source, $url, isComplete: self::endsAsZip(...));
 
         if (! str_starts_with($document->body, "PK\x03\x04")) {
             throw RegistryRequestFailed::invalidPayload();
