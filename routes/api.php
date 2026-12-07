@@ -65,6 +65,7 @@ Route::middleware('auth:api')->group(function () use ($permission): void {
         Route::patch('alerts/{alert}', [AlertController::class, 'update']);
         Route::delete('alerts/{alert}', [AlertController::class, 'destroy'])->can('delete', 'alert');
         Route::get('alerts/{alert}/matches', [AlertController::class, 'matches'])->can('view', 'alert');
+        Route::post('alerts/{alert}/digests', [DigestController::class, 'request'])->can('view', 'alert')->middleware('throttle:digest-requests');
     });
 
     Route::middleware('verified')->group(function (): void {

@@ -59,16 +59,7 @@ final readonly class DigestGenerator
         }
 
         try {
-            $digest = Digest::query()->firstOrCreate(['identity' => $identity], [
-                'alert_id' => $alert->id,
-                'user_id' => $alert->team_id === null ? $alert->user_id : null,
-                'team_id' => $alert->team_id,
-                'frequency' => $alert->ai_digest_frequency,
-                'language' => $alert->ai_digest_language,
-                'period_start' => $start,
-                'period_end' => $end,
-                'status' => DigestStatus::Pending,
-            ]);
+            $digest = $this->edition($alert, $start, $end);
 
             if ($digest->status === DigestStatus::Pending) {
                 $this->builder->build($digest, $alert);
@@ -84,7 +75,25 @@ final readonly class DigestGenerator
         }
     }
 
-    private function isEntitled(Alert $alert): bool
+    /**
+     * The alert's edition for the window, created as pending when it does not exist yet.
+     * Its identity is stable, so asking again returns the same row.
+     */
+    public function edition(Alert $alert, CarbonImmutable $start, CarbonImmutable $end): Digest
+    {
+        return Digest::query()->firstOrCreate(['identity' => self::identity($alert, $start, $end)], [
+            'alert_id' => $alert->id,
+            'user_id' => $alert->team_id === null ? $alert->user_id : null,
+            'team_id' => $alert->team_id,
+            'frequency' => $alert->ai_digest_frequency,
+            'language' => $alert->ai_digest_language,
+            'period_start' => $start,
+            'period_end' => $end,
+            'status' => DigestStatus::Pending,
+        ]);
+    }
+
+    public function isEntitled(Alert $alert): bool
     {
         if ($alert->team !== null) {
             return $this->entitlements->teamIsActive($alert->team);

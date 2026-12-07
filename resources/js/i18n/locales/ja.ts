@@ -254,6 +254,17 @@ const messages: Messages = {
         daily: '毎日',
         weekly: '毎週',
         off: 'オフ',
+        requestDigest: 'AI ダイジェストを作成',
+        requestingDigest: '依頼中…',
+        digestPending: '直近の{period}の AI ダイジェストを作成しています。ここに表示され、メールでも届きます。',
+        openDigest: 'AI ダイジェストを開く',
+        digestEmpty: '直近の{period}に要約する変更はありません。',
+        digestSlow: 'まだ作成中です。数分後にダイジェストとメールで確認できます。',
+        digestFailed: 'AI ダイジェストを依頼できませんでした。',
+        digestPeriod: {
+            daily: '1日',
+            weekly: '1週間',
+        },
     },
     alertEditor: {
         backToTeam: 'チームに戻る',

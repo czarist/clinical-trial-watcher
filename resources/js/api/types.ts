@@ -289,6 +289,7 @@ export interface Digest {
     alert_id: number;
     team_id: number | null;
     name: string | null;
+    status: 'pending' | 'generated' | 'empty' | 'skipped';
     frequency: DigestFrequency;
     language: DigestLanguage;
     period_start: string;

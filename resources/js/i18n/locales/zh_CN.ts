@@ -254,6 +254,17 @@ const messages: Messages = {
         daily: '每日',
         weekly: '每周',
         off: '关闭',
+        requestDigest: '获取 AI 摘要',
+        requestingDigest: '正在请求…',
+        digestPending: '正在生成最近一{period}的 AI 摘要，完成后会显示在这里并发送到您的邮箱。',
+        openDigest: '打开 AI 摘要',
+        digestEmpty: '最近一{period}没有需要总结的变更。',
+        digestSlow: '仍在生成中，几分钟后可在摘要和邮箱中查看。',
+        digestFailed: '无法请求 AI 摘要。',
+        digestPeriod: {
+            daily: '天',
+            weekly: '周',
+        },
     },
     alertEditor: {
         backToTeam: '返回团队',

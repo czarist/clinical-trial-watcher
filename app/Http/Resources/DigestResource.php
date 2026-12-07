@@ -27,6 +27,7 @@ final class DigestResource extends JsonResource
             'alert_id' => $this->alert_id,
             'team_id' => $this->team_id,
             'name' => $this->content['name'] ?? null,
+            'status' => $this->status->value,
             'frequency' => $this->frequency->value,
             'language' => $this->language->value,
             'period_start' => $this->period_start->toDateString(),

@@ -24,6 +24,10 @@ return [
         'team_workspace' => 'El espacio de trabajo de este equipo necesita una suscripción Team AI activa a nombre del propietario del equipo.',
     ],
 
+    'digests' => [
+        'ai_off' => 'Active el resumen con IA en la configuración de esta alerta, y compruebe que la alerta esté activa, antes de pedir un resumen.',
+    ],
+
     'team' => [
         'already_owns_team' => 'Ya es propietario de un equipo. Una suscripción Team AI cubre un equipo.',
         'already_member' => 'Esta persona ya es miembro del equipo.',

@@ -8,11 +8,14 @@ use App\Enums\DigestStatus;
 use App\Exceptions\PaidFeatureRequired;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DigestResource;
+use App\Models\Alert;
 use App\Models\Digest;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Billing\Entitlements;
+use App\Services\Digests\DigestRequester;
 use App\Services\Digests\DigestSamples;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -48,6 +51,19 @@ final class DigestController extends Controller
         }
 
         return DigestResource::collection($query->latest('period_end')->latest('id')->paginate(20));
+    }
+
+    /**
+     * Asks for the alert's AI digest of its last full day or week: 202 while it is generated
+     * on the queue, 200 when that edition already exists. It is shown here and emailed.
+     */
+    public function request(Alert $alert, DigestRequester $requester): JsonResponse
+    {
+        $digest = $requester->request($alert, CarbonImmutable::now());
+
+        return (new DigestResource($digest))
+            ->response()
+            ->setStatusCode($digest->status === DigestStatus::Pending ? 202 : 200);
     }
 
     public function show(Digest $digest): DigestResource

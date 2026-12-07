@@ -24,6 +24,10 @@ return [
         'team_workspace' => '此团队的工作区需要团队所有者持有有效的 Team AI 订阅。',
     ],
 
+    'digests' => [
+        'ai_off' => '请先在此提醒的设置中开启 AI 摘要，并确认提醒处于启用状态，然后再请求摘要。',
+    ],
+
     'team' => [
         'already_owns_team' => '您已拥有一个团队。一个 Team AI 订阅只涵盖一个团队。',
         'already_member' => '此人已是团队成员。',

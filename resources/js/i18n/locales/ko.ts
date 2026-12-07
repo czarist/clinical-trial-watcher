@@ -254,6 +254,17 @@ const messages: Messages = {
         daily: '매일',
         weekly: '매주',
         off: '끔',
+        requestDigest: 'AI 다이제스트 받기',
+        requestingDigest: '요청 중…',
+        digestPending: '지난 {period}의 AI 다이제스트를 만드는 중입니다. 여기와 이메일에 표시됩니다.',
+        openDigest: 'AI 다이제스트 열기',
+        digestEmpty: '지난 {period}에 요약할 변경 사항이 없습니다.',
+        digestSlow: '아직 만드는 중입니다. 몇 분 후 다이제스트와 이메일에서 확인할 수 있습니다.',
+        digestFailed: 'AI 다이제스트를 요청할 수 없습니다.',
+        digestPeriod: {
+            daily: '하루',
+            weekly: '한 주',
+        },
     },
     alertEditor: {
         backToTeam: '팀으로 돌아가기',

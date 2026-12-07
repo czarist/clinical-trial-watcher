@@ -24,6 +24,10 @@ return [
         'team_workspace' => 'O espaço de trabalho desta equipe precisa de uma assinatura ativa do Team AI em nome do dono da equipe.',
     ],
 
+    'digests' => [
+        'ai_off' => 'Ative o resumo com IA nas configurações deste alerta, e confira se o alerta está ativo, antes de pedir um resumo.',
+    ],
+
     'team' => [
         'already_owns_team' => 'Você já é dono de uma equipe. Uma assinatura do Team AI cobre uma equipe.',
         'already_member' => 'Esta pessoa já é membro da equipe.',

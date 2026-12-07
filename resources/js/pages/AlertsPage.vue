@@ -1,11 +1,83 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { api, ApiError } from '@/api/client';
-import type { Alert, Paginated } from '@/api/types';
+import type { Alert, Digest, Paginated } from '@/api/types';
 import { formatDate, t } from '@/i18n';
 
 const alerts = ref<Paginated<Alert> | null>(null);
 const error = ref<string | null>(null);
+
+/** Polling for an AI digest the user asked for: every 3 s, for at most 2 minutes. */
+const POLL_MS = 3000;
+const MAX_POLLS = 40;
+
+type DigestRequest =
+    | { state: 'requesting' }
+    | { state: 'pending' | 'slow' | 'empty'; digest: Digest }
+    | { state: 'ready'; digest: Digest }
+    | { state: 'failed'; message: string };
+
+const requests = reactive<Record<number, DigestRequest>>({});
+const timers = new Set<ReturnType<typeof setTimeout>>();
+
+function canRequestDigest(alert: Alert): boolean {
+    return Boolean(alerts.value?.meta.ai_digests_available && alert.is_active && alert.ai_digest.enabled);
+}
+
+function settle(alertId: number, digest: Digest, polls = 0): void {
+    if (digest.status === 'generated') {
+        requests[alertId] = { state: 'ready', digest };
+    } else if (digest.status === 'pending') {
+        requests[alertId] = { state: polls >= MAX_POLLS ? 'slow' : 'pending', digest };
+        if (polls < MAX_POLLS) {
+            const timer = setTimeout(async () => {
+                timers.delete(timer);
+                try {
+                    const { data } = await api.get<{ data: Digest }>(`/digests/${digest.id}`);
+                    settle(alertId, data, polls + 1);
+                } catch {
+                    requests[alertId] = { state: 'slow', digest };
+                }
+            }, POLL_MS);
+            timers.add(timer);
+        }
+    } else {
+        requests[alertId] = { state: 'empty', digest };
+    }
+}
+
+async function requestDigest(alert: Alert): Promise<void> {
+    requests[alert.id] = { state: 'requesting' };
+    try {
+        const { data } = await api.post<{ data: Digest }>(`/alerts/${alert.id}/digests`);
+        settle(alert.id, data);
+    } catch (exception) {
+        requests[alert.id] = { state: 'failed', message: exception instanceof ApiError ? exception.message : t('alerts.digestFailed') };
+    }
+}
+
+// The status line under the button: a message, or the link to the finished digest.
+function digestMessage(alert: Alert): string {
+    const request = requests[alert.id];
+    const period = t(`alerts.digestPeriod.${alert.ai_digest.frequency}`);
+    switch (request?.state) {
+        case 'pending': return t('alerts.digestPending', { period });
+        case 'slow': return t('alerts.digestSlow');
+        case 'empty': return t('alerts.digestEmpty', { period });
+        case 'failed': return request.message;
+        default: return '';
+    }
+}
+
+function readyDigest(alert: Alert): Digest | null {
+    const request = requests[alert.id];
+    return request?.state === 'ready' ? request.digest : null;
+}
+
+onBeforeUnmount(() => {
+    timers.forEach((timer) => clearTimeout(timer));
+    timers.clear();
+});
 
 
 function describe(alert: Alert): string {
@@ -53,6 +125,20 @@ onMounted(async () => {
                         <dt class="text-muted">{{ t('alerts.lastEmail') }}</dt><dd class="m-0">{{ formatDate(alert.last_notified_at) }}</dd>
                         <dt class="text-muted">{{ t('alerts.aiDigest') }}</dt><dd class="m-0">{{ alert.ai_digest.enabled ? t(`alerts.${alert.ai_digest.frequency}`) : t('alerts.off') }}</dd>
                     </dl>
+                    <div v-if="canRequestDigest(alert)" class="md:col-span-2" data-test="digest-request">
+                        <button
+                            type="button"
+                            class="button"
+                            :disabled="requests[alert.id]?.state === 'requesting' || requests[alert.id]?.state === 'pending'"
+                            @click="requestDigest(alert)"
+                        >
+                            {{ requests[alert.id]?.state === 'requesting' ? t('alerts.requestingDigest') : t('alerts.requestDigest') }}
+                        </button>
+                        <p v-if="requests[alert.id]" class="mt-2 text-sm" role="status" aria-live="polite">
+                            <RouterLink v-if="readyDigest(alert)" :to="`/digests/${readyDigest(alert)?.id}`">{{ t('alerts.openDigest') }}</RouterLink>
+                            <span v-else :class="{ 'text-danger': requests[alert.id]?.state === 'failed' }">{{ digestMessage(alert) }}</span>
+                        </p>
+                    </div>
                 </li>
             </ul>
         </template>

@@ -256,6 +256,17 @@ const en = {
         daily: 'Daily',
         weekly: 'Weekly',
         off: 'Off',
+        requestDigest: 'Get AI digest',
+        requestingDigest: 'Asking…',
+        digestPending: 'Generating the AI digest of the last {period}. It will appear here and in your email.',
+        openDigest: 'Open the AI digest',
+        digestEmpty: 'No changes to summarize in the last {period}.',
+        digestSlow: 'Still generating. It will be in Digests and your email in a few minutes.',
+        digestFailed: 'Could not ask for the AI digest.',
+        digestPeriod: {
+            daily: 'day',
+            weekly: 'week',
+        },
     },
     alertEditor: {
         backToTeam: 'Back to the team',

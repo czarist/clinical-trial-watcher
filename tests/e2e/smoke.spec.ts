@@ -287,3 +287,39 @@ test('saved search can be created, edited and deleted', async ({ page }) => {
     await expect(page).toHaveURL(/\/alerts$/);
     await expect(page.getByRole('link', { name: 'Quality Gate Alert', exact: true })).toHaveCount(0);
 });
+
+test('an AI digest is generated only when asked for, and asking again reuses it', async ({ page }) => {
+    await loginAsAdmin(page);
+    await openAuthenticated(page, '/alerts/new?sponsor=Quality%20Gate%20Test%20Sponsor');
+    // A unique name keeps the test independent of alerts left by an interrupted run.
+    const name = `Quality Gate Digest Alert ${Date.now()}`;
+    await page.locator('#name').fill(name);
+    await page.getByLabel('Send an AI digest that explains what changed and why it matches').check();
+    const created = page.waitForResponse(alertDetail);
+    await submit(page, page.getByRole('button', { name: 'Create alert', exact: true }), 'POST', '/api/alerts', 201);
+    expect((await created).ok()).toBeTruthy();
+    const alertPath = new URL(page.url()).pathname;
+
+    await openAuthenticated(page, '/alerts');
+    const item = page.getByRole('listitem').filter({ hasText: name });
+    const button = item.getByRole('button', { name: 'Get AI digest', exact: true });
+
+    // Nothing is generated before the button is pressed.
+    await expect(item.getByRole('status')).toHaveCount(0);
+    const first = page.waitForResponse((response) => response.request().method() === 'POST' && /^\/api\/alerts\/\d+\/digests$/.test(new URL(response.url()).pathname));
+    await button.click();
+    const firstResponse = await first;
+    expect([200, 202]).toContain(firstResponse.status());
+    const digestId = (await firstResponse.json()).data.id;
+    await expect(item.getByRole('status')).not.toBeEmpty();
+
+    // A second request for the same window returns the same edition.
+    const again = await page.evaluate(async (path) => {
+        const response = await fetch(`/api${path}/digests`, { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${localStorage.getItem('ctw.token')}` } });
+        return (await response.json()).data.id;
+    }, alertPath);
+    expect(again).toBe(digestId);
+
+    await openAuthenticated(page, alertPath);
+    await submit(page, page.getByRole('button', { name: 'Delete alert', exact: true }), 'DELETE', /^\/api\/alerts\/\d+$/, 204);
+});

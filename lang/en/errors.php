@@ -24,6 +24,10 @@ return [
         'team_workspace' => "This team's workspace needs an active Team AI subscription held by the team owner.",
     ],
 
+    'digests' => [
+        'ai_off' => 'Turn on the AI digest in the settings of this alert, and make sure the alert is active, before asking for a digest.',
+    ],
+
     'team' => [
         'already_owns_team' => 'You already own a team. A Team AI subscription covers one team.',
         'already_member' => 'This person is already a member of the team.',

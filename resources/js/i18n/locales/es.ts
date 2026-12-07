@@ -254,6 +254,17 @@ const messages: Messages = {
         daily: 'Diario',
         weekly: 'Semanal',
         off: 'Desactivado',
+        requestDigest: 'Obtener resumen con IA',
+        requestingDigest: 'Pidiendo…',
+        digestPending: 'Generando el resumen con IA del último {period}. Aparecerá aquí y en su correo.',
+        openDigest: 'Abrir el resumen con IA',
+        digestEmpty: 'No hay cambios que resumir en el último {period}.',
+        digestSlow: 'Todavía se está generando. En unos minutos estará en Resúmenes y en su correo.',
+        digestFailed: 'No se pudo pedir el resumen con IA.',
+        digestPeriod: {
+            daily: 'día',
+            weekly: 'semana',
+        },
     },
     alertEditor: {
         backToTeam: 'Volver al equipo',
