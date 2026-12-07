@@ -13,6 +13,8 @@ use App\Services\Registries\ClinicalTrialsGovSource;
 use App\Services\Registries\Deduplication\DuplicateLinker;
 use App\Services\Registries\Identifiers\IdentifierParser;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\DetectsConcurrencyErrors;
+use Throwable;
 
 /**
  * Persists one mapped study, its related lists and its change record atomically.
@@ -34,11 +36,20 @@ use Illuminate\Database\ConnectionInterface;
  */
 final readonly class ClinicalTrialSynchronizer
 {
+    use DetectsConcurrencyErrors;
+
     /** Attributes ignored when deciding whether a study changed. */
     private const array VOLATILE_ATTRIBUTES = ['raw_json', 'raw_format', 'raw_document', 'raw_url', 'tracked_facts', 'content_hash', 'updated_at'];
 
-    /** Retries of a study's transaction after a deadlock with a concurrent import. */
-    private const int TRANSACTION_ATTEMPTS = 3;
+    /**
+     * Tries of a study's transaction when it deadlocks or times out on a lock with a concurrent
+     * import. Each retry waits a random, growing pause: retried at once, the same transactions
+     * met again and most studies of a busy run failed (498 of 1,243 in one ClinicalTrials.gov run).
+     */
+    private const int TRANSACTION_ATTEMPTS = 6;
+
+    /** Upper bound of the pause before a retry, in milliseconds, multiplied by the attempt. */
+    private const int RETRY_PAUSE_MS = 500;
 
     public function __construct(
         private ConnectionInterface $db,
@@ -48,6 +59,17 @@ final readonly class ClinicalTrialSynchronizer
     ) {}
 
     public function sync(MappedStudy $study, ?ImportRun $run = null): SyncOutcome
+    {
+        return retry(
+            self::TRANSACTION_ATTEMPTS,
+            fn (): SyncOutcome => $this->write($study, $run),
+            fn (int $attempt): int => random_int(50, self::RETRY_PAUSE_MS) * $attempt,
+            // A deadlock rolls back an enclosing transaction too, so only a top-level write is retried.
+            fn (Throwable $e): bool => $this->db->transactionLevel() === 0 && $this->causedByConcurrencyError($e),
+        );
+    }
+
+    private function write(MappedStudy $study, ?ImportRun $run): SyncOutcome
     {
         return $this->db->transaction(function () use ($study, $run): SyncOutcome {
             $trial = ClinicalTrial::query()
@@ -98,7 +120,7 @@ final readonly class ClinicalTrialSynchronizer
             }
 
             return $outcome;
-        }, self::TRANSACTION_ATTEMPTS);
+        });
     }
 
     /**
