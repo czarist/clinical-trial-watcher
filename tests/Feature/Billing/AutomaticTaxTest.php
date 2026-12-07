@@ -75,6 +75,8 @@ final class AutomaticTaxTest extends TestCase
             }
         };
         ApiRequestor::setHttpClient($client);
+        // CI has no Stripe key; any key works because the client above answers every request.
+        config(['cashier.secret' => 'sk_test_automatic_tax']);
         $user = User::factory()->create(['stripe_id' => 'cus_tax']);
         $plan = Plan::query()->where('name', Plan::PRO_AI)->first() ?? Plan::factory()->create(['name' => Plan::PRO_AI, 'stripe_price_id' => 'price_tax']);
 
