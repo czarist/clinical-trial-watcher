@@ -725,6 +725,81 @@ const messages: Messages = {
             licence: '授權條款',
             terms: '登錄資料庫條款',
             attribution: '出處標示',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: '美國政府公開資料，再利用不受限制。',
+                    attribution: '來源：ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'EMA 法律聲明：註明 EMA 為來源，即可為商業及非商業目的重製資訊；第三方提供之內容除外。',
+                    attribution: '來源：EMA，Clinical Trials Information System（CTIS）',
+                },
+                isrctn: {
+                    licence: '敘述性欄位（摘要、目的、介入措施、結果指標及結果）採 CC BY 授權；其他內容得不標示出處再利用（2019 年起提交之紀錄為 CC0）。允許商業再利用。',
+                    attribution: '來源：ISRCTN 登錄資料庫（https://www.isrctn.com）；敘述性內容採 CC BY 授權。',
+                },
+                euctr: {
+                    licence: '註明 EU Clinical Trials Register 及存取日期即可再利用；紀錄中之電子郵件地址不得用於行銷。著作權依 EMA 法律聲明。',
+                    attribution: '來源：EU Clinical Trials Register（www.clinicaltrialsregister.eu），於最近一次匯入之日存取。',
+                },
+                drks: {
+                    licence: '2025 年起登錄或更新之紀錄採 CC BY 4.0 授權：標示出處即可再利用，包括商業用途。較早之紀錄不予匯入。',
+                    attribution: '來源：德國臨床試驗登錄資料庫（DRKS），BfArM，https://drks.de，於匯入之日取得。授權：CC BY 4.0。',
+                },
+                reec: {
+                    licence: 'AEMPS 法律聲明：註明來源及最後更新日期，即可全部或部分重製。',
+                    attribution: '來源：西班牙臨床研究登錄資料庫（REec），AEMPS（reec.aemps.es）；最後更新：匯入日期。',
+                },
+                rebec: {
+                    licence: '巴西衛生部與 Fiocruz 之公開登錄資料庫。未公布再利用授權；經許可使用。',
+                    attribution: '來源：ReBEC – 巴西臨床試驗登錄資料庫（ensaiosclinicos.gov.br）',
+                },
+                renis: {
+                    licence: '創用 CC 姓名標示 4.0：標示出處並註明變更，即可再利用，包括商業用途。',
+                    attribution: '來源：阿根廷衛生部國家衛生研究登錄資料庫（RENIS），datos.salud.gob.ar，CC BY 4.0。',
+                },
+                health_canada: {
+                    licence: '加拿大開放政府授權：標示出處即可於全球免費再利用，包括商業用途。',
+                    attribution: '來源：加拿大衛生部臨床試驗資料庫。包含依加拿大開放政府授權提供之資訊。',
+                },
+                tfda: {
+                    licence: '政府資料開放授權條款第 1 版：標示出處即可為任何目的再利用，包括商業利用、再散布及改作。',
+                    attribution: '來源：衛生福利部食品藥物管理署，台灣藥品臨床試驗現況（開放資料 205），依政府資料開放授權條款（https://data.gov.tw/license）提供。',
+                },
+                ppb_kenya: {
+                    licence: '肯亞藥劑與毒物委員會公開所有核准之試驗。未公布再利用授權；經許可使用。',
+                    attribution: '來源：肯亞藥劑與毒物委員會（Pharmacy and Poisons Board）臨床試驗登錄資料庫（ctr.pharmacyboardkenya.org）',
+                },
+                eda_egypt: {
+                    licence: '登錄資料庫文件未公布再利用授權；經許可使用。',
+                    attribution: '來源：埃及藥品管理局（EDA）臨床試驗登錄資料庫',
+                },
+                moz_ukraine: {
+                    licence: '烏克蘭衛生部之正式命令及其附件。未公布使用條款；經許可使用。',
+                    attribution: '來源：烏克蘭衛生部命令及其附件（moz.gov.ua）',
+                },
+                anzctr: {
+                    licence: '© ANZCTR。標示出處、使用最新資料、處理日期並說明變更後再利用；經 ANZCTR 書面核准蒐集。',
+                    attribution: '來源：Australian New Zealand Clinical Trials Registry（ANZCTR），於所示日期處理；欄位經重新編排及摘要。',
+                },
+                umin: {
+                    licence: '經 UMIN-CTR 書面許可使用，並標示 UMIN-CTR、其處理資料之日期及所作變更。',
+                    attribution: '來源：UMIN-CTR（UMIN 臨床試驗登錄系統，https://www.umin.ac.jp/ctr/），為 UMIN-CTR 於最近一次匯入之日處理之資料；欄位可能經重新編排。',
+                },
+                hra: {
+                    licence: '© Health Research Authority。經 HRA 書面許可使用。',
+                    attribution: '來源：Health Research Authority 研究摘要（hra.nhs.uk）。© Health Research Authority',
+                },
+                sukl: {
+                    licence: '經捷克國家藥品管理局（SÚKL）事先同意使用。',
+                    attribution: '來源：捷克國家藥品管理局（SÚKL）臨床試驗資料庫（prehledy.sukl.cz），經 SÚKL 同意使用。',
+                },
+                orphanet: {
+                    licence: '由 Orphadata 依與 Orphanet-AISBL 之契約提供之臨床試驗資料集。',
+                    attribution: '來源：Orphanet（www.orpha.net），INSERM US14，臨床試驗資料集由 Orphadata（www.orphadata.com）依與 Orphanet-AISBL 之契約提供。依據此等資料之結果可能無法準確反映 Orphanet 之資料。',
+                },
+            },
             notAdvice: '紀錄依登錄資料庫公布的內容呈現，並非醫療建議。',
         },
         legal: {

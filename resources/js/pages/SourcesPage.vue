@@ -4,7 +4,7 @@ import type { PublicRegistry } from '@/api/types';
 import SiteIllustration from '@/components/SiteIllustration.vue';
 import { loadRegistries } from '@/registries';
 import { registryPlace } from '@/registry';
-import { t } from '@/i18n';
+import { t, tx } from '@/i18n';
 
 const registries = ref<PublicRegistry[]>([]);
 const loading = ref(true);
@@ -46,15 +46,15 @@ onMounted(async () => {
                         <p class="m-0 text-sm text-muted"><i class="fas fa-location-dot mr-1.5 text-xs" aria-hidden="true" />{{ registryPlace(registry.key).label }}</p>
                     </div>
                 </div>
-                <!-- Licence and attribution are the registry's own words, as recorded in the legal review; they are not translated. -->
+                <!-- A translated public summary of the licence and credit; a registry without one shows the text recorded in its legal review. -->
                 <dl class="m-0 space-y-2 text-sm">
                     <div>
                         <dt class="font-semibold">{{ t('site.sources.licence') }}</dt>
-                        <dd class="m-0 text-muted" lang="en">{{ registry.licence }}</dd>
+                        <dd class="m-0 text-muted">{{ tx(`site.sources.registries.${registry.key}.licence`, registry.licence) }}</dd>
                     </div>
                     <div v-if="registry.attribution">
                         <dt class="font-semibold">{{ t('site.sources.attribution') }}</dt>
-                        <dd class="m-0 text-muted" lang="en">{{ registry.attribution }}</dd>
+                        <dd class="m-0 text-muted">{{ tx(`site.sources.registries.${registry.key}.attribution`, registry.attribution) }}</dd>
                     </div>
                     <div>
                         <dt class="font-semibold">{{ t('site.sources.terms') }}</dt>

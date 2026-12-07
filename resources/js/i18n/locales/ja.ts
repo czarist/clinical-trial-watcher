@@ -725,6 +725,81 @@ const messages: Messages = {
             licence: 'ライセンス',
             terms: 'レジストリの規約',
             attribution: '出典表示',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: '米国政府の公開データで、再利用に制限はありません。',
+                    attribution: '出典：ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'EMA の法的通知：EMA を出典として明記すれば、商用・非商用を問わず情報を複製できます。第三者が提供したコンテンツは対象外です。',
+                    attribution: '出典：EMA、Clinical Trials Information System（CTIS）',
+                },
+                isrctn: {
+                    licence: '記述的な項目（概要、目的、介入、アウトカム、結果）は CC BY、その他の内容は出典表示なしで再利用できます（2019 年以降に提出された記録は CC0）。商用での再利用も認められています。',
+                    attribution: '出典：ISRCTN レジストリ（https://www.isrctn.com）。記述的な内容は CC BY でライセンスされています。',
+                },
+                euctr: {
+                    licence: 'EU Clinical Trials Register とアクセス日を明記すれば再利用できます。記録内のメールアドレスをマーケティングに使用することはできません。著作権は EMA の法的通知に従います。',
+                    attribution: '出典：EU Clinical Trials Register（www.clinicaltrialsregister.eu）、最終インポート日にアクセス。',
+                },
+                drks: {
+                    licence: '2025 年以降に登録または更新された記録は CC BY 4.0 で、出典を表示すれば商用を含めて再利用できます。それより前の記録はインポートしていません。',
+                    attribution: '出典：ドイツ臨床試験レジストリ（DRKS）、BfArM、https://drks.de、インポート日に取得。ライセンス：CC BY 4.0。',
+                },
+                reec: {
+                    licence: 'AEMPS の法的通知：出典と最終更新日を明記すれば、全部または一部を複製できます。',
+                    attribution: '出典：スペイン臨床研究レジストリ（REec）、AEMPS（reec.aemps.es）。最終更新日：インポート日。',
+                },
+                rebec: {
+                    licence: 'ブラジル保健省と Fiocruz の公的レジストリです。再利用のライセンスは公表されておらず、許可を得て使用しています。',
+                    attribution: '出典：ReBEC – ブラジル臨床試験レジストリ（ensaiosclinicos.gov.br）',
+                },
+                renis: {
+                    licence: 'クリエイティブ・コモンズ 表示 4.0：出典と変更点を示せば、商用を含めて再利用できます。',
+                    attribution: '出典：アルゼンチン保健省 国家保健研究レジストリ（RENIS）、datos.salud.gob.ar、CC BY 4.0。',
+                },
+                health_canada: {
+                    licence: 'カナダ政府オープンライセンス：出典を表示すれば、商用を含めて世界中で無償で再利用できます。',
+                    attribution: '出典：カナダ保健省 臨床試験データベース。カナダ政府オープンライセンスに基づく情報を含みます。',
+                },
+                tfda: {
+                    licence: '政府オープンデータライセンス第 1 版：出典を表示すれば、商用利用、再配布、改変を含むあらゆる目的で再利用できます。',
+                    attribution: '出典：台湾衛生福利部食品薬物管理署「台湾医薬品臨床試験の現況」（オープンデータ 205）、Open Government Data License（https://data.gov.tw/license）に基づく。',
+                },
+                ppb_kenya: {
+                    licence: 'ケニア薬事・毒物委員会は承認されたすべての試験を公開しています。再利用のライセンスは公表されておらず、許可を得て使用しています。',
+                    attribution: '出典：ケニア薬事・毒物委員会（Pharmacy and Poisons Board）臨床試験レジストリ（ctr.pharmacyboardkenya.org）',
+                },
+                eda_egypt: {
+                    licence: 'レジストリの文書について再利用のライセンスは公表されておらず、許可を得て使用しています。',
+                    attribution: '出典：エジプト医薬品庁（EDA）臨床試験レジストリ',
+                },
+                moz_ukraine: {
+                    licence: 'ウクライナ保健省の公式命令とその附属書です。利用規約は公表されておらず、許可を得て使用しています。',
+                    attribution: '出典：ウクライナ保健省の命令とその附属書（moz.gov.ua）',
+                },
+                anzctr: {
+                    licence: '© ANZCTR。出典、最新のデータ、処理日、変更内容を示して再利用します。ANZCTR の書面による承認を得て収集しています。',
+                    attribution: '出典：Australian New Zealand Clinical Trials Registry（ANZCTR）、表示された日付に処理。項目は再構成・要約されています。',
+                },
+                umin: {
+                    licence: 'UMIN-CTR の書面による許可を得て使用し、UMIN-CTR、データの処理日および変更点を明記しています。',
+                    attribution: '出典：UMIN-CTR（UMIN 臨床試験登録システム、https://www.umin.ac.jp/ctr/）、最終インポート日に UMIN-CTR が処理したデータ。項目は再構成されている場合があります。',
+                },
+                hra: {
+                    licence: '© Health Research Authority。HRA の書面による許可を得て使用しています。',
+                    attribution: '出典：Health Research Authority の研究概要（hra.nhs.uk）。© Health Research Authority',
+                },
+                sukl: {
+                    licence: 'チェコ国立医薬品管理研究所（SÚKL）の事前の同意を得て使用しています。',
+                    attribution: '出典：チェコ国立医薬品管理研究所（SÚKL）臨床試験データベース（prehledy.sukl.cz）、SÚKL の同意を得て使用。',
+                },
+                orphanet: {
+                    licence: 'Orphanet-AISBL との契約に基づき Orphadata が提供する臨床試験データセットです。',
+                    attribution: '出典：Orphanet（www.orpha.net）、INSERM US14。臨床試験データセットは Orphanet-AISBL との契約に基づき Orphadata（www.orphadata.com）が提供。これらのデータに基づく結果は Orphanet のデータを正確に反映していない場合があります。',
+                },
+            },
             notAdvice: '記録はレジストリが公開したとおりに表示しています。医学的助言ではありません。',
         },
         legal: {

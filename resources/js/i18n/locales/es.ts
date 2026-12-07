@@ -725,6 +725,81 @@ const messages: Messages = {
             licence: 'Licencia',
             terms: 'Términos del registro',
             attribution: 'Atribución',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: 'Datos públicos del Gobierno de EE. UU.; su reutilización no tiene restricciones.',
+                    attribution: 'Fuente: ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'Aviso legal de la EMA: la información puede reproducirse con fines comerciales y no comerciales siempre que se cite a la EMA como fuente; se excluye el contenido aportado por terceros.',
+                    attribution: 'Fuente: EMA, Clinical Trials Information System (CTIS)',
+                },
+                isrctn: {
+                    licence: 'Campos narrativos (resúmenes, objetivos, intervenciones, desenlaces y resultados) bajo CC BY; el resto puede reutilizarse sin atribución (CC0 para los registros enviados desde 2019). Se permite la reutilización comercial.',
+                    attribution: 'Fuente: registro ISRCTN (https://www.isrctn.com); contenido narrativo con licencia CC BY.',
+                },
+                euctr: {
+                    licence: 'Se permite la reutilización citando el EU Clinical Trials Register y la fecha de acceso; los correos electrónicos de los registros no pueden usarse con fines de marketing. Los derechos de autor siguen el aviso legal de la EMA.',
+                    attribution: 'Fuente: EU Clinical Trials Register (www.clinicaltrialsregister.eu), consultado en la fecha de la última importación.',
+                },
+                drks: {
+                    licence: 'Los registros inscritos o actualizados desde 2025 están bajo CC BY 4.0: reutilización, también comercial, con atribución. Los registros anteriores no se importan.',
+                    attribution: 'Fuente: Registro Alemán de Ensayos Clínicos (DRKS), BfArM, https://drks.de, obtenido en la fecha de importación. Licencia: CC BY 4.0.',
+                },
+                reec: {
+                    licence: 'Aviso legal de la AEMPS: se permite la reproducción total o parcial citando el origen y la fecha de la última actualización.',
+                    attribution: 'Fuente: Registro Español de Estudios Clínicos (REec), AEMPS (reec.aemps.es); última actualización: fecha de la importación.',
+                },
+                rebec: {
+                    licence: 'Registro público del Ministerio de Salud de Brasil y la Fiocruz. No se publica una licencia de reutilización; se usa con permiso.',
+                    attribution: 'Fuente: ReBEC – Registro Brasileño de Ensayos Clínicos (ensaiosclinicos.gov.br)',
+                },
+                renis: {
+                    licence: 'Creative Commons Atribución 4.0: reutilización, también comercial, con atribución e indicación de los cambios.',
+                    attribution: 'Fuente: Registro Nacional de Investigaciones en Salud (RENIS), Ministerio de Salud de la Nación Argentina, datos.salud.gob.ar, CC BY 4.0.',
+                },
+                health_canada: {
+                    licence: 'Licencia de Gobierno Abierto – Canadá: reutilización gratuita en todo el mundo, también comercial, con atribución.',
+                    attribution: 'Fuente: Base de Datos de Ensayos Clínicos de Health Canada. Contiene información con licencia de Gobierno Abierto – Canadá.',
+                },
+                tfda: {
+                    licence: 'Licencia de Datos Abiertos del Gobierno, versión 1: reutilización con cualquier fin, también comercial, redistribución y adaptación, con atribución.',
+                    attribution: 'Fuente: Administración de Alimentos y Medicamentos de Taiwán, Estado de los Ensayos Clínicos de Medicamentos (datos abiertos 205), con la Open Government Data License (https://data.gov.tw/license).',
+                },
+                ppb_kenya: {
+                    licence: 'El Pharmacy and Poisons Board hace públicos todos los ensayos aprobados. No se publica una licencia de reutilización; se usa con permiso.',
+                    attribution: 'Fuente: Pharmacy and Poisons Board, Kenia – Registro de Ensayos Clínicos (ctr.pharmacyboardkenya.org)',
+                },
+                eda_egypt: {
+                    licence: 'No se publica una licencia de reutilización para los documentos del registro; se usa con permiso.',
+                    attribution: 'Fuente: Autoridad Egipcia del Medicamento (EDA), Registro de Ensayos Clínicos',
+                },
+                moz_ukraine: {
+                    licence: 'Órdenes oficiales del Ministerio de Salud de Ucrania y sus anexos. No se publican condiciones de uso; se usa con permiso.',
+                    attribution: 'Fuente: órdenes del Ministerio de Salud de Ucrania y sus anexos (moz.gov.ua)',
+                },
+                anzctr: {
+                    licence: '© ANZCTR. Reutilización con atribución, datos actualizados, fecha de procesamiento y descripción de los cambios; recopilado con la aprobación por escrito del ANZCTR.',
+                    attribution: 'Fuente: Australian New Zealand Clinical Trials Registry (ANZCTR), procesado en la fecha indicada; campos reformateados y resumidos.',
+                },
+                umin: {
+                    licence: 'Se usa con el permiso por escrito de UMIN-CTR, citando a UMIN-CTR, la fecha en que procesó los datos y los cambios realizados.',
+                    attribution: 'Fuente: UMIN-CTR (UMIN Clinical Trials Registry, https://www.umin.ac.jp/ctr/), según lo procesó UMIN-CTR en la fecha de la última importación; los campos pueden haberse reformateado.',
+                },
+                hra: {
+                    licence: '© Health Research Authority. Se usa con el permiso por escrito de la HRA.',
+                    attribution: 'Fuente: resúmenes de investigación de la Health Research Authority (hra.nhs.uk). © Health Research Authority',
+                },
+                sukl: {
+                    licence: 'Se usa con el consentimiento previo del Instituto Estatal de Control de Medicamentos (SÚKL).',
+                    attribution: 'Fuente: Instituto Estatal de Control de Medicamentos (SÚKL), base de datos de ensayos clínicos (prehledy.sukl.cz), usada con el consentimiento del SÚKL.',
+                },
+                orphanet: {
+                    licence: 'Conjunto de datos de ensayos clínicos entregado por Orphadata en virtud de un contrato con Orphanet-AISBL.',
+                    attribution: 'Fuente: Orphanet (www.orpha.net), INSERM US14, conjunto de datos de ensayos clínicos entregado por Orphadata (www.orphadata.com) en virtud de un contrato con Orphanet-AISBL. Los resultados basados en estos datos pueden no reflejar fielmente los datos de Orphanet.',
+                },
+            },
             notAdvice: 'Los registros se muestran tal como los publican los registros de origen. No constituyen consejo médico.',
         },
         legal: {

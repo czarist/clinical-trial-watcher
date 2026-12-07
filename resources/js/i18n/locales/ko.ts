@@ -725,6 +725,81 @@ const messages: Messages = {
             licence: '라이선스',
             terms: '레지스트리 이용 조건',
             attribution: '출처 표시',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: '미국 정부의 공공 데이터로, 재사용에 제한이 없습니다.',
+                    attribution: '출처: ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'EMA 법적 고지: EMA를 출처로 밝히면 상업적·비상업적 목적으로 정보를 복제할 수 있습니다. 제3자가 제공한 콘텐츠는 제외됩니다.',
+                    attribution: '출처: EMA, Clinical Trials Information System(CTIS)',
+                },
+                isrctn: {
+                    licence: '서술형 항목(요약, 목적, 중재, 결과 변수, 결과)은 CC BY이며, 그 밖의 내용은 출처 표시 없이 재사용할 수 있습니다(2019년 이후 제출된 기록은 CC0). 상업적 재사용이 허용됩니다.',
+                    attribution: '출처: ISRCTN 레지스트리(https://www.isrctn.com), 서술형 내용은 CC BY 라이선스.',
+                },
+                euctr: {
+                    licence: 'EU Clinical Trials Register와 접근 날짜를 밝히면 재사용할 수 있으며, 기록의 이메일 주소는 마케팅에 사용할 수 없습니다. 저작권은 EMA 법적 고지를 따릅니다.',
+                    attribution: '출처: EU Clinical Trials Register(www.clinicaltrialsregister.eu), 마지막 가져오기 날짜에 접근.',
+                },
+                drks: {
+                    licence: '2025년부터 등록되거나 갱신된 기록은 CC BY 4.0으로, 출처를 밝히면 상업적 이용을 포함해 재사용할 수 있습니다. 그 이전 기록은 가져오지 않습니다.',
+                    attribution: '출처: 독일 임상시험 레지스트리(DRKS), BfArM, https://drks.de, 가져오기 날짜에 수집. 라이선스: CC BY 4.0.',
+                },
+                reec: {
+                    licence: 'AEMPS 법적 고지: 출처와 마지막 갱신 날짜를 밝히면 전부 또는 일부를 복제할 수 있습니다.',
+                    attribution: '출처: 스페인 임상연구 레지스트리(REec), AEMPS(reec.aemps.es), 마지막 갱신: 가져오기 날짜.',
+                },
+                rebec: {
+                    licence: '브라질 보건부와 Fiocruz의 공공 레지스트리입니다. 재사용 라이선스가 공개되어 있지 않으며, 허가를 받아 사용합니다.',
+                    attribution: '출처: ReBEC – 브라질 임상시험 레지스트리(ensaiosclinicos.gov.br)',
+                },
+                renis: {
+                    licence: '크리에이티브 커먼즈 저작자표시 4.0: 출처와 변경 사항을 밝히면 상업적 이용을 포함해 재사용할 수 있습니다.',
+                    attribution: '출처: 아르헨티나 보건부 국가보건연구레지스트리(RENIS), datos.salud.gob.ar, CC BY 4.0.',
+                },
+                health_canada: {
+                    licence: '캐나다 정부 공공 라이선스: 출처를 밝히면 상업적 이용을 포함해 전 세계에서 무료로 재사용할 수 있습니다.',
+                    attribution: '출처: 캐나다 보건부 임상시험 데이터베이스. 캐나다 정부 공공 라이선스에 따른 정보를 포함합니다.',
+                },
+                tfda: {
+                    licence: '정부 공공데이터 라이선스 제1판: 출처를 밝히면 상업적 이용, 재배포, 변경을 포함해 어떤 목적으로든 재사용할 수 있습니다.',
+                    attribution: '출처: 대만 위생복리부 식품약물관리서, 대만 의약품 임상시험 현황(공공데이터 205), Open Government Data License(https://data.gov.tw/license)에 따름.',
+                },
+                ppb_kenya: {
+                    licence: '케냐 약사·독극물위원회는 승인된 모든 임상시험을 공개합니다. 재사용 라이선스가 공개되어 있지 않으며, 허가를 받아 사용합니다.',
+                    attribution: '출처: 케냐 약사·독극물위원회(Pharmacy and Poisons Board) 임상시험 레지스트리(ctr.pharmacyboardkenya.org)',
+                },
+                eda_egypt: {
+                    licence: '레지스트리 문서에 대한 재사용 라이선스가 공개되어 있지 않으며, 허가를 받아 사용합니다.',
+                    attribution: '출처: 이집트 의약품청(EDA) 임상시험 레지스트리',
+                },
+                moz_ukraine: {
+                    licence: '우크라이나 보건부의 공식 명령과 그 부속서입니다. 이용 조건이 공개되어 있지 않으며, 허가를 받아 사용합니다.',
+                    attribution: '출처: 우크라이나 보건부 명령과 그 부속서(moz.gov.ua)',
+                },
+                anzctr: {
+                    licence: '© ANZCTR. 출처, 최신 데이터, 처리 날짜, 변경 사항을 밝혀 재사용하며, ANZCTR의 서면 승인을 받아 수집합니다.',
+                    attribution: '출처: Australian New Zealand Clinical Trials Registry(ANZCTR), 표시된 날짜에 처리. 항목은 재구성 및 요약되었습니다.',
+                },
+                umin: {
+                    licence: 'UMIN-CTR의 서면 허가를 받아 사용하며, UMIN-CTR, 데이터 처리 날짜 및 변경 사항을 밝힙니다.',
+                    attribution: '출처: UMIN-CTR(UMIN 임상시험 등록 시스템, https://www.umin.ac.jp/ctr/), 마지막 가져오기 날짜에 UMIN-CTR이 처리한 데이터. 항목은 재구성되었을 수 있습니다.',
+                },
+                hra: {
+                    licence: '© Health Research Authority. HRA의 서면 허가를 받아 사용합니다.',
+                    attribution: '출처: Health Research Authority 연구 요약(hra.nhs.uk). © Health Research Authority',
+                },
+                sukl: {
+                    licence: '체코 국가의약품관리연구소(SÚKL)의 사전 동의를 받아 사용합니다.',
+                    attribution: '출처: 체코 국가의약품관리연구소(SÚKL) 임상시험 데이터베이스(prehledy.sukl.cz), SÚKL의 동의를 받아 사용.',
+                },
+                orphanet: {
+                    licence: 'Orphanet-AISBL과의 계약에 따라 Orphadata가 제공하는 임상시험 데이터셋입니다.',
+                    attribution: '출처: Orphanet(www.orpha.net), INSERM US14. 임상시험 데이터셋은 Orphanet-AISBL과의 계약에 따라 Orphadata(www.orphadata.com)가 제공. 이 데이터에 기반한 결과는 Orphanet 데이터를 정확히 반영하지 않을 수 있습니다.',
+                },
+            },
             notAdvice: '기록은 레지스트리가 게시한 그대로 표시됩니다. 의학적 조언이 아닙니다.',
         },
         legal: {

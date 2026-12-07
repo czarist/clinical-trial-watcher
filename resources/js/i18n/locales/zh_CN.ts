@@ -725,6 +725,81 @@ const messages: Messages = {
             licence: '许可',
             terms: '注册库条款',
             attribution: '署名',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: '美国政府公共数据，再利用不受限制。',
+                    attribution: '来源：ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'EMA 法律声明：注明 EMA 为来源即可将信息用于商业和非商业目的的复制；第三方提供的内容除外。',
+                    attribution: '来源：EMA，Clinical Trials Information System（CTIS）',
+                },
+                isrctn: {
+                    licence: '叙述性字段（摘要、目的、干预措施、结局和结果）采用 CC BY 许可；其他内容可在不署名的情况下再利用（2019 年起提交的记录为 CC0）。允许商业再利用。',
+                    attribution: '来源：ISRCTN 注册库（https://www.isrctn.com）；叙述性内容采用 CC BY 许可。',
+                },
+                euctr: {
+                    licence: '注明 EU Clinical Trials Register 和访问日期即可再利用；记录中的电子邮件地址不得用于营销。版权遵循 EMA 法律声明。',
+                    attribution: '来源：EU Clinical Trials Register（www.clinicaltrialsregister.eu），于最近一次导入之日访问。',
+                },
+                drks: {
+                    licence: '2025 年起注册或更新的记录采用 CC BY 4.0 许可：署名后可再利用，包括商业用途。更早的记录不予导入。',
+                    attribution: '来源：德国临床试验注册库（DRKS），BfArM，https://drks.de，于导入之日获取。许可：CC BY 4.0。',
+                },
+                reec: {
+                    licence: 'AEMPS 法律声明：注明来源和最后更新日期即可全部或部分复制。',
+                    attribution: '来源：西班牙临床研究注册库（REec），AEMPS（reec.aemps.es）；最后更新：导入日期。',
+                },
+                rebec: {
+                    licence: '巴西卫生部和 Fiocruz 的公共注册库。未公布再利用许可；经许可使用。',
+                    attribution: '来源：ReBEC – 巴西临床试验注册库（ensaiosclinicos.gov.br）',
+                },
+                renis: {
+                    licence: '知识共享署名 4.0：署名并注明修改后可再利用，包括商业用途。',
+                    attribution: '来源：阿根廷卫生部国家卫生研究注册库（RENIS），datos.salud.gob.ar，CC BY 4.0。',
+                },
+                health_canada: {
+                    licence: '加拿大开放政府许可：署名后可在全球免费再利用，包括商业用途。',
+                    attribution: '来源：加拿大卫生部临床试验数据库。包含依据加拿大开放政府许可授权的信息。',
+                },
+                tfda: {
+                    licence: '政府资料开放授权条款第 1 版：署名后可用于任何目的，包括商业利用、再散布和改作。',
+                    attribution: '来源：台湾卫生福利部食品药物管理署，台湾药品临床试验现况（开放数据 205），依据 Open Government Data License（https://data.gov.tw/license）。',
+                },
+                ppb_kenya: {
+                    licence: '肯尼亚药剂与毒物委员会公开所有已批准的试验。未公布再利用许可；经许可使用。',
+                    attribution: '来源：肯尼亚药剂与毒物委员会（Pharmacy and Poisons Board）临床试验注册库（ctr.pharmacyboardkenya.org）',
+                },
+                eda_egypt: {
+                    licence: '注册库文件未公布再利用许可；经许可使用。',
+                    attribution: '来源：埃及药品管理局（EDA）临床试验注册库',
+                },
+                moz_ukraine: {
+                    licence: '乌克兰卫生部的正式命令及其附件。未公布使用条款；经许可使用。',
+                    attribution: '来源：乌克兰卫生部命令及其附件（moz.gov.ua）',
+                },
+                anzctr: {
+                    licence: '© ANZCTR。注明来源、使用最新数据、处理日期并说明修改后再利用；经 ANZCTR 书面批准采集。',
+                    attribution: '来源：Australian New Zealand Clinical Trials Registry（ANZCTR），于所示日期处理；字段经重新排版和摘要。',
+                },
+                umin: {
+                    licence: '经 UMIN-CTR 书面许可使用，并注明 UMIN-CTR、其处理数据的日期以及所做的修改。',
+                    attribution: '来源：UMIN-CTR（UMIN 临床试验注册系统，https://www.umin.ac.jp/ctr/），为 UMIN-CTR 在最近一次导入之日处理的数据；字段可能经过重新排版。',
+                },
+                hra: {
+                    licence: '© Health Research Authority。经 HRA 书面许可使用。',
+                    attribution: '来源：Health Research Authority 研究摘要（hra.nhs.uk）。© Health Research Authority',
+                },
+                sukl: {
+                    licence: '经捷克国家药品管理局（SÚKL）事先同意使用。',
+                    attribution: '来源：捷克国家药品管理局（SÚKL）临床试验数据库（prehledy.sukl.cz），经 SÚKL 同意使用。',
+                },
+                orphanet: {
+                    licence: '由 Orphadata 依据与 Orphanet-AISBL 的合同提供的临床试验数据集。',
+                    attribution: '来源：Orphanet（www.orpha.net），INSERM US14，临床试验数据集由 Orphadata（www.orphadata.com）依据与 Orphanet-AISBL 的合同提供。基于这些数据的结果可能无法准确反映 Orphanet 的数据。',
+                },
+            },
             notAdvice: '记录按注册库发布的原样展示，不构成医疗建议。',
         },
         legal: {

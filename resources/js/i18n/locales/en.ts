@@ -727,6 +727,81 @@ const en = {
             licence: 'Licence',
             terms: 'Registry terms',
             attribution: 'Attribution',
+            // Public summary of each registry's licence and the credit it asks for, by registry key.
+            registries: {
+                clinicaltrials_gov: {
+                    licence: 'US government public data; reuse is not restricted.',
+                    attribution: 'Source: ClinicalTrials.gov',
+                },
+                ctis: {
+                    licence: 'EMA legal notice: the information may be reproduced for commercial and non-commercial purposes when EMA is credited as the source; content supplied by third parties is excluded.',
+                    attribution: 'Source: EMA, Clinical Trials Information System (CTIS)',
+                },
+                isrctn: {
+                    licence: 'Narrative fields (summaries, objectives, interventions, outcomes and results) under CC BY; other content can be reused without attribution (CC0 for records submitted since 2019). Commercial reuse allowed.',
+                    attribution: 'Source: ISRCTN registry (https://www.isrctn.com); narrative content licensed under CC BY.',
+                },
+                euctr: {
+                    licence: 'Reuse allowed when the EU Clinical Trials Register and the access date are credited; e-mail addresses in the records may not be used for marketing. Copyright follows the EMA legal notice.',
+                    attribution: 'Source: EU Clinical Trials Register (www.clinicaltrialsregister.eu), accessed on the date of the last import.',
+                },
+                drks: {
+                    licence: 'Records registered or updated from 2025 are under CC BY 4.0: reuse, including commercial, with attribution. Older records are not imported.',
+                    attribution: 'Source: German Clinical Trials Register (DRKS), BfArM, https://drks.de, retrieved on the import date. Licence: CC BY 4.0.',
+                },
+                reec: {
+                    licence: 'AEMPS legal notice: total or partial reproduction allowed when the source and the date of the last update are cited.',
+                    attribution: 'Source: Spanish Clinical Studies Registry (REec), AEMPS (reec.aemps.es); last updated on the import date.',
+                },
+                rebec: {
+                    licence: 'Public registry of the Brazilian Ministry of Health and Fiocruz. No reuse licence is published; used with permission.',
+                    attribution: 'Source: ReBEC – Brazilian Clinical Trials Registry (ensaiosclinicos.gov.br)',
+                },
+                renis: {
+                    licence: 'Creative Commons Attribution 4.0: reuse, including commercial, with attribution and an indication of changes.',
+                    attribution: 'Source: National Health Research Registry (RENIS), Ministry of Health of Argentina, datos.salud.gob.ar, CC BY 4.0.',
+                },
+                health_canada: {
+                    licence: 'Open Government Licence – Canada: free reuse worldwide, including commercial, with attribution.',
+                    attribution: 'Source: Health Canada Clinical Trials Database. Contains information licensed under the Open Government Licence – Canada.',
+                },
+                tfda: {
+                    licence: 'Open Government Data License, version 1: reuse for any purpose, including commercial use, redistribution and adaptation, with attribution.',
+                    attribution: 'Source: Taiwan Food and Drug Administration, Drug Clinical Trial Status (open data 205), under the Open Government Data License (https://data.gov.tw/license).',
+                },
+                ppb_kenya: {
+                    licence: 'The Pharmacy and Poisons Board makes every approved trial public. No reuse licence is published; used with permission.',
+                    attribution: 'Source: Pharmacy and Poisons Board, Kenya – Clinical Trials Registry (ctr.pharmacyboardkenya.org)',
+                },
+                eda_egypt: {
+                    licence: 'No reuse licence is published for the registry documents; used with permission.',
+                    attribution: 'Source: Egyptian Drug Authority, Clinical Trials Registry',
+                },
+                moz_ukraine: {
+                    licence: 'Official orders of the Ministry of Health of Ukraine and their annexes. No terms of use are published; used with permission.',
+                    attribution: 'Source: orders of the Ministry of Health of Ukraine and their annexes (moz.gov.ua)',
+                },
+                anzctr: {
+                    licence: '© ANZCTR. Reuse with attribution, current data, the processing date and a description of changes; collected with the written approval of ANZCTR.',
+                    attribution: 'Source: Australian New Zealand Clinical Trials Registry (ANZCTR), processed on the date shown; fields reformatted and summarised.',
+                },
+                umin: {
+                    licence: 'Used with the written permission of UMIN-CTR, crediting UMIN-CTR, the date it processed the data and any changes.',
+                    attribution: 'Source: UMIN-CTR (UMIN Clinical Trials Registry, https://www.umin.ac.jp/ctr/), as processed by UMIN-CTR on the date of the last import; fields may be reformatted.',
+                },
+                hra: {
+                    licence: '© Health Research Authority. Used with the written permission of the HRA.',
+                    attribution: 'Source: Health Research Authority research summaries (hra.nhs.uk). © Health Research Authority',
+                },
+                sukl: {
+                    licence: 'Used with the prior consent of the State Institute for Drug Control (SÚKL).',
+                    attribution: 'Source: State Institute for Drug Control (SÚKL), clinical trials database (prehledy.sukl.cz), used with the consent of SÚKL.',
+                },
+                orphanet: {
+                    licence: 'Clinical trials dataset delivered by Orphadata under a contract with Orphanet-AISBL.',
+                    attribution: 'Source: Orphanet (www.orpha.net), INSERM US14, clinical trials dataset delivered by Orphadata (www.orphadata.com) under contract with Orphanet-AISBL. Results based on these data may not be a true reflection of the Orphanet data.',
+                },
+            },
             notAdvice: 'Records are shown as the registries publish them. They are not medical advice.',
         },
         legal: {
