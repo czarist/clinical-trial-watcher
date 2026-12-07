@@ -362,7 +362,7 @@ Objective: polish the web app and the website, make every registry visible, and 
 - [X] Local Docker: PHP dependencies in a `vendor` volume (a warm request went from about 3.5 s to 0.15 s on Windows).
 - [ ] Richer synthetic data for the screenshots: the QA database has a single study, so the search screenshot shows one result.
 
-Verification on 2026-12-07: the full PHP suite passed (658 tests; line 94.82%, method 81.85%, class 91.30%) before the theme, filter and Docker changes; after them the search, deduplication, alert and full-text tests passed (22 tests). Vitest passed 47 tests, the type check and the production build passed, and the pages were checked in the browser (theme switch, parallax, alerts scene, logo link, registry filter with 100 UMIN studies). Playwright was not run in this stage.
+Verification on 2026-12-07, after all the changes: the full PHP suite passed (658 tests, 4634 assertions; line 94.83%, method 81.85%, class 91.30%), Vitest passed 47 tests, the type check and the production build passed, and Playwright passed 14 journeys against the disposable QA database `clinical_saas_e2e` (one journey first failed on a team left by an earlier run; it passed after that synthetic team was removed). The pages were checked in the browser: theme switch, parallax, alerts scene, logo link and the registry filter (100 UMIN studies in about 1 s).
 
 ## Next steps
 
