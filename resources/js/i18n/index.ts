@@ -52,7 +52,38 @@ export function matchLocale(code: string | null | undefined): LocaleCode | null 
     return map[language ?? ''] ?? null;
 }
 
-/** The saved choice, else the first supported browser language, else English. */
+/** Time zones whose region has one of the offered languages as its usual language. */
+const ZONE_LOCALES: [RegExp, LocaleCode][] = [
+    [/^(America\/(Sao_Paulo|Araguaina|Bahia|Belem|Boa_Vista|Campo_Grande|Cuiaba|Eirunepe|Fortaleza|Maceio|Manaus|Noronha|Porto_Velho|Recife|Rio_Branco|Santarem)|Europe\/Lisbon|Atlantic\/(Azores|Madeira)|Africa\/(Luanda|Maputo|Bissau|Sao_Tome)|Atlantic\/Cape_Verde|Asia\/Dili)$/, 'pt_BR'],
+    [
+        /^(Europe\/Madrid|Atlantic\/Canary|Africa\/(Ceuta|Malabo)|America\/(Argentina\/.+|Buenos_Aires|Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana|Bogota|Lima|Santiago|Punta_Arenas|Caracas|La_Paz|Asuncion|Montevideo|Guayaquil|Guatemala|Tegucigalpa|El_Salvador|Managua|Costa_Rica|Panama|Havana|Santo_Domingo|Puerto_Rico)|Pacific\/(Galapagos|Easter))$/,
+        'es',
+    ],
+    [/^Asia\/Tokyo$/, 'ja'],
+    [/^Asia\/Seoul$/, 'ko'],
+    [/^Asia\/(Taipei|Hong_Kong|Macau)$/, 'zh_TW'],
+    [/^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/, 'zh_CN'],
+];
+
+/** The language usually spoken where the device's time zone is, if one is offered. */
+export function localeForTimeZone(zone: string | null | undefined): LocaleCode | null {
+    if (!zone) return null;
+    return ZONE_LOCALES.find(([pattern]) => pattern.test(zone))?.[1] ?? null;
+}
+
+function deviceTimeZone(): string | null {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * The saved choice, else the first offered browser language, else the language of the region
+ * the device's time zone is in, else English. The region never overrides a language the browser
+ * names: a visitor abroad keeps their own language.
+ */
 export function detectLocale(): LocaleCode {
     try {
         const saved = matchLocale(globalThis.localStorage?.getItem(STORAGE_KEY));
@@ -64,7 +95,7 @@ export function detectLocale(): LocaleCode {
         const match = matchLocale(language);
         if (match) return match;
     }
-    return 'en';
+    return localeForTimeZone(deviceTimeZone()) ?? 'en';
 }
 
 async function load(code: LocaleCode): Promise<Messages> {

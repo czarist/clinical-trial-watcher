@@ -4,11 +4,18 @@ import type { Messages } from '@/i18n';
 const messages: Messages = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: '搜索 ClinicalTrials.gov，当您关注的研究开放、变更或开始招募时，通过电子邮件通知您。',
-        disclaimer: '数据来自 ClinicalTrials.gov 注册库。这不是医疗建议，也不是对入选资格的判定——请咨询医疗专业人员和研究团队。',
+        pitch: '搜索公开的临床试验注册库，当您关注的研究开放、变更或开始招募时，通过电子邮件通知您。',
+        disclaimer: '数据来自公开注册库，按发布时的原样显示。这不是医疗建议，也不是对入选资格的判定——请咨询医疗专业人员和研究团队。',
     },
     language: {
         label: '语言',
+    },
+    theme: {
+        label: '颜色主题',
+        light: '浅色',
+        dark: '深色',
+        system: '跟随系统',
+        current: '主题:{theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -109,6 +116,7 @@ const messages: Messages = {
         action: '搜索研究',
     },
     registry: {
+        international: '国际',
         status: {
             NOT_YET_RECRUITING: '尚未招募',
             RECRUITING: '正在招募',
@@ -163,6 +171,7 @@ const messages: Messages = {
         status: '招募状态',
         phase: '分期',
         studyType: '研究类型',
+        source: '注册库',
         startDate: '开始日期',
         from: '从',
         to: '至',

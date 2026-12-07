@@ -361,6 +361,7 @@ const es: LegalDocuments = {
                             'Esenciales — cookies de sesión y de seguridad (la cookie de sesión y "XSRF-TOKEN"): las establece el servidor para proteger las solicitudes contra la falsificación; caducan al finalizar la sesión del navegador o en un plazo de dos horas.',
                             'Esencial — elección de cookies (almacenamiento del navegador "ctw.consent"): recuerda la elección que haga aquí para no volver a preguntarle.',
                             'Opcional, de preferencias — idioma (almacenamiento del navegador "ctw.locale"): recuerda el idioma que eligió en este dispositivo. Sin él, la aplicación sigue el idioma de su navegador o, una vez que inicie sesión, el idioma guardado en su cuenta.',
+                            'Opcional, preferencias — tema de color (almacenamiento del navegador "ctw.theme"): recuerda si elegiste el tema claro u oscuro en este dispositivo. Sin él, el sitio sigue la configuración de tu dispositivo.',
                         ],
                     },
                 ],

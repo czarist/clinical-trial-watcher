@@ -4,11 +4,18 @@ import type { Messages } from '@/i18n';
 const messages: Messages = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: 'Busque en ClinicalTrials.gov y reciba un correo cuando los estudios que sigue se abran, cambien o empiecen a reclutar.',
-        disclaimer: 'Datos del registro ClinicalTrials.gov. No constituyen consejo médico ni una decisión sobre elegibilidad: consulte a un profesional de la salud y al equipo del estudio.',
+        pitch: 'Busque en registros públicos de ensayos clínicos y reciba un correo cuando los estudios que sigue se abran, cambien o empiecen a reclutar.',
+        disclaimer: 'Datos de registros públicos, mostrados tal como se publicaron. No constituyen consejo médico ni una decisión sobre elegibilidad: consulte a un profesional de la salud y al equipo del estudio.',
     },
     language: {
         label: 'Idioma',
+    },
+    theme: {
+        label: 'Tema de color',
+        light: 'Claro',
+        dark: 'Oscuro',
+        system: 'Sistema',
+        current: 'Tema: {theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -109,6 +116,7 @@ const messages: Messages = {
         action: 'Buscar estudios',
     },
     registry: {
+        international: 'Internacional',
         status: {
             NOT_YET_RECRUITING: 'Aún no recluta',
             RECRUITING: 'Reclutando',
@@ -163,6 +171,7 @@ const messages: Messages = {
         status: 'Estado de reclutamiento',
         phase: 'Fase',
         studyType: 'Tipo de estudio',
+        source: 'Registro de origen',
         startDate: 'Fecha de inicio',
         from: 'Desde',
         to: 'Hasta',

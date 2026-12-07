@@ -362,6 +362,7 @@ const en: LegalDocuments = {
                             'Essential — session and security cookies (the session cookie and "XSRF-TOKEN"): set by the server to protect requests against forgery; they expire when the browser session ends or within two hours.',
                             'Essential — cookie choice (browser storage "ctw.consent"): remembers the choice you make here so we do not ask again.',
                             'Optional, preferences — language (browser storage "ctw.locale"): remembers the language you chose on this device. Without it the app follows your browser language, or the language saved on your account once you sign in.',
+                            'Optional, preferences — color theme (browser storage "ctw.theme"): remembers whether you chose the light or dark theme on this device. Without it the site follows your device setting.',
                         ],
                     },
                 ],

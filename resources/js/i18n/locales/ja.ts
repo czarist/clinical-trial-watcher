@@ -4,11 +4,18 @@ import type { Messages } from '@/i18n';
 const messages: Messages = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: 'ClinicalTrials.gov を検索し、フォローしている試験の登録・変更・募集開始をメールで受け取れます。',
-        disclaimer: 'ClinicalTrials.gov の登録データです。医学的助言や参加資格の判断ではありません。医療専門家と試験チームにご相談ください。',
+        pitch: '公開されている臨床試験レジストリを検索し、フォローしている試験の登録・変更・募集開始をメールで受け取れます。',
+        disclaimer: '公開レジストリのデータを公開時のまま表示しています。医学的助言や参加資格の判断ではありません。医療専門家と試験チームにご相談ください。',
     },
     language: {
         label: '言語',
+    },
+    theme: {
+        label: 'カラーテーマ',
+        light: 'ライト',
+        dark: 'ダーク',
+        system: 'システム',
+        current: 'テーマ: {theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -109,6 +116,7 @@ const messages: Messages = {
         action: '試験を検索',
     },
     registry: {
+        international: '国際',
         status: {
             NOT_YET_RECRUITING: '募集前',
             RECRUITING: '募集中',
@@ -163,6 +171,7 @@ const messages: Messages = {
         status: '募集状況',
         phase: 'フェーズ',
         studyType: '試験の種類',
+        source: '登録簿',
         startDate: '開始日',
         from: '開始',
         to: '終了',

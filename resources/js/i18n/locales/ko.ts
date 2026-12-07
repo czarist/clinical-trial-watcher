@@ -4,11 +4,18 @@ import type { Messages } from '@/i18n';
 const messages: Messages = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: 'ClinicalTrials.gov를 검색하고, 팔로우하는 연구가 등록되거나 변경되거나 모집을 시작하면 이메일로 알림을 받으세요.',
-        disclaimer: 'ClinicalTrials.gov의 등록 정보입니다. 의학적 조언이나 참여 자격에 대한 판단이 아닙니다. 의료 전문가 및 연구팀과 상담하세요.',
+        pitch: '공개 임상시험 레지스트리를 검색하고, 팔로우하는 연구가 등록되거나 변경되거나 모집을 시작하면 이메일로 알림을 받으세요.',
+        disclaimer: '공개 레지스트리의 정보를 게시된 그대로 보여 줍니다. 의학적 조언이나 참여 자격에 대한 판단이 아닙니다. 의료 전문가 및 연구팀과 상담하세요.',
     },
     language: {
         label: '언어',
+    },
+    theme: {
+        label: '색상 테마',
+        light: '라이트',
+        dark: '다크',
+        system: '시스템',
+        current: '테마: {theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -109,6 +116,7 @@ const messages: Messages = {
         action: '연구 검색',
     },
     registry: {
+        international: '국제',
         status: {
             NOT_YET_RECRUITING: '모집 전',
             RECRUITING: '모집 중',
@@ -163,6 +171,7 @@ const messages: Messages = {
         status: '모집 상태',
         phase: '임상 단계',
         studyType: '연구 유형',
+        source: '등록처',
         startDate: '시작일',
         from: '시작',
         to: '종료',

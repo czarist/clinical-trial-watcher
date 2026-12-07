@@ -4,11 +4,18 @@ import type { Messages } from '@/i18n';
 const messages: Messages = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: '搜尋 ClinicalTrials.gov，當您追蹤的研究新登錄、有所變更或開始招募時，透過電子郵件通知您。',
-        disclaimer: '資料來自 ClinicalTrials.gov 登錄資料庫，並非醫療建議，也不代表參與資格的判定。請諮詢醫療專業人員及研究團隊。',
+        pitch: '搜尋公開的臨床試驗登錄資料庫，當您追蹤的研究新登錄、有所變更或開始招募時，透過電子郵件通知您。',
+        disclaimer: '資料來自公開登錄資料庫，依發布時的原樣顯示，並非醫療建議，也不代表參與資格的判定。請諮詢醫療專業人員及研究團隊。',
     },
     language: {
         label: '語言',
+    },
+    theme: {
+        label: '色彩主題',
+        light: '淺色',
+        dark: '深色',
+        system: '跟隨系統',
+        current: '主題:{theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -109,6 +116,7 @@ const messages: Messages = {
         action: '搜尋研究',
     },
     registry: {
+        international: '國際',
         status: {
             NOT_YET_RECRUITING: '尚未招募',
             RECRUITING: '招募中',
@@ -163,6 +171,7 @@ const messages: Messages = {
         status: '招募狀態',
         phase: '試驗分期',
         studyType: '研究類型',
+        source: '登錄庫',
         startDate: '開始日期',
         from: '起',
         to: '迄',

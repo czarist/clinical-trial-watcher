@@ -6,11 +6,18 @@
 const en = {
     app: {
         name: 'Clinical Trial Watcher',
-        pitch: 'Search ClinicalTrials.gov and get an email when studies you follow open, change or start recruiting.',
-        disclaimer: 'Registry data from ClinicalTrials.gov. It is not medical advice or a decision about eligibility — talk to a health professional and the study team.',
+        pitch: 'Search public clinical trial registries and get an email when studies you follow open, change or start recruiting.',
+        disclaimer: 'Public registry data, shown as published. It is not medical advice or a decision about eligibility — talk to a health professional and the study team.',
     },
     language: {
         label: 'Language',
+    },
+    theme: {
+        label: 'Color theme',
+        light: 'Light',
+        dark: 'Dark',
+        system: 'System',
+        current: 'Theme: {theme}',
     },
     titles: {
         suffix: '{title} — Clinical Trial Watcher',
@@ -111,6 +118,7 @@ const en = {
         action: 'Search studies',
     },
     registry: {
+        international: 'International',
         status: {
             NOT_YET_RECRUITING: 'Not yet recruiting',
             RECRUITING: 'Recruiting',
@@ -165,6 +173,7 @@ const en = {
         status: 'Recruitment status',
         phase: 'Phase',
         studyType: 'Study type',
+        source: 'Registry',
         startDate: 'Start date',
         from: 'From',
         to: 'To',

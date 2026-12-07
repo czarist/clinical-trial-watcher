@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { formatPrice, LOCALES, matchLocale, setLocale, t, tx } from '@/i18n';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { detectLocale, formatPrice, localeForTimeZone, LOCALES, matchLocale, setLocale, t, tx } from '@/i18n';
 import en from '@/i18n/locales/en';
 
 const catalogs = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.ts', { eager: true });
@@ -15,6 +15,8 @@ const placeholders = (text: string): string[] => [...new Set(text.match(/\{\w+\}
 
 describe('i18n', () => {
     afterEach(async () => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
         await setLocale('en');
     });
 
@@ -56,5 +58,33 @@ describe('i18n', () => {
         expect(matchLocale('zh-CN')).toBe('zh_CN');
         expect(matchLocale('es-419')).toBe('es');
         expect(matchLocale('fr')).toBeNull();
+    });
+
+    it('maps a time zone to the usual language of its region', () => {
+        expect(localeForTimeZone('America/Sao_Paulo')).toBe('pt_BR');
+        expect(localeForTimeZone('America/Argentina/Buenos_Aires')).toBe('es');
+        expect(localeForTimeZone('Europe/Madrid')).toBe('es');
+        expect(localeForTimeZone('Asia/Tokyo')).toBe('ja');
+        expect(localeForTimeZone('Asia/Seoul')).toBe('ko');
+        expect(localeForTimeZone('Asia/Taipei')).toBe('zh_TW');
+        expect(localeForTimeZone('Asia/Shanghai')).toBe('zh_CN');
+        expect(localeForTimeZone('Europe/Paris')).toBeNull();
+        expect(localeForTimeZone(undefined)).toBeNull();
+    });
+
+    it('detects the browser language first, then the region, then English', () => {
+        localStorage.clear();
+        const zone = (timeZone: string) =>
+            vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...new Intl.DateTimeFormat('en').resolvedOptions(), timeZone });
+
+        zone('America/Sao_Paulo');
+        vi.stubGlobal('navigator', { languages: ['ja-JP', 'en'] });
+        expect(detectLocale()).toBe('ja');
+
+        vi.stubGlobal('navigator', { languages: ['fr-FR'] });
+        expect(detectLocale()).toBe('pt_BR');
+
+        zone('Europe/Paris');
+        expect(detectLocale()).toBe('en');
     });
 });

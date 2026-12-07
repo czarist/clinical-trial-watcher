@@ -3,8 +3,8 @@ import { computed, ref } from 'vue';
 /**
  * The visitor's choice about optional browser storage. Essential items (the sign-in token,
  * the session and XSRF cookies, and this choice itself) are always used; optional items are
- * written only after the visitor allows them. Today the only optional item is the language
- * remembered on this device.
+ * written only after the visitor allows them. The optional items are the language and the color
+ * theme remembered on this device.
  *
  * Raise CONSENT_VERSION when an optional category is added, so everybody is asked again.
  */
@@ -13,7 +13,7 @@ export const CONSENT_KEY = 'ctw.consent';
 
 /** Optional browser storage items, by category, removed when the visitor refuses them. */
 export const OPTIONAL_STORAGE: Record<ConsentCategory, string[]> = {
-    preferences: ['ctw.locale'],
+    preferences: ['ctw.locale', 'ctw.theme'],
 };
 
 export type ConsentCategory = 'preferences';
