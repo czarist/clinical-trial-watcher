@@ -51,6 +51,32 @@ final class ParsingTest extends TestCase
         ], $rows);
     }
 
+    public function test_a_header_with_a_line_of_groups_gives_repeated_names_their_group(): void
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'csv');
+        file_put_contents($path, implode("\n", [
+            ',Sponsor,Funding Source,,IRB Contact,,Management,,',
+            'ID,Institute,Organization,Category,Organization,Tel,Registered date,Registered date,',
+            'UMIN000000001,Hospital,Fund,Self,Board,000,2024/01/01,2024/02/01,x',
+        ])."\n");
+
+        $rows = iterator_to_array((new CsvReader)->rows($path, 2));
+        unlink($path);
+
+        $this->assertSame([[
+            'ID' => 'UMIN000000001',
+            'Institute' => 'Hospital',
+            'Funding Source: Organization' => 'Fund',
+            'Category' => 'Self',
+            'IRB Contact: Organization' => 'Board',
+            'Tel' => '000',
+            'Management: Registered date' => '2024/01/01',
+            'Management: Registered date (2)' => '2024/02/01',
+            'Column 9' => 'x',
+        ]], $rows);
+        $this->assertSame(['ID', 'ID (2)'], CsvReader::groupedHeader([[], ['ID', 'ID']]));
+    }
+
     public function test_fixed_width_tables_join_wrapped_cells_and_skip_repeated_headers(): void
     {
         $text = implode("\n", [

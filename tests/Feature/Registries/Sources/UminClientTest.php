@@ -109,6 +109,18 @@ final class UminClientTest extends TestCase
         $this->assertSame(['UMIN000012345'], array_column($page->studies, 'Unique ID issued by UMIN'));
     }
 
+    public function test_a_dump_already_decompressed_is_read_the_same_way(): void
+    {
+        // A copy stored before downloads were kept as sent holds the inflated CSV.
+        $this->fakeUmin(Http::response((string) gzdecode(self::dump()), 200, ['Content-Type' => 'application/x-gzip']));
+
+        $page = $this->client()->fetchPage(50);
+
+        $this->assertSame(['UMIN000012345', 'UMIN000067890', 'UMIN000099999'], array_column($page->studies, 'Unique ID issued by UMIN'));
+        $this->assertSame('Synthetic University Hospital', $page->studies[0]['Institute']);
+        $this->assertSame('Redacted', $page->studies[0]['IRB Contact (For public release): Organization']);
+    }
+
     public function test_a_page_that_is_not_the_gzip_dump_fails_the_request(): void
     {
         $this->fakeUmin(Http::response('<html><body>Maintenance</body></html>', 200, ['Content-Type' => 'text/html']));

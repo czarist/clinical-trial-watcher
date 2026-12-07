@@ -274,6 +274,22 @@ final class RegistryFetcherTest extends TestCase
         $this->assertSame('{"items":[]}', $this->fetcher()->get($this->source, self::PAGE)->body);
     }
 
+    public function test_a_download_kept_encoded_is_checked_against_its_declared_length(): void
+    {
+        $gzip = (string) gzencode('{"items":[]}');
+        $headers = ['Content-Encoding' => 'x-gzip', 'Content-Length' => (string) strlen($gzip)];
+        Http::fake([
+            'registry.test/robots.txt' => Http::response('', 404),
+            'registry.test/trials*' => Http::sequence()
+                ->push(substr($gzip, 0, 10), 200, $headers)
+                ->push($gzip, 200, $headers),
+        ]);
+
+        // A server that labels a .gz file with Content-Encoding: the body stays as sent, so its length is comparable.
+        $this->assertSame($gzip, $this->fetcher()->get($this->source, self::PAGE, decodeContent: false)->body);
+        Http::assertSentCount(3);
+    }
+
     public function test_a_download_that_keeps_ending_early_fails_without_being_stored(): void
     {
         Http::fake([

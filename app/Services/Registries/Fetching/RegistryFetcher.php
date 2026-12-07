@@ -82,15 +82,17 @@ final class RegistryFetcher
      *                                              of registries that take them in the query string)
      * @param  (\Closure(string): bool)|null  $isComplete  for downloads sent without Content-Length: false for a body
      *                                                     that ended early, which is retried and never stored
+     * @param  bool  $decodeContent  false keeps the body as sent when a server labels a compressed file with
+     *                               Content-Encoding (UMIN's .csv.gz), so it is not inflated in memory
      *
      * @throws RegistryAccessRefused when the request must not be made
      * @throws RegistryRequestFailed when the registry cannot be read after the allowed retries
      */
-    public function get(RegistrySource $source, string $url, array $query = [], array $headers = [], array $secretQuery = [], ?\Closure $isComplete = null): FetchedDocument
+    public function get(RegistrySource $source, string $url, array $query = [], array $headers = [], array $secretQuery = [], ?\Closure $isComplete = null, bool $decodeContent = true): FetchedDocument
     {
         return $this->rememberResponse(
             $source->key(),
-            $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery, $isComplete),
+            $this->request($source, self::withQuery($url, $query), null, $headers, $secretQuery, $isComplete, $decodeContent),
         );
     }
 
@@ -106,7 +108,7 @@ final class RegistryFetcher
      */
     public function post(RegistrySource $source, string $url, array $payload, array $headers = []): FetchedDocument
     {
-        return $this->rememberResponse($source->key(), $this->request($source, $url, $payload, $headers, [], null));
+        return $this->rememberResponse($source->key(), $this->request($source, $url, $payload, $headers, [], null, true));
     }
 
     /** @return array{status_code: ?int, content_type: ?string}|null */
@@ -149,7 +151,7 @@ final class RegistryFetcher
      * @param  array<string, string>  $secretQuery
      * @param  (\Closure(string): bool)|null  $isComplete
      */
-    private function request(RegistrySource $source, string $url, ?array $payload, array $headers, array $secretQuery, ?\Closure $isComplete): FetchedDocument
+    private function request(RegistrySource $source, string $url, ?array $payload, array $headers, array $secretQuery, ?\Closure $isComplete, bool $decodeContent): FetchedDocument
     {
         $storeKey = $payload === null ? $url : $url.'#'.hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
         $stored = $this->persistResponses ? $this->store->find($source->key(), $storeKey) : null;
@@ -185,7 +187,7 @@ final class RegistryFetcher
         return $this->exclusively(
             $source->key(),
             $timeout,
-            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval, $timeout, $isComplete),
+            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval, $timeout, $isComplete, $decodeContent),
         );
     }
 
@@ -194,7 +196,7 @@ final class RegistryFetcher
      * @param  array<string, string>  $headers
      * @param  (\Closure(string): bool)|null  $isComplete
      */
-    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval, int $timeout, ?\Closure $isComplete): FetchedDocument
+    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval, int $timeout, ?\Closure $isComplete, bool $decodeContent): FetchedDocument
     {
         // A stored copy that ended early (kept before the check existed) must not answer a 304.
         if ($stored !== null && $isComplete !== null && ! $isComplete((string) $this->store->body($stored))) {
@@ -211,7 +213,7 @@ final class RegistryFetcher
 
             try {
                 $response = $this->http
-                    ->withOptions(['verify' => $this->verify])
+                    ->withOptions(['verify' => $this->verify, 'decode_content' => $decodeContent])
                     ->withUserAgent($this->userAgent())
                     ->withHeaders($headers + $conditional)
                     ->timeout($timeout)
@@ -255,22 +257,25 @@ final class RegistryFetcher
                 throw RegistryRequestFailed::fromStatus($response->status());
             }
 
-            $endedEarly = $isComplete !== null && ! $isComplete($response->body());
+            // Read the body once: each body() call copies it, and a dump can be tens of MB.
+            $body = $response->body();
+            $endedEarly = $isComplete !== null && ! $isComplete($body);
 
-            if (self::isCutShort($response) || $endedEarly) {
+            if (self::isCutShort($response, $body, $decodeContent) || $endedEarly) {
                 if ($attempt >= $this->retry['times']) {
                     throw $endedEarly
-                        ? RegistryRequestFailed::endedEarly(strlen($response->body()))
-                        : RegistryRequestFailed::cutShort(strlen($response->body()), (int) $response->header('Content-Length'));
+                        ? RegistryRequestFailed::endedEarly(strlen($body))
+                        : RegistryRequestFailed::cutShort(strlen($body), (int) $response->header('Content-Length'));
                 }
 
+                unset($body);
                 $this->backoff($attempt, null);
 
                 continue;
             }
 
             if ($this->persistResponses) {
-                $this->store->put($source->key(), $storeKey, $response->body(), [
+                $this->store->put($source->key(), $storeKey, $body, [
                     'status' => $response->status(),
                     'etag' => $response->header('ETag') ?: null,
                     'last_modified' => $response->header('Last-Modified') ?: null,
@@ -280,7 +285,7 @@ final class RegistryFetcher
 
             return new FetchedDocument(
                 $url,
-                $response->body(),
+                $body,
                 $response->header('Content-Type') ?: null,
                 CarbonImmutable::now(),
                 statusCode: $response->status(),
@@ -350,14 +355,14 @@ final class RegistryFetcher
      * A body shorter than the Content-Length the server declared: the connection closed early.
      * Only checked when the body was not decompressed, where the header counts other bytes.
      */
-    private static function isCutShort(Response $response): bool
+    private static function isCutShort(Response $response, string $body, bool $decoded): bool
     {
         $declared = $response->header('Content-Length');
 
+        // Content-Length counts the bytes as sent: comparable only when they were not decoded.
         return ctype_digit($declared)
-            && $response->header('Content-Encoding') === ''
-            && $response->header('X-Encoded-Content-Encoding') === ''
-            && strlen($response->body()) < (int) $declared;
+            && (! $decoded || ($response->header('Content-Encoding') === '' && $response->header('X-Encoded-Content-Encoding') === ''))
+            && strlen($body) < (int) $declared;
     }
 
     private static function isChallenge(Response $response): bool

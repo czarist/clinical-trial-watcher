@@ -27,7 +27,7 @@ final class UminMapperTest extends TestCase
     {
         $rows = [];
 
-        foreach ((new CsvReader)->rows('compress.zlib://'.self::FIXTURES.$fixture) as $row) {
+        foreach ((new CsvReader)->rows('compress.zlib://'.self::FIXTURES.$fixture, 2) as $row) {
             $rows[(string) $row['Unique ID issued by UMIN']] = $row;
         }
 
@@ -78,7 +78,7 @@ final class UminMapperTest extends TestCase
         $this->assertSame(UminClient::DUMP_URL, $study->raw?->url);
         $this->assertStringContainsString('UMIN000012345', (string) $study->raw?->content);
 
-        foreach (['Redacted', 'Email', 'TEL', 'principal investigator'] as $personal) {
+        foreach (['Redacted', 'Email', 'Tel', 'IRB Contact', 'Address'] as $personal) {
             $this->assertStringNotContainsString($personal, (string) $study->raw?->content);
         }
     }
@@ -120,6 +120,10 @@ final class UminMapperTest extends TestCase
         $mapper = new UminMapper;
         $this->assertNull($mapper->payloadId(['Unique ID issued by UMIN' => 'R000014444']));
         $this->assertSame('UMIN000012345', $mapper->payloadId(['unique id issued by umin' => ' UMIN000012345 ']));
+        $this->assertSame('UMIN000040951', $mapper->payloadId(['Unique ID issued by UMIN' => 'UMIN000040951_']));
+        $this->assertSame('C000000003', $mapper->payloadId(['Unique ID issued by UMIN' => 'C000000003']));
+        $this->assertSame('C000000003', $mapper->map(['Unique ID issued by UMIN' => 'C000000003', 'Public title' => 'Legacy number'])->sourceId);
+        $this->assertNull($mapper->payloadId(['Unique ID issued by UMIN' => 'C00000003']));
 
         $this->expectException(InvalidStudyPayload::class);
         $mapper->map(['Public title' => 'No id']);
@@ -132,17 +136,30 @@ final class UminMapperTest extends TestCase
         $this->assertSame([], self::rows('synthetic_ctr_data_e_empty.csv.gz'));
     }
 
-    public function test_a_file_that_is_not_gzip_is_rejected(): void
+    public function test_an_uncompressed_dump_with_one_header_line_is_read(): void
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'umin-test');
-        file_put_contents($path, "Unique ID issued by UMIN,Public title\nUMIN000012345,Plain CSV\n");
+        file_put_contents($path, 'Unique ID issued by UMIN,Public title
+UMIN000012345,Plain CSV
+');
 
         try {
-            $this->expectException(RegistryRequestFailed::class);
-            UminClient::readHeader($path);
+            $this->assertSame(['Unique ID issued by UMIN', 'Public title'], UminClient::readHeader($path));
         } finally {
             unlink($path);
         }
+    }
+
+    public function test_the_dump_header_names_repeated_columns_by_group(): void
+    {
+        $header = UminClient::readHeader(self::FIXTURES.'synthetic_ctr_data_e.csv.gz');
+
+        $this->assertCount(101, $header);
+        $this->assertSame('Receipt number', $header[0]);
+        $this->assertContains('Funding Source: Organization', $header);
+        $this->assertContains('IRB Contact (For public release): Organization', $header);
+        $this->assertContains('Management information: Registered date (4)', $header);
+        $this->assertSame('Column 101', $header[100]);
     }
 
     public function test_a_dump_with_other_columns_is_rejected(): void

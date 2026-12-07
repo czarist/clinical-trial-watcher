@@ -13,15 +13,19 @@ use App\Services\Registries\RegistrySource;
 use Carbon\CarbonInterface;
 
 /**
- * Reads UMIN-CTR from its daily dump, a gzip of one UTF-8 CSV file with LF line ends (UMIN's
- * download page). The dump is downloaded once per run through the RegistryFetcher (its stored
- * copy answers repeated runs while it is unchanged), written to a temporary file and read row by
- * row through the compress.zlib:// stream, so the decompressed CSV (hundreds of MB) is never held
- * in memory. Page tokens are the next row number and the dump's size; a run reading pages in
- * order keeps one open reader instead of skipping rows again for every page.
+ * Reads UMIN-CTR from its daily dump, a gzip of one UTF-8 CSV file (UMIN's download page). Its
+ * first line labels groups of columns (Sponsor, Funding Source, IRB Contact...) and its second
+ * line names the columns; CsvReader::groupedHeader() turns repeated names into unique ones.
  *
- * UMIN publishes no updated-since query: incremental runs keep rows whose last-modified column
- * (unverified name, see UminMapper::LAST_MODIFIED) is on or after the date, and rows without one.
+ * The server labels the .csv.gz file with Content-Encoding: x-gzip, so the dump is downloaded
+ * without decoding (about 45 MB instead of about 185 MB), once per run through the RegistryFetcher
+ * (its stored copy answers repeated runs while it is unchanged), written to a temporary file and
+ * read row by row through the compress.zlib:// stream, which also reads an uncompressed copy. Page
+ * tokens are the next row number and the dump's size; a run reading pages in order keeps one open
+ * reader instead of skipping rows again for every page.
+ *
+ * UMIN publishes no updated-since query: incremental runs keep rows whose "Last modified on" date
+ * is on or after the date, and rows without one.
  */
 final class UminClient implements StudyRegistryClient
 {
@@ -34,6 +38,9 @@ final class UminClient implements StudyRegistryClient
     private ?string $path = null;
 
     private int $size = 0;
+
+    /** Lines of header before the first row: 2 in the published dump. */
+    private int $headerRows = 1;
 
     /** @var \Generator<int, array<string, string|null>>|null */
     private ?\Generator $rows = null;
@@ -98,46 +105,52 @@ final class UminClient implements StudyRegistryClient
     }
 
     /**
-     * The header of a gzip CSV dump, read with a bounded line length.
+     * The column names of a dump (gzip or plain CSV), read with a bounded line length.
      *
      * @return list<string>
      *
-     * @throws RegistryRequestFailed when the file is not a gzip CSV with the expected columns
+     * @throws RegistryRequestFailed when the file is not a CSV with the expected columns
      */
     public static function readHeader(string $path): array
     {
-        $handle = fopen($path, 'rb');
-        $magic = $handle !== false ? fread($handle, 2) : false;
+        return self::layout($path)['header'];
+    }
 
-        if ($handle !== false) {
-            fclose($handle);
-        }
-
-        // compress.zlib:// would read a plain file as is: check the gzip signature first.
-        if ($magic !== "\x1f\x8b") {
-            throw new RegistryRequestFailed('The UMIN-CTR dump is not a gzip file; the download address or format may have changed.');
-        }
-
-        $stream = fopen('compress.zlib://'.$path, 'rb');
+    /**
+     * Where the header ends: the first of the first two lines with the UMIN number column names the
+     * columns, and a line above it labels column groups.
+     *
+     * @return array{header: list<string>, rows: int}
+     *
+     * @throws RegistryRequestFailed when neither line has the UMIN number column
+     */
+    private static function layout(string $path): array
+    {
+        $stream = @fopen('compress.zlib://'.$path, 'rb');
 
         if ($stream === false) {
-            throw new RegistryRequestFailed('The UMIN-CTR dump cannot be decompressed.');
+            throw new RegistryRequestFailed('The UMIN-CTR dump cannot be read.');
         }
 
+        $lines = [];
+
         try {
-            $line = fgets($stream, self::MAX_HEADER_BYTES);
+            while (count($lines) < 2 && is_string($line = fgets($stream, self::MAX_HEADER_BYTES))) {
+                $fields = str_getcsv(preg_replace('/^\x{FEFF}/u', '', rtrim($line, "\r\n")) ?? '', ',', '"', '');
+                $lines[] = array_map(static fn (?string $name): string => trim((string) $name), $fields);
+
+                if (UminMapper::hasIdColumn(end($lines))) {
+                    return [
+                        'header' => count($lines) === 1 ? $lines[0] : CsvReader::groupedHeader($lines),
+                        'rows' => count($lines),
+                    ];
+                }
+            }
         } finally {
             fclose($stream);
         }
 
-        $header = is_string($line) ? str_getcsv(preg_replace('/^\x{FEFF}/u', '', rtrim($line, "\r\n")) ?? '', ',', '"', '') : [];
-        $header = array_map(static fn (?string $name): string => trim((string) $name), $header);
-
-        if (! UminMapper::hasIdColumn($header)) {
-            throw new RegistryRequestFailed('The UMIN-CTR dump has no UMIN trial number column ('.UminMapper::ID[0].'); its layout may have changed.');
-        }
-
-        return $header;
+        throw new RegistryRequestFailed('The UMIN-CTR dump has no UMIN trial number column ('.UminMapper::ID[0].'); the download address or its layout may have changed.');
     }
 
     /**
@@ -146,7 +159,7 @@ final class UminClient implements StudyRegistryClient
     private function rowsFrom(int $offset): \Generator
     {
         if ($this->rows === null || $offset !== $this->position) {
-            $this->rows = (new CsvReader)->rows('compress.zlib://'.$this->path);
+            $this->rows = (new CsvReader)->rows('compress.zlib://'.$this->path, $this->headerRows);
             $this->position = 0;
 
             while ($this->position < $offset && $this->rows->valid()) {
@@ -175,19 +188,19 @@ final class UminClient implements StudyRegistryClient
         return (int) $match[1];
     }
 
-    /** Downloads the dump once and checks that it is the expected gzip CSV. */
+    /** Downloads the dump once, as sent, and checks that it is the expected CSV. */
     private function ensureDump(): void
     {
         if ($this->path !== null) {
             return;
         }
 
-        $document = $this->fetcher->get($this->source, $this->dumpUrl);
+        $document = $this->fetcher->get($this->source, $this->dumpUrl, decodeContent: false);
         $path = $document->toTemporaryFile('gz');
         unset($document);
 
         try {
-            self::readHeader($path);
+            $this->headerRows = self::layout($path)['rows'];
         } catch (RegistryRequestFailed $exception) {
             @unlink($path);
 

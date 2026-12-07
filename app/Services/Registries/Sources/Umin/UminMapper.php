@@ -16,21 +16,25 @@ use App\Services\Registries\Sources\MapsRegistryRecords;
 /**
  * Maps one row of the UMIN-CTR English CSV dump (keyed by its header) to the common study model.
  *
- * UNVERIFIED: no sample of the dump could be read (UMIN's download host disallows AI agents in
- * robots.txt), and UMIN does not document the CSV columns. The mapping is header-driven: each
- * field is looked up by the candidate column names below, taken from the labels of UMIN-CTR's
- * English registration form, and is null when no candidate matches. Check every constant and
- * vocabulary against the first real dump before relying on the data.
+ * UMIN does not document the CSV columns. The mapping is header-driven: each field is looked up
+ * by the candidate column names below and is null when no candidate matches. The first name of
+ * each list, the status, phase, gender and age vocabularies and the date format (2024/06/01) were
+ * checked against the dump of 2026-12-06 (63,509 rows); the other names are kept for older
+ * layouts. Repeated column names carry their group (see CsvReader::groupedHeader()).
  *
  * Columns holding personal data (names, emails, phones, addresses of contact persons and
- * investigators) are never imported and are removed from the kept raw row.
+ * investigators, and the whole IRB contact group) are never imported and are removed from the
+ * kept raw row.
  */
 final class UminMapper implements StudyPayloadMapper
 {
     use MapsRegistryRecords;
 
-    /** The UMIN trial number, UMIN000000000. Unverified column name. */
+    /** The UMIN trial number, UMIN000000000, or C000000000 for trials registered before 2006. */
     public const array ID = ['Unique ID issued by UMIN', 'UMIN ID', 'Unique trial number'];
+
+    /** UMIN-CTR's trial numbers from 2005 and early 2006 (456 rows in 2026), not used by other registries. */
+    private const string LEGACY_ID = '/^C\d{9}$/';
 
     public const array PUBLIC_TITLE = ['Public title', 'Official scientific title of the study'];
 
@@ -46,7 +50,8 @@ final class UminMapper implements StudyPayloadMapper
 
     public const array STUDY_TYPE = ['Study type'];
 
-    public const array SPONSOR = ['Name of primary sponsor', 'Primary sponsor'];
+    /** The "Institute" column of the Sponsor group. */
+    public const array SPONSOR = ['Institute', 'Name of primary sponsor', 'Primary sponsor'];
 
     public const array GENDER = ['Gender'];
 
@@ -85,7 +90,7 @@ final class UminMapper implements StudyPayloadMapper
     /** Headers of columns with personal data, never imported. */
     public const string PERSONAL_HEADER = '/e-?mail|\bTEL\b|phone|fax|address|zip|first name|middle name|last name|person|investigator|contact/i';
 
-    /** Recruitment status labels (unverified, from prior knowledge of the UMIN-CTR form). */
+    /** Recruitment status labels, as in the dump (a few rows leave the status empty). */
     private const array STATUSES = [
         'preinitiation' => StudyStatus::NotYetRecruiting,
         'open public recruiting' => StudyStatus::Recruiting,
@@ -138,7 +143,14 @@ final class UminMapper implements StudyPayloadMapper
 
     public function payloadId(array $payload): ?string
     {
-        $identifier = (new IdentifierParser)->parse(self::value($payload, self::ID));
+        // A few rows end the number with a stray underscore (UMIN000040951_).
+        $value = rtrim(trim((string) self::value($payload, self::ID)), '_');
+
+        if (preg_match(self::LEGACY_ID, $value) === 1) {
+            return $value;
+        }
+
+        $identifier = (new IdentifierParser)->parse($value);
 
         return $identifier?->scheme === IdentifierScheme::Umin ? $identifier->value : null;
     }
@@ -212,7 +224,7 @@ final class UminMapper implements StudyPayloadMapper
         );
     }
 
-    /** A date written 2024/06/01, 2024/06 or 2024 (format unverified), with dashes for the shared parser. */
+    /** A date written 2024/06/01 (2024/06 or 2024 also read), with dashes for the shared parser. */
     private function registryDate(?string $value): ?string
     {
         return $value === null ? null : $this->date(str_replace('/', '-', trim($value)));
