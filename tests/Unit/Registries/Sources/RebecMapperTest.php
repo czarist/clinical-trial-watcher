@@ -177,7 +177,7 @@ final class RebecMapperTest extends TestCase
         $this->assertSame('https://ensaiosclinicos.gov.br/rg/RBR-10jdwz27', $source->recordUrl('RBR-10jdwz27'));
         $this->assertNull($source->recordUrl('RBR-10jdwz27/../xml_ictrp'));
         $this->assertNull($source->recordUrl('rbr-10jdwz27'));
-        $this->assertFalse($source->access()->commercialUse);
+        $this->assertTrue($source->access()->commercialUse);
 
         $this->expectException(InvalidArgumentException::class);
         RebecClient::parseToken('page-two');

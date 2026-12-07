@@ -61,7 +61,6 @@ onMounted(async () => {
                         <dd class="m-0 break-all"><a :href="registry.terms_url" rel="noopener noreferrer" target="_blank">{{ registry.terms_url }}</a></dd>
                     </div>
                 </dl>
-                <p v-if="!registry.commercial_use" class="mt-auto mb-0 flex items-start gap-2 pt-3 text-sm text-amber"><i class="fas fa-circle-info mt-0.5" aria-hidden="true" />{{ t('site.sources.nonCommercial') }}</p>
             </li>
         </ul>
     </div>

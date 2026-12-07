@@ -48,7 +48,7 @@ final class OrphanetSource implements RegistrySource
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: (bool) config('registries.permissions.orphanet', false),
             minIntervalMs: null,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

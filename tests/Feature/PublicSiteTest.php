@@ -21,7 +21,7 @@ final class PublicSiteTest extends TestCase
 
         $this->assertSame('ClinicalTrials.gov', $sources['clinicaltrials_gov']['name']);
         $this->assertSame(['key', 'name', 'terms_url', 'licence', 'attribution', 'commercial_use'], array_keys($sources['clinicaltrials_gov']));
-        $this->assertFalse($sources['rebec']['commercial_use']);
+        $this->assertTrue($sources['rebec']['commercial_use']);
         $this->assertTrue($sources->has('nci_cts'));
 
         // Registries waiting for a key or a written permission are not presented as sources.

@@ -51,7 +51,7 @@ final readonly class HraSource implements RegistrySource
             attribution: 'Source: Health Research Authority research summaries (hra.nhs.uk). © Health Research Authority',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: (bool) config('registries.permissions.'.self::KEY, false),
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

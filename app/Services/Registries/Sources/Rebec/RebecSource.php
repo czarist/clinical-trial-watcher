@@ -46,7 +46,7 @@ final readonly class RebecSource implements RegistrySource
             attribution: 'Source: ReBEC – Registro Brasileiro de Ensaios Clínicos (ensaiosclinicos.gov.br)',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

@@ -50,7 +50,7 @@ final readonly class PpbKenyaSource implements RegistrySource
             attribution: 'Source: Pharmacy and Poisons Board, Kenya – Clinical Trials Registry (ctr.pharmacyboardkenya.org)',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

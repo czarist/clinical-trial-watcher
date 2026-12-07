@@ -176,7 +176,7 @@ final class PpbKenyaMapperTest extends TestCase
         $this->assertSame('https://ctr.pharmacyboardkenya.org/applications/view/1660', $source->recordUrl('view-1660'));
         $this->assertNull($source->recordUrl('ECCT/26/06/01'));
         $this->assertNull($source->recordUrl('view-1660/../edit'));
-        $this->assertFalse($source->access()->commercialUse);
+        $this->assertTrue($source->access()->commercialUse);
 
         $this->expectException(InvalidArgumentException::class);
         PpbKenyaClient::parseToken('2');

@@ -46,7 +46,7 @@ final class CrisSource implements RegistrySource
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
             minIntervalMs: null,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

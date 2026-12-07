@@ -50,7 +50,7 @@ final class SuklSource implements RegistrySource
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: (bool) config('registries.permissions.sukl', false),
             minIntervalMs: 5000,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

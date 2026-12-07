@@ -45,7 +45,7 @@ final class UminSource implements RegistrySource
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: (bool) config('registries.permissions.umin', false),
             minIntervalMs: 10_000,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

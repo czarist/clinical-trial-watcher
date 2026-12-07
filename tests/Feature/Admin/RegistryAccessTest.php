@@ -43,8 +43,8 @@ final class RegistryAccessTest extends TestCase
 
         $this->assertSame('active', $sources['clinicaltrials_gov']['status']);
         $this->assertSame('confirmation_advised', $sources['ctis']['status']);
-        $this->assertSame('paid_use_unconfirmed', $sources['rebec']['status']);
-        $this->assertFalse($sources['rebec']['commercial_use']);
+        $this->assertSame('active', $sources['rebec']['status']);
+        $this->assertTrue($sources['rebec']['commercial_use']);
         $this->assertSame('needs_key', $sources['mfds']['status']);
         $this->assertSame([['name' => 'REGISTRY_MFDS_SERVICE_KEY', 'is_set' => false]], $sources['mfds']['settings']);
         $this->assertSame('needs_permission', $sources['hra']['status']);
@@ -62,7 +62,7 @@ final class RegistryAccessTest extends TestCase
 
         $hra = $this->sources()['hra'];
 
-        $this->assertSame('paid_use_unconfirmed', $hra['status']);
+        $this->assertSame('active', $hra['status']);
         $this->assertTrue($hra['automated_access_allowed']);
         $this->assertSame([['name' => 'REGISTRY_PERMISSION_HRA', 'is_set' => true]], $hra['settings']);
     }

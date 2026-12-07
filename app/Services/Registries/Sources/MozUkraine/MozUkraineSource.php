@@ -51,7 +51,7 @@ final class MozUkraineSource implements RegistrySource
             attribution: 'Source: Наказ МОЗ України (Ministry of Health of Ukraine order) and its annex, moz.gov.ua',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

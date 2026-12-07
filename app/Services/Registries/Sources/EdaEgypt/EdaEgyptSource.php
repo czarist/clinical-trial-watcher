@@ -50,7 +50,7 @@ final class EdaEgyptSource implements RegistrySource
             attribution: 'Source: Egyptian Drug Authority, Clinical Trials Registry at EDA',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 

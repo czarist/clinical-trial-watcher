@@ -52,7 +52,7 @@ final readonly class AnzctrSource implements RegistrySource
             attribution: 'Source: Australian New Zealand Clinical Trials Registry (ANZCTR), processed on the date shown; fields reformatted and summarised.',
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: (bool) config('registries.permissions.'.self::KEY, false),
-            commercialUse: false,
+            commercialUse: true,
         );
     }
 
