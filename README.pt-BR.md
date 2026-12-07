@@ -118,6 +118,7 @@ Cada registro guarda a sua origem (`source`) e o seu identificador nela (`source
 ### Digests com IA (Pro AI e Team AI)
 
 - Uma busca salva pode ter um digest com IA, diário ou semanal, em qualquer um dos sete idiomas abaixo. Desativá-lo mantém o alerta básico funcionando.
+- O digest só é gerado quando alguém pede: o botão **Gerar resumo com IA** na página de alertas (ou `POST /api/alerts/{id}/digests`) cobre o último dia ou a última semana completos da busca salva. Ele é gerado uma vez na fila, mostrado na página e enviado por e-mail; pedir de novo a mesma janela devolve a mesma edição sem chamar o modelo outra vez. Cada conta pode fazer 20 pedidos por hora.
 - O backend escolhe as mudanças que corresponderam à busca no período, conta e ordena por relevância a partir dos critérios da busca (por exemplo, um centro que começou a recrutar num país monitorado fica acima de uma mudança de data). O modelo só redige um resumo factual curto de cada mudança a partir dos fatos registrados.
 - Cada digest mostra a busca salva, o período, o número de atualizações correspondentes, as mudanças mais relevantes com o motivo de corresponderem e, para cada estudo, o número NCT, a data de atualização no registro e o link do ClinicalTrials.gov (montado pelo servidor a partir do número NCT validado). Fatos ausentes aparecem como ausentes, e o digest avisa quando lista só as atualizações mais relevantes.
 - Só fatos públicos do registro vão para o modelo: nenhum dado da conta, e-mail ou anotação do usuário. A resposta precisa ser um JSON ligado às mudanças pedidas; resumos com links, outros números NCT ou frases sobre elegibilidade, tratamento ou eficácia são rejeitados.
@@ -224,12 +225,23 @@ A página **Acesso aos registros** do painel de administração mostra, para cad
 
 ### Configurar a cobrança
 
-A pesquisa e os alertas básicos funcionam sem o Stripe. Para vender o Pro AI e o Team AI:
+A pesquisa e os alertas básicos funcionam sem o Stripe. Configure a cobrança e teste todos os fluxos primeiro em uma sandbox do Stripe (modo de teste); as chaves live vêm por último.
 
-1. Defina `STRIPE_KEY`, `STRIPE_SECRET` e `STRIPE_WEBHOOK_SECRET` no `.env`.
-2. No Stripe, crie dois preços recorrentes mensais em USD: US$ 19,00 para o Pro AI e US$ 99,00 para o Team AI. Coloque os IDs em `STRIPE_PRICE_PRO_AI` e `STRIPE_PRICE_TEAM_AI`.
+**Sandbox (modo de teste)**
+
+1. No Dashboard do Stripe, crie uma sandbox e copie as chaves de teste (`pk_test_…`, `sk_test_…`) para `STRIPE_KEY` e `STRIPE_SECRET` no `.env`. Nunca as commite.
+2. Rode `docker-compose exec app php artisan billing:create-test-prices`. Ele cria na sandbox os preços mensais em USD do Pro AI (US$ 19,00) e do Team AI (US$ 99,00) uma única vez (uma segunda execução os encontra pela lookup key), recusa chave live e mostra as linhas `STRIPE_PRICE_PRO_AI` e `STRIPE_PRICE_TEAM_AI` para colocar no `.env`.
 3. Rode `docker-compose exec app php artisan billing:check-prices`. Ele copia os IDs para os planos e confere se cada preço está ativo e cobra o valor do plano em USD todo mês; se não, falha e diz qual é o problema. O checkout faz a mesma conferência e recusa um preço divergente.
-4. Aponte um webhook do Stripe para `https://<seu-host>/stripe/webhook` com os eventos `customer.subscription.*` e `invoice.*`.
+4. Receba os webhooks com a Stripe CLI: `docker-compose --profile stripe up -d stripe` encaminha para `/stripe/webhook` os eventos que o Cashier trata. Coloque em `STRIPE_WEBHOOK_SECRET` o segredo mostrado por `docker-compose --profile stripe run --rm stripe listen --print-secret`.
+5. Teste com os cartões de teste do Stripe, com qualquer validade futura e qualquer CVC: `4242 4242 4242 4242` paga, `4000 0025 0000 3155` pede 3-D Secure e `4000 0000 0000 0341` é aceito mas falha na cobrança seguinte (pagamento recusado). Teste o checkout, a troca entre Pro AI e Team AI, o cancelamento, a retomada e o pagamento recusado, e confira se a assinatura, os recursos de IA e o espaço da equipe acompanham cada webhook.
+6. Nas configurações da sandbox, ative o portal do cliente (formas de pagamento, faturas, cancelamento) e ajuste recibos e impostos conforme o operador precisar. Deixe desligadas no portal a pausa e a troca de e-mail: o app não tem estado de pausa, e o e-mail pertence à conta do app. Para cobrar impostos, ative o Stripe Tax (endereço de origem e registros) e depois defina `BILLING_AUTOMATIC_TAX=true`: o Checkout passa a calcular o imposto, pedir o endereço de cobrança e aceitar um número fiscal. Deixe `false` enquanto o Stripe Tax estiver inativo; caso contrário, o Stripe recusa o checkout. O Stripe não oferece o Stripe Tax para contas registradas no Brasil. Os preços já incluem impostos (`billing.tax_behavior` = `inclusive`), e o `billing:check-prices` aponta um preço que soma o imposto por fora.
+
+**Indo para produção**
+
+1. Ative a conta Stripe. No modo live, crie os mesmos produtos e preços e repita as configurações de portal, recibos e impostos: nada é copiado da sandbox.
+2. Troque `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO_AI` e `STRIPE_PRICE_TEAM_AI` pelos valores live e rode `billing:check-prices` de novo.
+3. Crie o webhook de produção com `docker-compose exec app php artisan cashier:webhook --url=https://<seu-host>/stripe/webhook` (eventos do Cashier) e coloque o segredo dele em `STRIPE_WEBHOOK_SECRET`. A Stripe CLI é só para desenvolvimento local.
+4. Faça uma compra com um cartão real, confira o fluxo completo e estorne.
 
 Assinaturas existentes: a migration `2026_11_24_000001_add_free_and_ai_plans` marca Basic, Pro e Enterprise como legados sem alterar preços, IDs de preço do Stripe, assinaturas ou clientes. Quem assina um plano legado continua nele, cobrado como antes, sem recursos de IA. Mantenha o `stripe_price_id` dos planos legados preenchido (página Planos na Administração) para que os webhooks continuem reconhecendo essas assinaturas; não é preciso mapear nada para os planos novos. Contas ainda dentro do antigo teste de 14 dias passam a usar o Free.
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # qualquer API compatível com a OpenAI
 AI_API_KEY=...                          # só no servidor
 AI_MODEL=...                            # um nome de modelo aceito pelo provedor
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 Limites: `AI_TIMEOUT` (segundos, 30), `AI_RETRIES` (2) e `AI_RETRY_SLEEP_MS` (2000), `AI_MAX_INPUT_CHARS` (12000 caracteres por requisição), `AI_MAX_OUTPUT_TOKENS` (1200) e `AI_DIGEST_MAX_ITEMS` (10 estudos por digest). O log registra o status, a duração, os acertos de cache e os tokens de cada digest, nunca a chave da API nem a entrada e a saída do modelo. Os operadores veem como cada edição foi escrita (`ai`, `partial` ou `fallback`) e o motivo da alternativa em `GET /api/admin/digests`.
 
-O agendador coloca na fila os digests diários às 07:30 e os semanais às segundas às 07:30 (`php artisan digests:dispatch daily|weekly`); o contêiner `queue` gera e envia.
+Os digests com IA não são agendados, então o modelo só é chamado para digests que alguém pediu. O contêiner `queue` gera e envia o digest pedido. O operador ainda pode enfileirar à mão todas as edições de uma janela com `php artisan digests:dispatch daily|weekly`.
 
 ### Verificar localmente
 
 1. Entre com o administrador do seeder e importe uma página de estudos (acima).
 2. Crie um alerta na página Alertas: funciona no Free. A seção de digest com IA mostra os digests de exemplo e a ação de upgrade.
 3. Abra `http://localhost:8000/digests/samples` para ver as duas edições de exemplo.
-4. Sem o Stripe, dê um plano a uma conta pelo Tinker para testar as telas pagas, por exemplo uma linha local em `subscriptions` com `stripe_status` `active` e o `plan_id` do Pro AI ou do Team AI. Depois ative um digest com IA, rode outra importação e `php artisan digests:dispatch daily --end=tomorrow` (assim o período inclui hoje); com `MAIL_MAILER=log` o e-mail do digest vai para `storage/logs/laravel.log` e o relatório aparece na página Digests com IA.
+4. Sem o Stripe, dê um plano a uma conta pelo Tinker para testar as telas pagas, por exemplo uma linha local em `subscriptions` com `stripe_status` `active` e o `plan_id` do Pro AI ou do Team AI. Depois ative um digest com IA, rode outra importação e clique em **Gerar resumo com IA** na página de alertas (cobre ontem ou a semana passada) ou rode `php artisan digests:dispatch daily --end=tomorrow` (assim o período inclui hoje); com `MAIL_MAILER=log` o e-mail do digest vai para `storage/logs/laravel.log` e o relatório aparece na página Digests com IA.
 
 ## API
 
@@ -277,6 +290,7 @@ Todas as rotas ficam em `/api` e respondem em JSON. Rotas protegidas exigem `Aut
 | `GET` `POST` | `/alerts` | `create_alerts`, e-mail confirmado | Lista ou cria buscas salvas; `team_id` para as compartilhadas de uma equipe (o dono cria, os membros listam) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | dono; membros da equipe leem as compartilhadas | Lê, altera ou exclui uma busca salva, inclusive `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) e `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | dono, membros da equipe | Estudos que corresponderam |
+| `POST` | `/alerts/{id}/digests` | dono, membros da equipe; Pro AI ou Team AI | Pede o digest com IA do último dia ou semana completos: 202 com a edição `pending` enquanto é gerada, 200 quando já está `generated` ou `empty`; a mesma janela devolve sempre a mesma edição. 422 se a busca salva estiver pausada ou o digest com IA desligado; 20 pedidos por hora |
 | `GET` | `/plans` | público | Free, Pro AI e Team AI com preços em USD e recursos |
 | `GET` | `/digests/samples` | público | Duas edições de digest de exemplo com dados sintéticos |
 | `GET` | `/registries` | público | Registros de onde estudos podem ser importados, com licença, atribuição e link dos termos |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Importação: scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
               → ClinicalTrialsGovClient (páginas, novas tentativas) → StudyMapper → ClinicalTrialSynchronizer (uma transação por estudo)
               → evento ClinicalTrialsImported → MatchAlertsJob → AlertMatcher → AlertNotifier (e-mail)
-Digests:    scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identidade, trava, direito de acesso)
+Digests:    user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identidade, trava, direito de acesso)
               → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider ou texto factual) → DigestDeliverer (e-mail)
 API:        nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → serviço
 Web:        o Laravel serve resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ O esquema do banco é definido apenas pelas migrations em `database/migrations/`
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 status, fases, permissões, frequência dos alertas e dos digests, papel na equipe
   Http/                  Controllers/Api (e Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/

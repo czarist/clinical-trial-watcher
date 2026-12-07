@@ -118,6 +118,7 @@ Cada entrada guarda su registro (`source`) y su identificador en él (`source_id
 ### Resúmenes con IA (Pro AI y Team AI)
 
 - Una búsqueda guardada puede tener un resumen con IA, diario o semanal, en cualquiera de los siete idiomas indicados más abajo. Desactivarlo mantiene la alerta básica en funcionamiento.
+- Un resumen solo se genera cuando alguien lo pide: el botón **Obtener resumen con IA** de la página de alertas (o `POST /api/alerts/{id}/digests`) cubre el último día o la última semana completos de la búsqueda guardada. Se genera una vez en la cola, se muestra en la página y se envía por correo; pedir de nuevo el mismo periodo devuelve la misma edición sin volver a llamar al modelo. Cada cuenta puede hacer 20 solicitudes por hora.
 - El backend selecciona los cambios que coincidieron con la búsqueda guardada en el periodo del informe, los cuenta y los ordena según los criterios de la búsqueda (por ejemplo, un centro que empieza a reclutar en un país que la búsqueda vigila queda por encima de un cambio de fecha). El modelo solo redacta un breve resumen factual de cada cambio a partir de los hechos registrados.
 - Cada resumen muestra la búsqueda guardada, el periodo, el número de actualizaciones coincidentes, los cambios más relevantes con el motivo de la coincidencia y, para cada estudio, su número NCT, la fecha de actualización en el registro y el enlace a ClinicalTrials.gov (que el servidor construye a partir del número NCT validado). Los datos ausentes se indican como ausentes, y el resumen avisa cuando solo enumera las actualizaciones más relevantes.
 - Al modelo solo se envían datos públicos del registro: ningún dato de la cuenta, dirección de correo ni nota del usuario. Su respuesta debe ser JSON vinculado a los cambios solicitados; se rechazan los resúmenes con enlaces, con otros números NCT o con afirmaciones sobre elegibilidad, tratamiento o eficacia.
@@ -224,12 +225,23 @@ La página **Acceso a los registros** del panel de administración indica, para 
 
 ### Configuración de la facturación
 
-La búsqueda y las alertas básicas funcionan sin Stripe. Para vender Pro AI y Team AI:
+La búsqueda y las alertas básicas funcionan sin Stripe. Configure la facturación y pruebe todos los flujos primero en un sandbox de Stripe (modo de prueba); las claves live van al final.
 
-1. Defina `STRIPE_KEY`, `STRIPE_SECRET` y `STRIPE_WEBHOOK_SECRET` en `.env`.
-2. En Stripe, cree dos precios mensuales recurrentes en USD: $19.00 para Pro AI y $99.00 para Team AI. Ponga sus IDs en `STRIPE_PRICE_PRO_AI` y `STRIPE_PRICE_TEAM_AI`.
+**Sandbox (modo de prueba)**
+
+1. En el Dashboard de Stripe, cree un sandbox y copie sus claves de prueba (`pk_test_…`, `sk_test_…`) en `STRIPE_KEY` y `STRIPE_SECRET` de `.env`. Nunca las incluya en un commit.
+2. Ejecute `docker-compose exec app php artisan billing:create-test-prices`. Crea en el sandbox los precios mensuales en USD de Pro AI ($19.00) y Team AI ($99.00) una sola vez (una segunda ejecución los encuentra por su lookup key), rechaza una clave live y muestra las líneas `STRIPE_PRICE_PRO_AI` y `STRIPE_PRICE_TEAM_AI` para poner en `.env`.
 3. Ejecute `docker-compose exec app php artisan billing:check-prices`. Copia los IDs a los planes y comprueba que cada precio está activo y cobra cada mes el importe del plan en USD; si no, falla e indica el problema. El checkout realiza la misma comprobación y rechaza un precio que no coincida.
-4. Apunte un webhook de Stripe a `https://<your-host>/stripe/webhook` con los eventos `customer.subscription.*` e `invoice.*`.
+4. Reciba los webhooks con la Stripe CLI: `docker-compose --profile stripe up -d stripe` reenvía a `/stripe/webhook` los eventos que maneja Cashier. Ponga en `STRIPE_WEBHOOK_SECRET` el secreto que muestra `docker-compose --profile stripe run --rm stripe listen --print-secret`.
+5. Pruebe con las tarjetas de prueba de Stripe, con cualquier fecha futura y cualquier CVC: `4242 4242 4242 4242` paga, `4000 0025 0000 3155` pide 3-D Secure y `4000 0000 0000 0341` se acepta pero falla en el siguiente cobro (pago fallido). Pruebe el checkout, el cambio entre Pro AI y Team AI, la cancelación, la reanudación y el pago fallido, y compruebe que la suscripción, las funciones de IA y el espacio del equipo siguen cada webhook.
+6. En la configuración del sandbox, active el portal del cliente (métodos de pago, facturas, cancelación) y ajuste los recibos y los impuestos que necesite el operador. Deje desactivadas en el portal la pausa y el cambio de correo: la aplicación no tiene estado de pausa y el correo pertenece a la cuenta de la aplicación. Para cobrar impuestos, active Stripe Tax (dirección de origen y registros) y luego defina `BILLING_AUTOMATIC_TAX=true`: Checkout calcula el impuesto, pide la dirección de facturación y acepta un número fiscal. Déjelo en `false` mientras Stripe Tax esté inactivo; si no, Stripe rechaza el checkout. Stripe no ofrece Stripe Tax a cuentas registradas en Brasil. Los precios incluyen impuestos (`billing.tax_behavior` = `inclusive`) y `billing:check-prices` informa de un precio que suma el impuesto aparte.
+
+**Paso a producción**
+
+1. Active la cuenta de Stripe. En modo live, cree los mismos productos y precios y repita la configuración del portal, los recibos y los impuestos: nada se copia del sandbox.
+2. Sustituya `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO_AI` y `STRIPE_PRICE_TEAM_AI` por los valores live y vuelva a ejecutar `billing:check-prices`.
+3. Cree el webhook de producción con `docker-compose exec app php artisan cashier:webhook --url=https://<your-host>/stripe/webhook` (eventos de Cashier) y ponga su secreto en `STRIPE_WEBHOOK_SECRET`. La Stripe CLI es solo para desarrollo local.
+4. Haga una compra con una tarjeta real, compruebe el flujo completo y reembólsela.
 
 Suscripciones existentes: la migración `2026_11_24_000001_add_free_and_ai_plans` marca Basic, Pro y Enterprise como heredados sin cambiar sus precios, los IDs de precio de Stripe, las suscripciones ni los clientes. Un suscriptor de un plan heredado lo conserva, facturado como antes, sin funciones de IA. Mantenga definido el `stripe_price_id` de los planes heredados (página Planes en Administración) para que los webhooks sigan asociándose a sus suscripciones; no hace falta asignar nada a los planes nuevos. Las cuentas que seguían dentro del antiguo periodo de prueba de 14 días al registrarse ahora usan Free.
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 AI_API_KEY=...                          # server-side only
 AI_MODEL=...                            # a model name the provider accepts
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 Límites: `AI_TIMEOUT` (segundos, 30), `AI_RETRIES` (2) y `AI_RETRY_SLEEP_MS` (2000), `AI_MAX_INPUT_CHARS` (12000 caracteres por solicitud), `AI_MAX_OUTPUT_TOKENS` (1200) y `AI_DIGEST_MAX_ITEMS` (10 estudios por resumen). El log registra el estado, la duración, los aciertos de caché y el número de tokens de cada resumen, nunca la clave de la API ni la entrada y salida del modelo. Los operadores ven la generación de cada edición (`ai`, `partial` o `fallback`) y el motivo de la alternativa en `GET /api/admin/digests`.
 
-El planificador encola los resúmenes diarios a las 07:30 y los semanales los lunes a las 07:30 (`php artisan digests:dispatch daily|weekly`); el contenedor `queue` los genera y los envía.
+Los resúmenes con IA no se programan, así que el modelo solo se llama para los resúmenes que alguien pidió. El contenedor `queue` genera y envía el resumen solicitado. Un operador todavía puede encolar a mano todas las ediciones de un periodo con `php artisan digests:dispatch daily|weekly`.
 
 ### Probarlo en local
 
 1. Inicie sesión como el administrador del seeder e importe una página de estudios (ver arriba).
 2. Cree una alerta en la página Alertas: funciona en Free. Su sección de resumen con IA muestra los resúmenes de ejemplo y la acción para mejorar el plan.
 3. Abra `http://localhost:8000/digests/samples` para ver las dos ediciones de ejemplo.
-4. Sin Stripe, asigne manualmente un plan a una cuenta en Tinker para probar las pantallas de pago, por ejemplo con una fila local en `subscriptions` con `stripe_status` `active` y el `plan_id` de Pro AI o de Team AI. Después active un resumen con IA, ejecute otra importación y `php artisan digests:dispatch daily --end=tomorrow` (así el periodo incluye el día de hoy); con `MAIL_MAILER=log`, el correo del resumen se escribe en `storage/logs/laravel.log` y el informe aparece en la página Resúmenes con IA.
+4. Sin Stripe, asigne manualmente un plan a una cuenta en Tinker para probar las pantallas de pago, por ejemplo con una fila local en `subscriptions` con `stripe_status` `active` y el `plan_id` de Pro AI o de Team AI. Después active un resumen con IA, ejecute otra importación y pulse **Obtener resumen con IA** en la página de alertas (cubre ayer o la semana pasada) o ejecute `php artisan digests:dispatch daily --end=tomorrow` (así el periodo incluye el día de hoy); con `MAIL_MAILER=log`, el correo del resumen se escribe en `storage/logs/laravel.log` y el informe aparece en la página Resúmenes con IA.
 
 ## API
 
@@ -277,6 +290,7 @@ Todas las rutas están bajo `/api` y devuelven JSON. Las rutas protegidas requie
 | `GET` `POST` | `/alerts` | `create_alerts`, correo confirmado | Lista o crea búsquedas guardadas; `team_id` para las compartidas de un equipo (el propietario crea, los miembros listan) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | propietario; los miembros del equipo pueden leer las compartidas | Lee, modifica o elimina una búsqueda guardada, incluidos `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) y `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | propietario, miembros del equipo | Estudios que coincidieron |
+| `POST` | `/alerts/{id}/digests` | propietario, miembros del equipo; Pro AI o Team AI | Pide el resumen con IA del último día o semana completos: 202 con la edición `pending` mientras se genera, 200 cuando ya está `generated` o `empty`; el mismo periodo devuelve siempre la misma edición. 422 si la búsqueda guardada está en pausa o su resumen con IA está desactivado; 20 solicitudes por hora |
 | `GET` | `/plans` | pública | Free, Pro AI y Team AI con precios en USD y funciones |
 | `GET` | `/digests/samples` | pública | Dos ediciones de resumen de ejemplo con datos sintéticos |
 | `GET` | `/registries` | pública | Registros de los que se pueden importar estudios, con licencia, atribución y enlace a sus términos |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Import:  scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
            → ClinicalTrialsGovClient (pages, retries) → StudyMapper → ClinicalTrialSynchronizer (one transaction per study)
            → ClinicalTrialsImported event → MatchAlertsJob → AlertMatcher → AlertNotifier (email)
-Digests: scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
+Digests: user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
            → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider or factual text) → DigestDeliverer (email)
 API:     nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → service
 Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ El esquema se define únicamente mediante las migraciones de `database/migration
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 statuses, phases, permissions, alert and digest frequency, team role
   Http/                  Controllers/Api (and Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/

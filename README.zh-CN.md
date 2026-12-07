@@ -118,6 +118,7 @@
 ### AI 摘要（Pro AI 和 Team AI）
 
 - 已保存的搜索可以开启 AI 摘要，按每日或每周发送，可使用下文列出的七种语言中的任意一种。关闭 AI 摘要后，基础提醒仍会继续运行。
+- 只有在有人请求时才会生成摘要：提醒页面上的 **获取 AI 摘要** 按钮（或 `POST /api/alerts/{id}/digests`）覆盖已保存搜索最近完整的一天或一周。摘要在队列中只生成一次，显示在页面上并通过电子邮件发送；再次请求同一时间窗口会返回同一期摘要，不会再次调用模型。每个账户每小时最多请求 20 次。
 - 后端挑选出报告时间窗口内与已保存搜索匹配的变更，进行计数，并根据已保存搜索的条件排序（例如，在该搜索关注的国家中新开始招募的研究机构，排名高于日期变更）。模型只负责根据已记录的事实，为每项变更撰写简短的事实性摘要。
 - 每期摘要展示已保存的搜索、时间段、匹配更新的数量、最相关的变更及其匹配原因，并为每项研究列出 NCT 编号、注册库更新日期和 ClinicalTrials.gov 链接（由服务器根据经过校验的 NCT 编号生成）。缺失的事实会被明确标注为缺失；当摘要只列出最相关的更新时也会注明。
 - 发送给模型的只有公开的注册库事实：不包含账户数据、电子邮件地址或用户备注。模型的回答必须是与所请求变更对应的 JSON；包含链接、其他 NCT 编号或涉及入选资格、治疗或疗效措辞的摘要会被拒绝。
@@ -224,12 +225,23 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 ### 计费配置
 
-搜索和基础提醒无需 Stripe 即可使用。如需销售 Pro AI 和 Team AI：
+搜索和基础提醒无需 Stripe 即可使用。请先在 Stripe 沙盒（测试模式）中配置计费并测试所有流程，最后再使用 live 密钥。
 
-1. 在 `.env` 中设置 `STRIPE_KEY`、`STRIPE_SECRET` 和 `STRIPE_WEBHOOK_SECRET`。
-2. 在 Stripe 中创建两个以美元计价的按月循环价格：Pro AI 为 $19.00，Team AI 为 $99.00。将它们的 ID 填入 `STRIPE_PRICE_PRO_AI` 和 `STRIPE_PRICE_TEAM_AI`。
+**沙盒（测试模式）**
+
+1. 在 Stripe Dashboard 中创建沙盒，把测试密钥（`pk_test_…`、`sk_test_…`）复制到 `.env` 的 `STRIPE_KEY` 和 `STRIPE_SECRET`。切勿提交它们。
+2. 运行 `docker-compose exec app php artisan billing:create-test-prices`。它在沙盒中只创建一次 Pro AI（$19.00）和 Team AI（$99.00）的美元月度价格（再次运行会按 lookup key 找到同一价格），拒绝 live 密钥，并输出应写入 `.env` 的 `STRIPE_PRICE_PRO_AI` 和 `STRIPE_PRICE_TEAM_AI` 行。
 3. 运行 `docker-compose exec app php artisan billing:check-prices`。它会把这些 ID 复制到对应套餐，并检查每个价格是否处于激活状态、是否每月按套餐金额以美元收费；否则命令会失败并指出问题所在。Checkout 也会执行同样的检查，并拒绝不匹配的价格。
-4. 将 Stripe webhook 指向 `https://<your-host>/stripe/webhook`，并订阅 `customer.subscription.*` 和 `invoice.*` 事件。
+4. 用 Stripe CLI 接收 webhook：`docker-compose --profile stripe up -d stripe` 会把 Cashier 处理的事件转发到 `/stripe/webhook`。把 `docker-compose --profile stripe run --rm stripe listen --print-secret` 输出的签名密钥填入 `STRIPE_WEBHOOK_SECRET`。
+5. 使用 Stripe 测试卡（任意未来的有效期和任意 CVC）进行测试：`4242 4242 4242 4242` 支付成功，`4000 0025 0000 3155` 要求 3-D Secure，`4000 0000 0000 0341` 可以绑定但下一次扣款失败（支付失败）。测试结账、在 Pro AI 和 Team AI 之间切换、取消、恢复和支付失败，并检查订阅、AI 功能和团队空间是否随每个 webhook 更新。
+6. 在沙盒设置中开启客户门户（支付方式、发票、取消订阅），并按运营方需要设置收据和税务。在门户中保持暂停订阅和更改邮箱为关闭：应用没有暂停状态，邮箱属于应用账户。如需征税，请先启用 Stripe Tax（经营地址和税务登记），再设置 `BILLING_AUTOMATIC_TAX=true`：Checkout 会计算税费、要求填写账单地址并接受税号。Stripe Tax 未启用时请保持 `false`，否则 Stripe 会拒绝结账。Stripe 不向在巴西注册的账户提供 Stripe Tax。价格已含税（`billing.tax_behavior` = `inclusive`），另行加税的价格会由 `billing:check-prices` 报告。
+
+**切换到生产环境**
+
+1. 激活 Stripe 账户。在 live 模式下创建相同的产品和价格，并重新设置门户、收据和税务：沙盒中的设置不会带过来。
+2. 把 `STRIPE_KEY`、`STRIPE_SECRET`、`STRIPE_PRICE_PRO_AI` 和 `STRIPE_PRICE_TEAM_AI` 换成 live 值，并再次运行 `billing:check-prices`。
+3. 用 `docker-compose exec app php artisan cashier:webhook --url=https://<your-host>/stripe/webhook` 创建生产 webhook（Cashier 的事件），并把它的签名密钥填入 `STRIPE_WEBHOOK_SECRET`。Stripe CLI 仅用于本地开发。
+4. 用真实银行卡购买一次，检查完整流程后退款。
 
 现有订阅：迁移 `2026_11_24_000001_add_free_and_ai_plans` 将 Basic、Pro 和 Enterprise 标记为旧版套餐，但不会更改它们的价格、Stripe 价格 ID、订阅或客户。旧版套餐的订阅者会保留原套餐，按原方式计费，且不提供 AI 功能。请保留旧版套餐的 `stripe_price_id`（在管理后台的套餐页面中），以便 webhook 继续匹配其订阅；无需将任何内容映射到新套餐。仍处于旧的 14 天注册试用期内的账户现在使用 Free。
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 AI_API_KEY=...                          # server-side only
 AI_MODEL=...                            # a model name the provider accepts
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 限制项：`AI_TIMEOUT`（秒，30）、`AI_RETRIES`（2）和 `AI_RETRY_SLEEP_MS`（2000）、`AI_MAX_INPUT_CHARS`（每次请求 12000 个字符）、`AI_MAX_OUTPUT_TOKENS`（1200）以及 `AI_DIGEST_MAX_ITEMS`（每期摘要 10 项研究）。日志会记录每期摘要的状态、耗时、缓存命中和 token 数量，但从不记录 API 密钥以及模型的输入和输出。运维人员可在 `GET /api/admin/digests` 查看每期的生成方式（`ai`、`partial` 或 `fallback`）以及回退原因。
 
-调度器在每天 07:30 将每日摘要加入队列，在每周一 07:30 将每周摘要加入队列（`php artisan digests:dispatch daily|weekly`）；`queue` 容器负责生成并发送。
+AI 摘要不再定时生成，因此只有在有人请求摘要时才会调用模型。`queue` 容器负责生成并发送被请求的摘要。运营者仍可使用 `php artisan digests:dispatch daily|weekly` 手动将某个时间窗口的所有摘要加入队列。
 
 ### 本地验证
 
 1. 以预置的管理员身份登录，并导入一页研究（见上文）。
 2. 在“提醒”页面创建一个提醒：它在 Free 套餐上即可使用。其 AI 摘要部分会显示摘要示例和升级操作。
 3. 打开 `http://localhost:8000/digests/samples` 查看两期摘要示例。
-4. 在没有 Stripe 的情况下，可以在 Tinker 中手动为账户分配套餐来试用付费页面，例如在本地创建一条 `subscriptions` 记录，`stripe_status` 为 `active`，`plan_id` 为 Pro AI 或 Team AI 的 ID。然后开启 AI 摘要，再运行一次导入和 `php artisan digests:dispatch daily --end=tomorrow`（此时时间窗口包含今天）；在 `MAIL_MAILER=log` 下，摘要邮件会写入 `storage/logs/laravel.log`，报告会出现在 AI 摘要页面上。
+4. 在没有 Stripe 的情况下，可以在 Tinker 中手动为账户分配套餐来试用付费页面，例如在本地创建一条 `subscriptions` 记录，`stripe_status` 为 `active`，`plan_id` 为 Pro AI 或 Team AI 的 ID。然后开启 AI 摘要，再运行一次导入和 在提醒页面点击 **获取 AI 摘要**（覆盖昨天或上周），或运行 `php artisan digests:dispatch daily --end=tomorrow`（此时时间窗口包含今天）；在 `MAIL_MAILER=log` 下，摘要邮件会写入 `storage/logs/laravel.log`，报告会出现在 AI 摘要页面上。
 
 ## API
 
@@ -277,6 +290,7 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` `POST` | `/alerts` | `create_alerts`，已确认邮箱 | 列出或创建已保存的搜索；使用 `team_id` 处理团队共享的搜索（所有者创建，成员查看列表） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 所有者；团队成员可读取共享的搜索 | 读取、修改或删除已保存的搜索，包括 `ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）和 `ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`） |
 | `GET` | `/alerts/{id}/matches` | 所有者、团队成员 | 匹配的研究 |
+| `POST` | `/alerts/{id}/digests` | 所有者、团队成员；Pro AI 或 Team AI | 请求最近完整一天或一周的 AI 摘要：生成期间返回 202 和 `pending` 状态的摘要，已是 `generated` 或 `empty` 时返回 200；同一时间窗口始终返回同一期摘要。已保存搜索已暂停或其 AI 摘要已关闭时返回 422；每小时 20 次 |
 | `GET` | `/plans` | 公开 | Free、Pro AI 和 Team AI 及其美元价格和功能 |
 | `GET` | `/digests/samples` | 公开 | 两期使用虚构数据的摘要示例 |
 | `GET` | `/registries` | 公开 | 可导入研究的注册库，含许可、署名要求和条款链接 |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Import:  scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
            → ClinicalTrialsGovClient (pages, retries) → StudyMapper → ClinicalTrialSynchronizer (one transaction per study)
            → ClinicalTrialsImported event → MatchAlertsJob → AlertMatcher → AlertNotifier (email)
-Digests: scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
+Digests: user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
            → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider or factual text) → DigestDeliverer (email)
 API:     nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → service
 Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow �
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 statuses, phases, permissions, alert and digest frequency, team role
   Http/                  Controllers/Api (and Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/

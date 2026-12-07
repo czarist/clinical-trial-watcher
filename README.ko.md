@@ -118,6 +118,7 @@
 ### AI 다이제스트 (Pro AI 및 Team AI)
 
 - 저장된 검색에 일일 또는 주간 AI 다이제스트를 설정할 수 있으며, 아래 7개 언어 중 어느 것으로든 받을 수 있습니다. 다이제스트를 꺼도 기본 알림은 계속 동작합니다.
+- 다이제스트는 누군가 요청할 때만 생성됩니다. 알림 페이지의 **AI 다이제스트 받기** 버튼(또는 `POST /api/alerts/{id}/digests`)은 저장된 검색의 지난 하루 또는 지난 한 주 전체를 다룹니다. 대기열에서 한 번 생성되어 페이지에 표시되고 이메일로 전송되며, 같은 기간을 다시 요청하면 모델을 다시 호출하지 않고 같은 판을 돌려줍니다. 계정당 시간당 20회까지 요청할 수 있습니다.
 - 백엔드는 보고 기간 동안 저장된 검색과 일치한 변경을 골라 개수를 세고, 저장된 검색의 조건에 따라 순위를 매깁니다(예를 들어 검색에서 모니터링하는 국가에 새로 모집을 시작한 연구 기관은 날짜 변경보다 높은 순위를 받습니다). 모델은 기록된 사실을 바탕으로 각 변경에 대한 짧은 사실 요약의 문장만 작성합니다.
 - 각 다이제스트에는 저장된 검색, 기간, 일치한 업데이트 수, 가장 관련성 높은 변경과 일치 이유, 그리고 연구마다 NCT 번호, 레지스트리 업데이트 날짜, ClinicalTrials.gov 링크(검증된 NCT 번호로 서버가 생성)가 표시됩니다. 누락된 사실은 누락되었다고 명시하며, 가장 관련성 높은 업데이트만 나열한 경우에는 그 사실을 밝힙니다.
 - 모델에는 공개 레지스트리 정보만 보냅니다. 계정 데이터, 이메일 주소, 사용자 메모는 보내지 않습니다. 모델의 응답은 요청한 변경에 대응하는 JSON이어야 하며, 링크나 다른 NCT 번호가 포함되거나 참여 자격, 치료, 효능에 관한 표현이 담긴 요약은 거부됩니다.
@@ -224,12 +225,23 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 ### 결제 설정
 
-검색과 기본 알림은 Stripe 없이도 동작합니다. Pro AI와 Team AI를 판매하려면 다음을 수행하세요.
+검색과 기본 알림은 Stripe 없이도 동작합니다. 결제는 먼저 Stripe 샌드박스(테스트 모드)에서 설정하고 모든 흐름을 테스트한 뒤, live 키는 마지막에 설정하세요.
 
-1. `.env`에 `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`을 설정합니다.
-2. Stripe에서 USD 기준 월간 반복 가격 두 개를 만듭니다. Pro AI는 $19.00, Team AI는 $99.00입니다. 각 ID를 `STRIPE_PRICE_PRO_AI`와 `STRIPE_PRICE_TEAM_AI`에 넣습니다.
+**샌드박스(테스트 모드)**
+
+1. Stripe Dashboard에서 샌드박스를 만들고 테스트 키(`pk_test_…`, `sk_test_…`)를 `.env`의 `STRIPE_KEY`와 `STRIPE_SECRET`에 복사합니다. 절대 커밋하지 마세요.
+2. `docker-compose exec app php artisan billing:create-test-prices`를 실행합니다. 샌드박스에 Pro AI($19.00)와 Team AI($99.00)의 USD 월간 가격을 한 번만 만들고(두 번째 실행은 lookup key로 같은 가격을 찾습니다), live 키는 거부하며, `.env`에 넣을 `STRIPE_PRICE_PRO_AI`와 `STRIPE_PRICE_TEAM_AI` 줄을 출력합니다.
 3. `docker-compose exec app php artisan billing:check-prices`를 실행합니다. 이 명령은 ID를 요금제에 복사하고, 각 가격이 활성 상태이며 매월 요금제 금액을 USD로 청구하는지 확인합니다. 그렇지 않으면 실패하며 문제를 알려 줍니다. Checkout도 같은 검사를 수행하며 일치하지 않는 가격은 거부합니다.
-4. `customer.subscription.*` 및 `invoice.*` 이벤트로 Stripe 웹훅을 `https://<your-host>/stripe/webhook`에 연결합니다.
+4. Stripe CLI로 웹훅을 받습니다. `docker-compose --profile stripe up -d stripe`는 Cashier가 처리하는 이벤트를 `/stripe/webhook`으로 전달합니다. `docker-compose --profile stripe run --rm stripe listen --print-secret`이 출력하는 서명 시크릿을 `STRIPE_WEBHOOK_SECRET`에 넣습니다.
+5. Stripe 테스트 카드로 확인합니다(만료일은 미래의 아무 날짜, CVC는 아무 값). `4242 4242 4242 4242`는 결제 성공, `4000 0025 0000 3155`는 3-D Secure 요청, `4000 0000 0000 0341`은 등록은 되지만 다음 청구에서 실패합니다(결제 실패). 체크아웃, Pro AI와 Team AI 간 전환, 해지, 재개, 결제 실패를 시험하고 구독, AI 기능, 팀 워크스페이스가 각 웹훅을 따르는지 확인합니다.
+6. 샌드박스 설정에서 고객 포털(결제 수단, 인보이스, 해지)을 켜고 운영자에게 필요한 영수증과 세금 설정을 합니다. 포털에서 일시 중지와 이메일 변경은 꺼 두세요. 앱에는 일시 중지 상태가 없고, 이메일은 앱 계정에 속합니다. 세금을 부과하려면 Stripe Tax(사업장 주소와 세금 등록)를 활성화한 뒤 `BILLING_AUTOMATIC_TAX=true`로 설정합니다. 그러면 Checkout이 세금을 계산하고 청구지 주소를 요청하며 세금 번호를 받습니다. Stripe Tax가 비활성인 동안에는 `false`로 두세요. 그렇지 않으면 Stripe가 Checkout을 거부합니다. 브라질에 등록된 Stripe 계정에는 Stripe Tax가 제공되지 않습니다. 가격은 세금 포함입니다(`billing.tax_behavior` = `inclusive`). 세금을 별도로 더하는 가격은 `billing:check-prices`가 알려 줍니다.
+
+**프로덕션 전환**
+
+1. Stripe 계정을 활성화합니다. live 모드에서 같은 상품과 가격을 만들고 포털, 영수증, 세금 설정을 다시 합니다. 샌드박스 설정은 넘어오지 않습니다.
+2. `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO_AI`, `STRIPE_PRICE_TEAM_AI`를 live 값으로 바꾸고 `billing:check-prices`를 다시 실행합니다.
+3. `docker-compose exec app php artisan cashier:webhook --url=https://<your-host>/stripe/webhook`으로 프로덕션 웹훅(Cashier 이벤트)을 만들고 그 서명 시크릿을 `STRIPE_WEBHOOK_SECRET`에 넣습니다. Stripe CLI는 로컬 개발 전용입니다.
+4. 실제 카드로 한 번 구매해 전체 흐름을 확인한 뒤 환불합니다.
 
 기존 구독: 마이그레이션 `2026_11_24_000001_add_free_and_ai_plans`는 Basic, Pro, Enterprise의 가격, Stripe 가격 ID, 구독, 고객을 변경하지 않고 레거시로 표시합니다. 레거시 요금제 구독자는 해당 요금제를 유지하며, 이전과 같이 청구되고 AI 기능은 없습니다. 웹훅이 계속 해당 구독과 일치하도록 레거시 요금제의 `stripe_price_id`를 설정된 상태로 두세요(관리의 요금제 페이지). 새 요금제로 매핑할 것은 없습니다. 예전 14일 가입 체험 기간 중인 계정은 이제 Free를 사용합니다.
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 AI_API_KEY=...                          # server-side only
 AI_MODEL=...                            # a model name the provider accepts
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 제한값: `AI_TIMEOUT`(초, 30), `AI_RETRIES`(2), `AI_RETRY_SLEEP_MS`(2000), `AI_MAX_INPUT_CHARS`(요청당 12000자), `AI_MAX_OUTPUT_TOKENS`(1200), `AI_DIGEST_MAX_ITEMS`(다이제스트당 연구 10건). 로그에는 다이제스트별 상태, 소요 시간, 캐시 적중, 토큰 수가 기록되며, API 키나 모델의 입력과 출력은 절대 기록되지 않습니다. 운영자는 `GET /api/admin/digests`에서 회차별 생성 방식(`ai`, `partial`, `fallback`)과 대체 사유를 확인할 수 있습니다.
 
-스케줄러는 일일 다이제스트를 매일 07:30에, 주간 다이제스트를 매주 월요일 07:30에 대기열에 넣으며(`php artisan digests:dispatch daily|weekly`), `queue` 컨테이너가 이를 생성하고 발송합니다.
+AI 다이제스트는 예약 실행되지 않으므로, 모델은 누군가 요청한 다이제스트에 대해서만 호출됩니다. 요청된 다이제스트는 `queue` 컨테이너가 생성하고 전송합니다. 운영자는 `php artisan digests:dispatch daily|weekly`로 한 기간의 모든 판을 직접 대기열에 넣을 수도 있습니다.
 
 ### 로컬에서 확인하기
 
 1. 시드된 관리자로 로그인하고 연구 한 페이지를 가져옵니다(위 참고).
 2. 알림 페이지에서 알림을 만듭니다. Free에서도 동작합니다. AI 다이제스트 섹션에는 샘플 다이제스트와 업그레이드 버튼이 표시됩니다.
 3. `http://localhost:8000/digests/samples`를 열어 샘플 회차 두 개를 확인합니다.
-4. Stripe 없이 유료 화면을 시험하려면 Tinker에서 계정에 요금제를 직접 부여합니다. 예를 들어 `stripe_status`가 `active`이고 `plan_id`가 Pro AI 또는 Team AI인 로컬 `subscriptions` 행을 만듭니다. 그런 다음 AI 다이제스트를 켜고, 가져오기를 한 번 더 실행한 뒤 `php artisan digests:dispatch daily --end=tomorrow`를 실행합니다(이렇게 하면 기간에 오늘이 포함됩니다). `MAIL_MAILER=log`이면 다이제스트 이메일은 `storage/logs/laravel.log`에 기록되고, 보고서는 AI 다이제스트 페이지에 표시됩니다.
+4. Stripe 없이 유료 화면을 시험하려면 Tinker에서 계정에 요금제를 직접 부여합니다. 예를 들어 `stripe_status`가 `active`이고 `plan_id`가 Pro AI 또는 Team AI인 로컬 `subscriptions` 행을 만듭니다. 그런 다음 AI 다이제스트를 켜고, 가져오기를 한 번 더 실행한 뒤 알림 페이지에서 **AI 다이제스트 받기**를 누르거나(어제 또는 지난주 대상) `php artisan digests:dispatch daily --end=tomorrow`를 실행합니다(이렇게 하면 기간에 오늘이 포함됩니다). `MAIL_MAILER=log`이면 다이제스트 이메일은 `storage/logs/laravel.log`에 기록되고, 보고서는 AI 다이제스트 페이지에 표시됩니다.
 
 ## API
 
@@ -277,6 +290,7 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` `POST` | `/alerts` | `create_alerts`, 이메일 확인 완료 | 저장된 검색 목록 조회 또는 생성. 팀 공유 검색은 `team_id` 사용(소유자는 생성, 구성원은 목록 조회) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 소유자, 팀 구성원은 공유 검색 조회 가능 | 저장된 검색 조회, 변경, 삭제. `ai_digest_enabled`, `ai_digest_frequency`(`daily`, `weekly`), `ai_digest_language`(`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) 포함 |
 | `GET` | `/alerts/{id}/matches` | 소유자, 팀 구성원 | 일치한 연구 |
+| `POST` | `/alerts/{id}/digests` | 소유자, 팀 구성원; Pro AI 또는 Team AI | 지난 하루 또는 한 주 전체의 AI 다이제스트를 요청합니다. 생성 중에는 `pending` 판과 함께 202, 이미 `generated` 또는 `empty`이면 200을 반환하며, 같은 기간에는 항상 같은 판이 반환됩니다. 저장된 검색이 일시 중지되었거나 AI 다이제스트가 꺼져 있으면 422. 시간당 20회 |
 | `GET` | `/plans` | 공개 | USD 가격과 기능이 포함된 Free, Pro AI, Team AI |
 | `GET` | `/digests/samples` | 공개 | 합성 데이터로 만든 샘플 다이제스트 회차 두 개 |
 | `GET` | `/registries` | 공개 | 연구를 가져올 수 있는 등록처(라이선스, 출처 표시, 약관 링크 포함) |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Import:  scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
            → ClinicalTrialsGovClient (pages, retries) → StudyMapper → ClinicalTrialSynchronizer (one transaction per study)
            → ClinicalTrialsImported event → MatchAlertsJob → AlertMatcher → AlertNotifier (email)
-Digests: scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
+Digests: user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
            → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider or factual text) → DigestDeliverer (email)
 API:     nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → service
 Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. 
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 statuses, phases, permissions, alert and digest frequency, team role
   Http/                  Controllers/Api (and Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/

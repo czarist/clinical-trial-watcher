@@ -6,8 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `php artisan billing:create-test-prices` creates the Pro AI ($19) and Team AI ($99) monthly USD prices in a Stripe sandbox, once (each price has a lookup key), refuses a live key and prints the `STRIPE_PRICE_*` lines for `.env`.
+- A `stripe` Docker Compose profile runs the Stripe CLI and forwards the webhook events Cashier handles to `/stripe/webhook` (`docker-compose --profile stripe up -d stripe`).
+
+- `BILLING_AUTOMATIC_TAX` (off by default) turns on Stripe Tax through Cashier: Checkout and new subscriptions calculate tax, Checkout requires the billing address, accepts a tax ID and saves the address on an existing Stripe customer. Turn it on only after Stripe Tax is active in the Stripe account.
+- Plan prices include tax (`billing.tax_behavior` = `inclusive`): `billing:create-test-prices` creates them that way and `billing:check-prices` reports a price that adds tax on top; checkout still sells it.
+- A registry source can allow a longer request timeout than `REGISTRY_TIMEOUT` (`SourceAccess::$timeoutSeconds`); the per-registry lock follows it.
+- AI digests on request: a **Get AI digest** button on the Alerts page and `POST /api/alerts/{id}/digests` ask for the alert's last full day or week. The edition is generated once on the queue, shown on the page and emailed; asking again returns the same edition, and each change's summary stays shared across users. Requests are limited to 20 per hour per account; a paused alert or one with AI digests off gets 422.
+
+### Changed
+
+- AI digests are no longer scheduled at 07:30, so the AI provider is called only for digests someone asked for. `digests:dispatch` stays available to the operator. Digest responses include `status` (`pending`, `generated`, `empty`, `skipped`).
+
+### Fixed
+
+- TFDA allows 300 seconds per request: its trials ZIP timed out after 60 seconds from GitHub's runners and failed the scheduled registry health run of 2026-12-07.
+
 ### Documentation
 
+- Billing setup in every README: a Stripe sandbox first (test keys, prices, webhooks through the Stripe CLI, test cards for checkout, plan swap, cancellation, resumption and a failed payment, customer portal, tax and receipts; pausing and email changes stay off in the portal, and `BILLING_AUTOMATIC_TAX` waits until Stripe Tax is active), then the steps to go live with a production webhook from `cashier:webhook`.
+- Roadmap stage 12: the Stripe sandbox was configured and verified on 2026-12-06 (test keys, prices, webhook forwarding, checkout with the 4242 and 3-D Secure cards, a declined card, plan swap, cancellation, resumption, the customer portal and email receipts). A failed renewal was then checked with a Stripe test clock: `past_due` returns the account to Free, paying the open invoice restores the plan, and Stripe's cancellation after the retries reaches the app. Stripe Tax is not available for Brazilian Stripe accounts, so `BILLING_AUTOMATIC_TAX` stays off and the prices include tax.
 - Registry evaluation: the RENIS certificate chain, the October 2026 EDA layout, the MOZ amendment wording and Health Canada's timeouts from GitHub's runners. AGENTS.md explains how to read an unreadable robots.txt and how to handle a missing intermediate certificate without turning off TLS verification.
 
 ## [0.4.1] - 2026-12-06

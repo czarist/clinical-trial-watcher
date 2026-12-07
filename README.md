@@ -118,6 +118,7 @@ Each record keeps its registry (`source`) and its identifier there (`source_id`)
 ### AI digests (Pro AI and Team AI)
 
 - A saved search can have an AI digest, daily or weekly, in any of the seven languages below. Turning it off leaves the basic alert running.
+- A digest is generated only when someone asks for it: the **Get AI digest** button on the Alerts page (or `POST /api/alerts/{id}/digests`) covers the saved search's last full day or week. It is generated once on the queue, shown on the page and emailed; asking again for the same window returns the same edition without calling the model again. Requests are limited to 20 per hour per account.
 - The backend picks the changes that matched the saved search in the reporting window, counts them, and ranks them from the saved-search criteria (for example, a newly recruiting site in a country the search monitors ranks above a date change). The model only words a short factual summary of each change from the recorded facts.
 - Each digest shows the saved search, the period, the number of matching updates, the most relevant changes with why they match, and for every study its NCT number, registry update date and ClinicalTrials.gov link (built by the server from the validated NCT number). Missing facts are stated as missing, and a digest says when it lists only the most relevant updates.
 - Only public registry facts are sent to the model: no account data, email addresses or user notes. Its answer must be JSON tied to the requested changes; summaries with links, other NCT numbers or wording about eligibility, treatment or efficacy are rejected.
@@ -224,12 +225,23 @@ The admin panel's **Registry access** page lists, for every registry, what is st
 
 ### Billing setup
 
-Search and basic alerts work without Stripe. To sell Pro AI and Team AI:
+Search and basic alerts work without Stripe. Set billing up and test every flow in a Stripe sandbox (test mode) first; live keys come last.
 
-1. Set `STRIPE_KEY`, `STRIPE_SECRET` and `STRIPE_WEBHOOK_SECRET` in `.env`.
-2. In Stripe, create two recurring monthly prices in USD: $19.00 for Pro AI and $99.00 for Team AI. Put their IDs in `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI`.
+**Sandbox (test mode)**
+
+1. In the Stripe Dashboard, create a sandbox and copy its test keys (`pk_test_…`, `sk_test_…`) to `STRIPE_KEY` and `STRIPE_SECRET` in `.env`. Never commit them.
+2. Run `docker-compose exec app php artisan billing:create-test-prices`. It creates the Pro AI ($19.00) and Team AI ($99.00) monthly USD prices in the sandbox, only once (a second run finds them by lookup key), refuses a live key, and prints the `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI` lines to put in `.env`.
 3. Run `docker-compose exec app php artisan billing:check-prices`. It copies the IDs to the plans and checks that each price is active and charges the plan's amount in USD every month; it fails and names the problem otherwise. Checkout runs the same check and refuses a mismatched price.
-4. Point a Stripe webhook to `https://<your-host>/stripe/webhook` with the `customer.subscription.*` and `invoice.*` events.
+4. Receive webhooks with the Stripe CLI: `docker-compose --profile stripe up -d stripe` forwards the events Cashier handles to `/stripe/webhook`. Put the signing secret printed by `docker-compose --profile stripe run --rm stripe listen --print-secret` in `STRIPE_WEBHOOK_SECRET`.
+5. Test with Stripe's test cards, any future expiry date and any CVC: `4242 4242 4242 4242` pays, `4000 0025 0000 3155` asks for 3-D Secure, and `4000 0000 0000 0341` is accepted but fails on the next charge (a failed payment). Try checkout, switching between Pro AI and Team AI, cancelling, resuming and the failed payment, and check that the subscription, the AI features and the team workspace follow each webhook.
+6. In the sandbox settings, turn on the customer portal (payment methods, invoices, cancellation) and set the receipt and tax settings the operator needs. Keep pausing and email changes off in the portal: the app has no paused state, and the email belongs to the app account. To charge tax, activate Stripe Tax (origin address and registrations), then set `BILLING_AUTOMATIC_TAX=true`: Checkout then calculates tax, asks for the billing address and accepts a tax ID. Leave it `false` while Stripe Tax is inactive, or Stripe rejects the checkout; Stripe does not offer Stripe Tax to accounts registered in Brazil. The prices include tax (`billing.tax_behavior` = `inclusive`), and `billing:check-prices` reports a price that adds tax on top.
+
+**Going live**
+
+1. Activate the Stripe account. In live mode, create the same products and prices and repeat the portal, receipt and tax settings: nothing carries over from the sandbox.
+2. Replace `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO_AI` and `STRIPE_PRICE_TEAM_AI` with the live values and run `billing:check-prices` again.
+3. Create the production webhook with `docker-compose exec app php artisan cashier:webhook --url=https://<your-host>/stripe/webhook` (Cashier's events) and put its signing secret in `STRIPE_WEBHOOK_SECRET`. The Stripe CLI is for local development only.
+4. Make one purchase with a real card, check it end to end, and refund it.
 
 Existing subscriptions: the migration `2026_11_24_000001_add_free_and_ai_plans` marks Basic, Pro and Enterprise as legacy without changing their prices, Stripe price IDs, subscriptions or customers. A subscriber on a legacy plan keeps it, billed as before, with no AI features. Keep the legacy plans' `stripe_price_id` set (Plans page in Administration) so webhooks keep matching their subscriptions; nothing needs to be mapped to the new plans. Accounts still inside the old 14-day signup trial now use Free.
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 AI_API_KEY=...                          # server-side only
 AI_MODEL=...                            # a model name the provider accepts
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 Limits: `AI_TIMEOUT` (seconds, 30), `AI_RETRIES` (2) and `AI_RETRY_SLEEP_MS` (2000), `AI_MAX_INPUT_CHARS` (12000 characters per request), `AI_MAX_OUTPUT_TOKENS` (1200) and `AI_DIGEST_MAX_ITEMS` (10 studies per digest). The log records each digest's status, duration, cache hits and token counts, never the API key or the model's input and output. Operators see each edition's generation (`ai`, `partial` or `fallback`) and the fallback reason at `GET /api/admin/digests`.
 
-The scheduler queues daily digests at 07:30 and weekly digests on Mondays at 07:30 (`php artisan digests:dispatch daily|weekly`); the `queue` container generates and sends them.
+AI digests are not scheduled, so the model is called only for digests someone asked for. The `queue` container generates and sends a requested digest. An operator can still queue every edition of a window by hand with `php artisan digests:dispatch daily|weekly`.
 
 ### Check it locally
 
 1. Log in as the seeded administrator and import a page of studies (above).
 2. Create an alert on the Alerts page: it works on Free. Its AI digest section shows the sample digests and the upgrade action.
 3. Open `http://localhost:8000/digests/samples` to see the two sample editions.
-4. Without Stripe, give an account a plan by hand in Tinker to try the paid screens, for example a local `subscriptions` row with `stripe_status` `active` and the Pro AI or Team AI `plan_id`. Then turn on an AI digest, run another import and `php artisan digests:dispatch daily --end=tomorrow` (the window then includes today); with `MAIL_MAILER=log` the digest email is written to `storage/logs/laravel.log` and the report appears on the AI digests page.
+4. Without Stripe, give an account a plan by hand in Tinker to try the paid screens, for example a local `subscriptions` row with `stripe_status` `active` and the Pro AI or Team AI `plan_id`. Then turn on an AI digest, run another import and press **Get AI digest** on the Alerts page (it covers yesterday or last week; `php artisan digests:dispatch daily --end=tomorrow` includes today); with `MAIL_MAILER=log` the digest email is written to `storage/logs/laravel.log` and the report appears on the AI digests page.
 
 ## API
 
@@ -277,6 +290,7 @@ All routes are under `/api` and return JSON. Protected routes need `Authorizatio
 | `GET` `POST` | `/alerts` | `create_alerts`, confirmed email | List or create saved searches; `team_id` for a team's shared ones (owner creates, members list) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | owner; team members can read shared ones | Read, change or delete a saved search, including `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) and `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | owner, team members | Studies that matched |
+| `POST` | `/alerts/{id}/digests` | owner, team members; Pro AI or Team AI | Ask for the AI digest of the last full day or week: 202 with the `pending` edition while it is generated, 200 when it is already `generated` or `empty`; the same window always returns the same edition. 422 when the saved search is paused or its AI digest is off; 20 requests per hour |
 | `GET` | `/plans` | public | Free, Pro AI and Team AI with USD prices and features |
 | `GET` | `/digests/samples` | public | Two sample digest editions with synthetic data |
 | `GET` | `/registries` | public | Registries studies can be imported from, with licence, attribution and terms link |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Import:  scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
            → ClinicalTrialsGovClient (pages, retries) → StudyMapper → ClinicalTrialSynchronizer (one transaction per study)
            → ClinicalTrialsImported event → MatchAlertsJob → AlertMatcher → AlertNotifier (email)
-Digests: scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
+Digests: user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
            → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider or factual text) → DigestDeliverer (email)
 API:     nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → service
 Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ The schema is defined only by the migrations in `database/migrations/`. Add a ne
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 statuses, phases, permissions, alert and digest frequency, team role
   Http/                  Controllers/Api (and Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/

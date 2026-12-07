@@ -118,6 +118,7 @@
 ### AI ダイジェスト（Pro AI と Team AI）
 
 - 保存済み検索ごとに、下記の7言語のいずれかで、毎日または毎週の AI ダイジェストを設定できます。オフにしても基本アラートは引き続き動作します。
+- ダイジェストは誰かが依頼したときだけ作成されます。アラートページの **AI ダイジェストを作成** ボタン（または `POST /api/alerts/{id}/digests`）は、保存済み検索の直近の丸1日または丸1週間を対象にします。キューで1回だけ作成され、ページに表示され、メールで送信されます。同じ期間をもう一度依頼すると、モデルを再度呼び出さずに同じ版が返されます。依頼はアカウントごとに1時間20回までです。
 - バックエンドは、集計期間内に保存済み検索に一致した変更を選び出して件数を数え、保存済み検索の条件に基づいて順位を付けます（たとえば、検索で監視している国で新たに募集を開始した実施施設は、日付の変更より上位になります）。モデルが行うのは、記録された事実から各変更の短い事実ベースの要約を書くことだけです。
 - 各ダイジェストには、保存済み検索、期間、一致した更新の件数、最も関連性の高い変更とその一致理由が表示され、試験ごとに NCT 番号、レジストリの更新日、ClinicalTrials.gov へのリンク（検証済みの NCT 番号からサーバーが生成）が示されます。欠けている事実は欠けていると明記され、最も関連性の高い更新だけを掲載している場合はその旨が表示されます。
 - モデルに送られるのは公開レジストリの事実のみで、アカウント情報、メールアドレス、ユーザーのメモは送られません。モデルの回答は要求した変更に対応する JSON でなければならず、リンク、別の NCT 番号、適格性・治療・有効性に関する表現を含む要約は却下されます。
@@ -224,12 +225,23 @@ docker-compose exec app php artisan clinicaltrials:fetch --max-pages=1
 
 ### 課金の設定
 
-検索と基本アラートは Stripe なしで動作します。Pro AI と Team AI を販売するには：
+検索と基本アラートは Stripe なしで動作します。課金は、まず Stripe のサンドボックス（テストモード）で設定してすべてのフローを確認し、live キーは最後に設定します。
 
-1. `.env` に `STRIPE_KEY`、`STRIPE_SECRET`、`STRIPE_WEBHOOK_SECRET` を設定します。
-2. Stripe で、USD の月額定期価格を2つ作成します。Pro AI 用に $19.00、Team AI 用に $99.00 です。それぞれの ID を `STRIPE_PRICE_PRO_AI` と `STRIPE_PRICE_TEAM_AI` に設定します。
+**サンドボックス（テストモード）**
+
+1. Stripe Dashboard でサンドボックスを作成し、テストキー（`pk_test_…`、`sk_test_…`）を `.env` の `STRIPE_KEY` と `STRIPE_SECRET` にコピーします。コミットしないでください。
+2. `docker-compose exec app php artisan billing:create-test-prices` を実行します。サンドボックスに Pro AI（$19.00）と Team AI（$99.00）の USD 月額価格を一度だけ作成し（2 回目以降は lookup key で同じ価格を見つけます）、live キーは拒否し、`.env` に設定する `STRIPE_PRICE_PRO_AI` と `STRIPE_PRICE_TEAM_AI` の行を表示します。
 3. `docker-compose exec app php artisan billing:check-prices` を実行します。ID をプランにコピーし、各価格が有効で、そのプランの金額を USD で毎月請求するものかをチェックします。問題があれば失敗し、その内容を示します。Checkout でも同じチェックが行われ、一致しない価格は拒否されます。
-4. Stripe の Webhook を `https://<your-host>/stripe/webhook` に向け、`customer.subscription.*` と `invoice.*` のイベントを設定します。
+4. Stripe CLI で Webhook を受信します。`docker-compose --profile stripe up -d stripe` は Cashier が扱うイベントを `/stripe/webhook` に転送します。`docker-compose --profile stripe run --rm stripe listen --print-secret` が表示する署名シークレットを `STRIPE_WEBHOOK_SECRET` に設定します。
+5. Stripe のテストカード（有効期限は任意の将来の日付、CVC は任意）で確認します。`4242 4242 4242 4242` は支払い成功、`4000 0025 0000 3155` は 3-D Secure を要求、`4000 0000 0000 0341` は登録できますが次の請求で失敗します（支払い失敗）。チェックアウト、Pro AI と Team AI の切り替え、解約、再開、支払い失敗を試し、サブスクリプション、AI 機能、チームのワークスペースが各 Webhook に従うことを確認します。
+6. サンドボックスの設定でカスタマーポータル（支払い方法、請求書、解約）を有効にし、運営者に必要な領収書と税の設定を行います。ポータルでは一時停止とメールアドレスの変更をオフのままにします。アプリには一時停止の状態がなく、メールアドレスはアプリのアカウントのものだからです。税を徴収するには、Stripe Tax（事業所の住所と税務登録）を有効にしてから `BILLING_AUTOMATIC_TAX=true` を設定します。Checkout が税を計算し、請求先住所を求め、税務番号を受け付けます。Stripe Tax が無効の間は `false` のままにしてください。そうしないと Stripe が Checkout を拒否します。ブラジルで登録された Stripe アカウントでは Stripe Tax を利用できません。価格は税込みです（`billing.tax_behavior` = `inclusive`）。税を別途加算する価格は `billing:check-prices` が報告します。
+
+**本番への切り替え**
+
+1. Stripe アカウントを有効化します。live モードで同じ商品と価格を作成し、ポータル、領収書、税の設定を繰り返します。サンドボックスの設定は引き継がれません。
+2. `STRIPE_KEY`、`STRIPE_SECRET`、`STRIPE_PRICE_PRO_AI`、`STRIPE_PRICE_TEAM_AI` を live の値に置き換え、`billing:check-prices` を再度実行します。
+3. `docker-compose exec app php artisan cashier:webhook --url=https://<your-host>/stripe/webhook` で本番の Webhook（Cashier のイベント）を作成し、その署名シークレットを `STRIPE_WEBHOOK_SECRET` に設定します。Stripe CLI はローカル開発専用です。
+4. 実際のカードで一度購入し、全体の流れを確認してから返金します。
 
 既存のサブスクリプション：マイグレーション `2026_11_24_000001_add_free_and_ai_plans` は、Basic、Pro、Enterprise を、価格、Stripe の価格 ID、サブスクリプション、顧客を変更せずにレガシーとしてマークします。レガシープランの契約者はそのプランを維持し、これまでどおり請求されますが、AI 機能はありません。Webhook が引き続きそれらのサブスクリプションと照合できるよう、レガシープランの `stripe_price_id` は設定したままにしてください（管理画面のプランページ）。新しいプランへの対応付けは不要です。旧来の14日間の登録トライアル期間中のアカウントは、現在 Free を使用します。
 
@@ -242,18 +254,19 @@ AI_DIGESTS_ENABLED=true
 AI_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 AI_API_KEY=...                          # server-side only
 AI_MODEL=...                            # a model name the provider accepts
+# Checked with Z.ai GLM: AI_BASE_URL=https://api.z.ai/api/paas/v4 and AI_MODEL=glm-5.3
 ```
 
 上限：`AI_TIMEOUT`（秒、30）、`AI_RETRIES`（2）と `AI_RETRY_SLEEP_MS`（2000）、`AI_MAX_INPUT_CHARS`（1リクエストあたり 12000 文字）、`AI_MAX_OUTPUT_TOKENS`（1200）、`AI_DIGEST_MAX_ITEMS`（1ダイジェストあたり10件の試験）。ログには各ダイジェストの状態、所要時間、キャッシュヒット、トークン数が記録されますが、API キーやモデルの入出力は記録されません。運用者は `GET /api/admin/digests` で、各配信回の生成方法（`ai`、`partial`、`fallback`）とフォールバックの理由を確認できます。
 
-スケジューラーは毎日のダイジェストを 07:30 に、毎週のダイジェストを毎週月曜日の 07:30 にキューに追加し（`php artisan digests:dispatch daily|weekly`）、`queue` コンテナがそれらを生成して送信します。
+AI ダイジェストはスケジュール実行されないため、モデルは誰かが依頼したダイジェストに対してのみ呼び出されます。依頼されたダイジェストは `queue` コンテナが作成して送信します。オペレーターは `php artisan digests:dispatch daily|weekly` で、ある期間のすべての版を手動でキューに追加することもできます。
 
 ### ローカルでの確認
 
 1. シードされた管理者でログインし、1ページ分の試験をインポートします（上記参照）。
 2. アラートページでアラートを作成します。Free で動作します。AI ダイジェストのセクションには、サンプルダイジェストとアップグレードの操作が表示されます。
 3. `http://localhost:8000/digests/samples` を開いて、2つのサンプル配信回を確認します。
-4. Stripe がない場合は、有料画面を試すために Tinker で手動でアカウントにプランを付与します。たとえば、`stripe_status` が `active` で、Pro AI または Team AI の `plan_id` を持つローカルの `subscriptions` 行を作成します。次に AI ダイジェストをオンにし、もう一度インポートを実行してから `php artisan digests:dispatch daily --end=tomorrow` を実行します（この場合、期間に今日が含まれます）。`MAIL_MAILER=log` の場合、ダイジェストのメールは `storage/logs/laravel.log` に書き出され、レポートは AI ダイジェストのページに表示されます。
+4. Stripe がない場合は、有料画面を試すために Tinker で手動でアカウントにプランを付与します。たとえば、`stripe_status` が `active` で、Pro AI または Team AI の `plan_id` を持つローカルの `subscriptions` 行を作成します。次に AI ダイジェストをオンにし、もう一度インポートを実行してから アラートページで **AI ダイジェストを作成** を押す（昨日または先週が対象）か、`php artisan digests:dispatch daily --end=tomorrow` を実行します（この場合、期間に今日が含まれます）。`MAIL_MAILER=log` の場合、ダイジェストのメールは `storage/logs/laravel.log` に書き出され、レポートは AI ダイジェストのページに表示されます。
 
 ## API
 
@@ -277,6 +290,7 @@ AI_MODEL=...                            # a model name the provider accepts
 | `GET` `POST` | `/alerts` | `create_alerts`、確認済みメール | 保存済み検索の一覧または作成。チームの共有検索には `team_id`（オーナーが作成し、メンバーは一覧を取得） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | オーナー。チームメンバーは共有検索を閲覧可 | 保存済み検索の取得・変更・削除。`ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）、`ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`）を含む |
 | `GET` | `/alerts/{id}/matches` | オーナー、チームメンバー | 一致した試験 |
+| `POST` | `/alerts/{id}/digests` | オーナー、チームメンバー。Pro AI または Team AI | 直近の丸1日または丸1週間の AI ダイジェストを依頼します。作成中は `pending` の版とともに 202、すでに `generated` または `empty` の場合は 200 を返します。同じ期間には常に同じ版が返されます。保存済み検索が一時停止中、または AI ダイジェストがオフの場合は 422。1時間20回まで |
 | `GET` | `/plans` | 公開 | Free、Pro AI、Team AI と USD 価格および機能 |
 | `GET` | `/digests/samples` | 公開 | 合成データによる2つのサンプルダイジェスト配信回 |
 | `GET` | `/registries` | 公開 | 試験をインポートできる登録簿（ライセンス、帰属表示、規約へのリンク付き） |
@@ -319,7 +333,7 @@ curl "http://localhost:8000/api/trials?condition=asthma&status[]=RECRUITING&coun
 Import:  scheduler → ImportClinicalTrialsJob → ClinicalTrialImporter
            → ClinicalTrialsGovClient (pages, retries) → StudyMapper → ClinicalTrialSynchronizer (one transaction per study)
            → ClinicalTrialsImported event → MatchAlertsJob → AlertMatcher → AlertNotifier (email)
-Digests: scheduler → digests:dispatch → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
+Digests: user request (POST /alerts/{id}/digests) → DigestRequester → GenerateDigestJob → DigestGenerator (identity, lock, entitlement)
            → DigestBuilder (DigestRanker, ChangeSummarizer → AiProvider or factual text) → DigestDeliverer (email)
 API:     nginx → PHP-FPM (Laravel) → routes/api.php → Form Request → controller → service
 Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + Pinia → /api
@@ -367,7 +381,7 @@ Playwright と k6 は破棄可能な QA 環境だけを対象にしてくださ�
 
 ```text
 app/
-  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices
+  Console/Commands/      clinicaltrials:fetch, trials:reconcile-duplicates, alerts:send-digests, digests:dispatch, billing:check-prices, billing:create-test-prices
   Enums/                 statuses, phases, permissions, alert and digest frequency, team role
   Http/                  Controllers/Api (and Admin/), Requests/, Resources/, Middleware/
   Jobs/, Events/, Listeners/, Notifications/, Policies/
