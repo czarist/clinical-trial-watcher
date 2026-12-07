@@ -8,6 +8,10 @@ services:
         working_dir: /var/www/html
         volumes:
             - .:/var/www/html
+            # PHP dependencies live in a Docker volume, not the bind mount: on Docker Desktop
+            # (Windows, macOS) reading thousands of vendor files through the mount makes every
+            # request take seconds. The entrypoint installs them when composer.lock changes.
+            - vendor:/var/www/html/vendor
         depends_on:
             - mysql
             - redis
@@ -20,6 +24,7 @@ services:
         restart: unless-stopped
         volumes:
             - .:/var/www/html
+            - vendor:/var/www/html/vendor
         depends_on:
             - app
             - mysql
@@ -33,6 +38,7 @@ services:
         restart: unless-stopped
         volumes:
             - .:/var/www/html
+            - vendor:/var/www/html/vendor
         depends_on:
             - app
             - mysql
@@ -108,3 +114,4 @@ services:
 volumes:
     db-data:
     redis-data:
+    vendor:

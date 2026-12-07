@@ -7,12 +7,15 @@ until nc -z mysql 3306; do
     sleep 2
 done
 
-# Rodando composer install se necessário
-if [ ! -d "vendor" ]; then
+# vendor/ is a Docker volume (see docker-compose.yml): install the PHP dependencies when it is
+# empty or when composer.lock changed since the last install.
+lock_hash=$(sha256sum composer.lock | cut -d' ' -f1)
+if [ ! -f vendor/autoload.php ] || [ "$(cat vendor/.composer-lock.sha256 2>/dev/null)" != "$lock_hash" ]; then
     echo "Running composer install..."
     composer install --no-interaction --prefer-dist
+    echo "$lock_hash" > vendor/.composer-lock.sha256
 else
-    echo "Vendor folder already exists, skipping composer install."
+    echo "PHP dependencies match composer.lock, skipping composer install."
 fi
 
 # Gera app key se não existir
