@@ -71,4 +71,15 @@ final class FakeSubscriptionGateway implements SubscriptionGateway
 
         return new StripePrice($priceId, $plan?->priceInCents(), 'usd', 'month', 1, true);
     }
+
+    #[\Override]
+    public function ensureRecurringPrice(string $lookupKey, string $productName, int $unitAmount, string $currency, string $interval, string $taxBehavior): StripePrice
+    {
+        if (! isset($this->prices[$lookupKey])) {
+            $this->calls[] = ['create-price', $unitAmount, null];
+            $this->prices[$lookupKey] = new StripePrice('price_'.$lookupKey, $unitAmount, $currency, $interval, 1, true, $taxBehavior);
+        }
+
+        return $this->prices[$lookupKey];
+    }
 }

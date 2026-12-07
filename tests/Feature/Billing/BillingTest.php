@@ -114,6 +114,19 @@ final class BillingTest extends TestCase
             ->assertFailed();
     }
 
+    public function test_check_prices_reports_a_price_that_adds_tax_but_checkout_still_sells_it(): void
+    {
+        $this->gateway->prices['price_pro_ai'] = new StripePrice('price_pro_ai', 1900, 'usd', 'month', 1, true, 'exclusive');
+
+        $this->artisan('billing:check-prices')
+            ->expectsOutputToContain('Pro AI: the tax behavior is exclusive, expected inclusive')
+            ->assertFailed();
+
+        $this->actingAsApiUser($this->user)->postJson('/api/billing/plan', ['plan_id' => $this->proAi->id])
+            ->assertOk()
+            ->assertJsonPath('checkout_url', 'https://checkout.stripe.test/session/'.$this->proAi->id);
+    }
+
     public function test_legacy_plans_cannot_be_bought(): void
     {
         $legacy = Plan::factory()->legacy('Enterprise', 99.99, 'price_enterprise')->create();

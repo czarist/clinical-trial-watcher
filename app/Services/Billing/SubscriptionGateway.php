@@ -38,4 +38,10 @@ interface SubscriptionGateway
      * Reads a price from the provider to check its amount, currency and interval.
      */
     public function price(string $priceId): StripePrice;
+
+    /**
+     * Returns the active recurring price with this lookup key, creating it and its product
+     * first when none exists, so repeated calls never create a second price.
+     */
+    public function ensureRecurringPrice(string $lookupKey, string $productName, int $unitAmount, string $currency, string $interval, string $taxBehavior): StripePrice;
 }

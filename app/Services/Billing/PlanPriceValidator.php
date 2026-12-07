@@ -20,9 +20,11 @@ final readonly class PlanPriceValidator
     ) {}
 
     /**
+     * @param  bool  $withTaxBehavior  also require the configured tax behavior (billing:check-prices);
+     *                                 checkout does not, so a missing tax label never stops a sale
      * @return list<string> problems found; empty when the price matches
      */
-    public function problems(Plan $plan): array
+    public function problems(Plan $plan, bool $withTaxBehavior = false): array
     {
         if ($plan->stripe_price_id === null) {
             return ['no Stripe price is configured'];
@@ -47,6 +49,12 @@ final readonly class PlanPriceValidator
 
         if ($price->unitAmount !== $plan->priceInCents()) {
             $problems[] = sprintf('the amount is %s cents, expected %d', $price->unitAmount ?? 'no fixed amount', $plan->priceInCents());
+        }
+
+        $taxBehavior = (string) $this->config->get('billing.tax_behavior', 'inclusive');
+
+        if ($withTaxBehavior && $price->taxBehavior !== null && $price->taxBehavior !== $taxBehavior) {
+            $problems[] = "the tax behavior is {$price->taxBehavior}, expected {$taxBehavior} (set it on the price in the Stripe Dashboard)";
         }
 
         return $problems;

@@ -44,7 +44,7 @@ final class CheckPlanPrices extends Command
             }
 
             try {
-                $problems = $validator->problems($plan);
+                $problems = $validator->problems($plan, withTaxBehavior: true);
             } catch (Throwable $exception) {
                 $problems = ['Stripe could not be read: '.$exception->getMessage()];
             }

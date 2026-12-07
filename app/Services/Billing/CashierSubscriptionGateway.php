@@ -7,6 +7,7 @@ namespace App\Services\Billing;
 use App\Models\Plan;
 use App\Models\User;
 use Laravel\Cashier\Cashier;
+use Stripe\Price;
 
 /**
  * Stripe subscriptions through Laravel Cashier.
@@ -24,11 +25,19 @@ final readonly class CashierSubscriptionGateway implements SubscriptionGateway
             $builder->trialDays($trialDays);
         }
 
-        return $builder->checkout([
+        $options = [
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
             'metadata' => ['plan_id' => (string) $plan->id],
-        ])->asStripeCheckoutSession()->url;
+        ];
+
+        // With Stripe Tax, the address entered at checkout is saved on the existing customer:
+        // Stripe needs it there to calculate tax on the renewals.
+        if (Cashier::$calculatesTaxes) {
+            $options['customer_update'] = ['address' => 'auto'];
+        }
+
+        return $builder->checkout($options)->asStripeCheckoutSession()->url;
     }
 
     #[\Override]
@@ -58,8 +67,33 @@ final readonly class CashierSubscriptionGateway implements SubscriptionGateway
     #[\Override]
     public function price(string $priceId): StripePrice
     {
-        $price = Cashier::stripe()->prices->retrieve($priceId);
+        return self::toPrice(Cashier::stripe()->prices->retrieve($priceId));
+    }
 
+    #[\Override]
+    public function ensureRecurringPrice(string $lookupKey, string $productName, int $unitAmount, string $currency, string $interval, string $taxBehavior): StripePrice
+    {
+        $stripe = Cashier::stripe();
+        $existing = $stripe->prices->all(['lookup_keys' => [$lookupKey], 'active' => true, 'limit' => 1])->data[0] ?? null;
+
+        if ($existing !== null) {
+            return self::toPrice($existing);
+        }
+
+        $product = $stripe->products->create(['name' => $productName]);
+
+        return self::toPrice($stripe->prices->create([
+            'product' => $product->id,
+            'unit_amount' => $unitAmount,
+            'currency' => $currency,
+            'recurring' => ['interval' => $interval],
+            'lookup_key' => $lookupKey,
+            'tax_behavior' => $taxBehavior,
+        ]));
+    }
+
+    private static function toPrice(Price $price): StripePrice
+    {
         return new StripePrice(
             id: $price->id,
             unitAmount: $price->unit_amount,
@@ -67,6 +101,7 @@ final readonly class CashierSubscriptionGateway implements SubscriptionGateway
             interval: $price->recurring?->interval,
             intervalCount: (int) ($price->recurring?->interval_count ?? 1),
             active: (bool) $price->active,
+            taxBehavior: $price->tax_behavior,
         );
     }
 }

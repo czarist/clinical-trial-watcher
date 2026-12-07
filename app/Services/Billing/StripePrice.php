@@ -16,5 +16,6 @@ final readonly class StripePrice
         public ?string $interval,
         public int $intervalCount,
         public bool $active,
+        public ?string $taxBehavior = null,
     ) {}
 }

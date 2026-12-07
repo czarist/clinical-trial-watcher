@@ -67,6 +67,21 @@ services:
         ports:
             - "${FORWARD_MAILPIT_UI_PORT:-8025}:8025"
 
+    # Forwards Stripe sandbox webhooks to the app: docker-compose --profile stripe up -d stripe.
+    # Uses the test key in STRIPE_SECRET; the events are the ones Cashier handles.
+    stripe:
+        image: stripe/stripe-cli:v1.56.0
+        container_name: clinical_saas_stripe
+        profiles: ["stripe"]
+        restart: unless-stopped
+        environment:
+            STRIPE_API_KEY: ${STRIPE_SECRET:-}
+        command: >-
+            listen --forward-to http://nginx/stripe/webhook
+            --events customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.updated,customer.deleted,payment_method.automatically_updated,invoice.payment_action_required,invoice.payment_succeeded
+        depends_on:
+            - nginx
+
     node:
         image: node:26-alpine
         container_name: clinical_saas_node

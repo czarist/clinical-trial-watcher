@@ -166,6 +166,10 @@ final class AppServiceProvider extends ServiceProvider
         Cashier::useSubscriptionModel(Subscription::class);
         Cashier::useCustomerModel(User::class);
 
+        if ((bool) config('billing.automatic_tax')) {
+            Cashier::calculateTaxes();
+        }
+
         $this->configureRateLimiting();
         $this->configureAuthLinks();
     }
@@ -180,6 +184,9 @@ final class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('auth', fn (Request $request): Limit => Limit::perMinute(6)->by((string) $request->ip()));
+
+        // AI digests on request: an edition already generated costs nothing, but each new one calls the provider.
+        RateLimiter::for('digest-requests', fn (Request $request): Limit => Limit::perHour(20)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 
     /**
