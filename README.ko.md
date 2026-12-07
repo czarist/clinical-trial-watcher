@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">ClinicalTrials.gov에서 임상 연구를 가져와 검색하고, 팔로우하는 연구가 등록되거나 변경되거나 모집을 시작하면 이메일로 알림을 받으세요.</h3>
 
@@ -48,7 +48,7 @@
 ### ClinicalTrials.gov에서 가져오기
 
 - **처음에는 레지스트리 전체를, 그다음에는 변경분만.** `php artisan clinicaltrials:fetch`는 운영 API v2(`https://clinicaltrials.gov/api/v2/studies`, TLS 검증)를 읽고, `nextPageToken`을 따라 모든 페이지를 순회하며, 실행할 때마다 기록을 남깁니다. 이후 실행에서는 마지막으로 성공한 실행 이후 업데이트된 연구만 요청합니다.
-- **매일 실행.** 스케줄러가 03:00(`CLINICAL_TRIALS_SCHEDULE_TIME`)에 가져오기를 대기열에 넣고, 대기열 작업자가 한 번에 하나씩 실행합니다.
+- **매일 실행.** 03:00(`CLINICAL_TRIALS_SCHEDULE_TIME`)에 스케줄러가 실행할 수 있는 모든 등록처(운영자 키나 서면 허가를 기다리지 않는 곳)의 가져오기를 대기열에 넣습니다. `importer` 작업자가 대기열 연결 `imports`에서 한 번에 하나씩 실행하며, 이 연결의 `retry_after`(`IMPORTS_QUEUE_RETRY_AFTER`, 6시간 15분)는 가져오기보다 길어 긴 가져오기가 두 번 시작되지 않습니다.
 - **반복 실행해도 안전.** 연구는 NCT 번호로 식별합니다. 각 연구와 관련 목록은 하나의 트랜잭션으로 저장되며, 모든 목록은 빈 목록을 포함해 현재 목록으로 교체됩니다. 실패한 연구는 롤백되고 집계되며, 실행은 계속됩니다.
 - **실패를 명시적으로 처리.** 요청 한도 초과(HTTP 429), 서버 오류, 연결 실패는 지수 백오프로 제한된 횟수만큼 재시도합니다. 레지스트리를 읽지 못한 실행은 실패로 기록되고 명령은 오류와 함께 종료됩니다.
 - **변경 전후 값으로 변경 사항을 추적.** 새 연구는 신규로 기록되어 기준점이 됩니다. 이후 가져오기에서는 전체 모집 상태, 연구 기관(추가, 제거, 기관별 상태 변경), 시작일과 완료일(원래 정밀도 유지: 월까지만 있는 날짜는 월 단위로 유지), 게시된 결과를 비교해 구조화된 세부 정보로 저장합니다. 연구 기관 목록은 기관과 위치로 비교하므로 레지스트리의 나열 순서가 바뀐 것은 변경으로 보지 않습니다. 각 변경에는 고정된 지문(fingerprint)이 있어, 재시도하거나 반복한 가져오기에서도 같은 변경이 두 번 기록되거나 알림으로 발송되지 않습니다.
@@ -56,22 +56,22 @@
 
 ### 기타 레지스트리
 
-12개 레지스트리를 추가로 `php artisan clinicaltrials:fetch --source=<key>`로 가져올 수 있습니다. 매일 일정에 따라 실행되는 것은 ClinicalTrials.gov뿐입니다.
+12개 레지스트리를 추가로 `php artisan clinicaltrials:fetch --source=<key>`로 가져올 수 있습니다. 매일 일정으로도 가져옵니다.
 
 | 키 | 레지스트리 | 읽기 방식 | 증분 | 상업적 이용 |
 |---|---|---|---|---|
 | `ctis` | CTIS(EU/EEA) | 포털 JSON API | 예(최종 업데이트) | 예, EMA 출처 표시 |
 | `isrctn` | ISRCTN | XML API | 예(최종 수정) | 예(CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | 일반 텍스트 내보내기 | 새 임상시험만 | 예, 레지스트리 출처 표시 |
-| `drks` | DRKS(독일) | JSON 덤프, CC BY 4.0 레코드만(2025년부터 등록 또는 업데이트). 2026-12-05부터 robots.txt로 차단됨(`Disallow: /*#downloadModal`이 `Disallow: /*`로 해석됨). BfArM이 수정하거나 허가할 때까지 임포터는 요청하지 않습니다. | 예(최종 업데이트) | 예(CC BY 4.0) |
+| `drks` | DRKS(독일) | JSON 덤프, CC BY 4.0 레코드만(2025년부터 등록 또는 업데이트). robots.txt(`Disallow: /*#downloadModal`, `Disallow: /*`로 해석됨)는 적용하지 않습니다. 덤프는 공개 다운로드입니다. | 예(최종 업데이트) | 예(CC BY 4.0) |
 | `reec` | REEC(스페인) | REST API | 최근 90일간의 등록 | 예, AEMPS 인용 |
-| `rebec` | ReBEC(브라질) | 웹 페이지 | 예(최종 승인) | 확인되지 않음 |
+| `rebec` | ReBEC(브라질) | 웹 페이지 | 예(최종 승인) | 예 (허가 받음) |
 | `renis` | RENIS(아르헨티나) | XLSX 파일 | 아니요 | 예(CC BY 4.0) |
 | `health_canada` | Health Canada | JSON API | 아니요 | 예(OGL Canada) |
 | `tfda` | TFDA(대만) | CSV ZIP | 아니요 | 예(Open Government Data License) |
-| `ppb_kenya` | Pharmacy and Poisons Board(케냐) | 웹 페이지 | 예(승인일) | 확인되지 않음 |
-| `eda_egypt` | Egyptian Drug Authority | PDF | 아니요 | 확인되지 않음 |
-| `moz_ukraine` | 우크라이나 보건부 명령 | PDF 부속서 | 최신 명령 | 확인되지 않음 |
+| `ppb_kenya` | Pharmacy and Poisons Board(케냐) | 웹 페이지 | 예(승인일) | 예 (허가 받음) |
+| `eda_egypt` | Egyptian Drug Authority | PDF | 아니요 | 예 (허가 받음) |
+| `moz_ukraine` | 우크라이나 보건부 명령 | PDF 부속서 | 최신 명령 | 예 (허가 받음) |
 
 8개의 가져오기 도구가 추가로 구현되고 테스트되었지만, 운영자가 레지스트리가 요구하는 것을 제공할 때까지는 꺼져 있습니다.
 
@@ -79,18 +79,18 @@
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API (미국, 암) | JSON API. 시험은 해당 ClinicalTrials.gov 레코드에 연결됨 | `REGISTRY_NCI_CTS_API_KEY` | 가능, NCI 출처 표시 |
 | `mfds` | 식약처(MFDS) 승인 임상시험 계획 (대한민국) | data.go.kr API | `REGISTRY_MFDS_SERVICE_KEY` | 가능 |
-| `cris` | CRIS (대한민국) | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 불가 (공공누리 제2유형): 출처를 밝혀 표시하며 AI 다이제스트에는 포함하지 않음 |
-| `anzctr` | ANZCTR (호주 및 뉴질랜드) | 웹 페이지 | 서면 허가, `REGISTRY_PERMISSION_ANZCTR` | 불가 |
-| `umin` | UMIN-CTR (일본) | 일일 CSV 덤프 | 서면 허가, `REGISTRY_PERMISSION_UMIN` | 불가 |
-| `hra` | HRA 연구 요약 (영국) | 웹 페이지 | 서면 허가, `REGISTRY_PERMISSION_HRA` | 불가 |
-| `sukl` | SÚKL (체코) | 웹사이트의 검색 API | 서면 허가, `REGISTRY_PERMISSION_SUKL` | 불가 |
-| `orphanet` | Orphanet 임상시험 | Orphadata XML 덤프 | Orphanet-AISBL과의 계약, `REGISTRY_PERMISSION_ORPHANET` 및 `REGISTRY_ORPHANET_DUMP_URL` | 불가 |
+| `cris` | CRIS (대한민국) | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 예 (허가 받음) |
+| `anzctr` | ANZCTR (호주 및 뉴질랜드) | 웹 페이지 | 서면 허가, `REGISTRY_PERMISSION_ANZCTR` | 예 (허가 받음) |
+| `umin` | UMIN-CTR (일본) | 일일 CSV 덤프 | 서면 허가, `REGISTRY_PERMISSION_UMIN` | 예 (허가 받음) |
+| `hra` | HRA 연구 요약 (영국) | 웹 페이지 | 서면 허가, `REGISTRY_PERMISSION_HRA` | 예 (허가 받음) |
+| `sukl` | SÚKL (체코) | 웹사이트의 검색 API | 서면 허가, `REGISTRY_PERMISSION_SUKL` | 예 (허가 받음) |
+| `orphanet` | Orphanet 임상시험 | Orphadata XML 덤프 | Orphanet-AISBL과의 계약, `REGISTRY_PERMISSION_ORPHANET` 및 `REGISTRY_ORPHANET_DUMP_URL` | 예 (허가 받음) |
 
 키로 보호되는 API의 매핑은 사용할 수 있는 키가 없어 문서를 바탕으로 합성 fixture로 만들었습니다. 첫 실제 실행에서 확인하세요. UMIN의 매핑은 2026/12/06 덤프와 대조했습니다. EDA PDF는 고정 문자 폭으로 읽으므로 열이 모든 페이지에서 같은 위치를 유지합니다. 2026/10/14 판의 모든 행을 게시된 PDF와 대조했습니다. 새 레이아웃에서는 단어가 열 사이로 옮겨질 수 있으므로 EDA 기록에 의존하기 전에 게시된 PDF를 확인하세요.
 
 - **모든 가져오기 도구는 법률 검토를 통과했습니다.** 검토 내용은 각 소스 클래스와 [docs/registries-evaluation.md](docs/registries-evaluation.md)(7절)에 기록되어 있으며, 이 문서에는 아직 가져올 수 없는 레지스트리와 각각에 필요한 사항(WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA 등)도 나와 있습니다.
-- **약관에서 상업적 이용이 확인되지 않는 레지스트리의 레코드는 출처를 밝혀 무료로 표시하지만 AI 다이제스트에서는 제외합니다.** 레지스트리가 재사용을 서면으로 확인할 때까지 이렇게 처리합니다.
-- **예의 바른 접근.** 요청에는 연락처 주소가 포함된 user agent(`REGISTRY_CONTACT`, 다운로드와 웹 페이지에 필수)를 붙이고, 다운로드와 웹 페이지에서는 robots.txt와 그 Crawl-delay를 따르며, 레지스트리별로 한 번에 하나씩 최소 `REGISTRY_MIN_INTERVAL_MS` 간격으로 보내고, 제한된 횟수만큼 재시도합니다. 로그인, 캡차 또는 HTTP 401/403을 만나면 실행을 중단합니다. 이 경우 레지스트리에 허가나 내보내기 파일을 요청하세요. 읽을 수 없는 robots.txt(서버 오류 또는 연결 실패)는 다시 시도하고, 계속 실패하면 그 실행 동안 호스트 전체를 금지한 것으로 간주합니다(RFC 9309). 오류 메시지에 원인이 표시됩니다. 선언된 길이보다 짧은 다운로드는 다시 받으며 저장하지 않습니다. TLS 인증서는 항상 검증합니다. 레지스트리 서버가 중간 인증서를 보내지 않으면(RENIS) `resources/certificates/registry-intermediates.pem`의 공개 중간 인증서로 체인을 완성합니다. 어떤 제한도 우회하지 않습니다.
+- **운영자는 모든 레지스트리의 상업적 이용 허가를 받았습니다.** 따라서 모든 레지스트리의 레코드가 AI 다이제스트에 포함될 수 있습니다. 나중에 추가되는 레지스트리 중 재사용이 허가되지 않은 것은 `commercialUse: false`로 표시하고 AI 다이제스트에서 제외합니다.
+- **예의 바른 접근.** 요청에는 연락처 주소가 포함된 user agent(`REGISTRY_CONTACT`, 다운로드와 웹 페이지에 필수)를 붙이고, 다운로드와 웹 페이지에서는 robots.txt의 Crawl-delay를 따르며(Disallow 규칙은 적용하지 않습니다. 레지스트리의 공개 페이지이기 때문입니다), 레지스트리별로 한 번에 하나씩 최소 `REGISTRY_MIN_INTERVAL_MS` 간격으로 보내고, 제한된 횟수만큼 재시도합니다. 로그인, 캡차 또는 HTTP 401/403을 만나면 실행을 중단합니다. 이 경우 레지스트리에 허가나 내보내기 파일을 요청하세요. 선언된 길이보다 짧은 다운로드는 다시 받으며 저장하지 않습니다. TLS 인증서는 항상 검증합니다. 레지스트리 서버가 중간 인증서를 보내지 않으면(RENIS) `resources/certificates/registry-intermediates.pem`의 공개 중간 인증서로 체인을 완성합니다. 어떤 제한도 우회하지 않습니다.
 - **저장된 페이지.** 모든 응답 본문은 `ETag`/`Last-Modified`와 함께 저장되므로(`storage/app/registry-raw/`) 바뀌지 않은 페이지는 다시 내려받지 않으며, 파서를 수정한 뒤에는 `clinicaltrials:fetch --source=<key> --from-cache`로 저장된 페이지를 다시 파싱합니다(반복하려는 실행과 같은 `--since` 또는 `--full`을 지정하세요).
 - **게시된 그대로의 레코드**(XML, CSV 행, 웹 페이지, PDF 텍스트)는 각 연구와 함께 보관되며, 정규화된 내용이 바뀌지 않은 연구는 다시 쓰지 않습니다.
 - **레이아웃 변경.** 다운로드나 웹 페이지로 읽는 레지스트리에서 전체 실행이 이전보다 훨씬 적은 레코드를 파싱하거나, 어떤 실행이든 채워진 필드의 비율이 급격히 떨어지면 그 실행은 사유와 함께 `partial`로 기록됩니다. 가져오기는 연구를 절대 삭제하지 않습니다.
@@ -162,7 +162,7 @@ Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 �
 - 웹 앱은 브라우저 언어가 지원되면 그 언어로 시작하고(그렇지 않으면 영어), 헤더와 로그인 페이지, 계정 페이지에 언어 메뉴가 있습니다. 날짜, 숫자, 가격은 선택한 언어의 형식을 따릅니다.
 - 각 계정은 언어(`locale`)를 저장합니다. 가입 시 설정되며 메뉴나 `PUT /api/account/locale`로 변경할 수 있습니다. 이메일(가입 확인, 비밀번호 재설정, 알림, 팀 초대)은 수신자의 언어를 사용하고, AI 다이제스트는 해당 저장된 검색에 지정한 언어를 사용합니다.
 - API는 웹 앱이 항상 보내는 `Accept-Language` 헤더의 언어로 응답하며, 없으면 영어로 응답합니다. 응답에는 `Content-Language`가 포함됩니다.
-- 레지스트리 데이터(연구 제목, 요약, 질환, 연구 기관)는 ClinicalTrials.gov의 원래 언어로 유지되며, 이를 둘러싼 인터페이스만 번역됩니다.
+- 레지스트리 데이터(연구 제목, 요약, 질환, 연구 기관)는 레지스트리의 원래 언어로 유지됩니다. 연구 페이지에서 독자는 제목, 요약, 질환, 선정 기준을 인터페이스 언어로 기계 번역해 달라고 요청할 수 있고 언제든 원문으로 돌아갈 수 있습니다. 모든 계정에서 무료이며, 기계 번역으로 표시되고(원문이 기준입니다), 저장되어 같은 언어의 모든 독자와 공유되며, 레지스트리 텍스트가 바뀌면 다시 번역됩니다. 직접 호스팅하는 [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate)(AGPL-3.0)를 별도의 `translator` 컨테이너에서 실행합니다. `docker-compose --profile translation up -d translator`로 시작하고 `TRANSLATION_ENABLED=true`를 설정하세요. 새 번역은 계정별로 제한되며(`TRANSLATION_PER_USER_PER_HOUR`, 30), 긴 선정 기준은 `TRANSLATION_MAX_CHARS`(연구당 20000자)에서 잘립니다.
 
 번역은 백엔드의 경우 `lang/<locale>/`와 `lang/<locale>.json`에, 웹 앱의 경우 `resources/js/i18n/locales/`에 있습니다. 영어가 원본이며, 다른 언어에 키나 플레이스홀더가 빠져 있으면 테스트가 실패합니다.
 
@@ -186,7 +186,7 @@ Laravel이 제공하는 Vue 3 단일 페이지 앱입니다. 검색 및 연구 �
 | PHP 테스트 및 품질 | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (오류 페이지) |
 | 프런트엔드 테스트 및 품질 | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (`@typescript/typescript6` 6.0 기반) |
 | 도구 | Composer 2.11, Node.js 26, npm 12.2.3, Laravel Tinker 3.2 |
-| 컨테이너 | Docker Compose: PHP-FPM, 대기열 작업자, 스케줄러, MySQL, Redis, nginx 1.30, Node.js (Vite) |
+| 컨테이너 | Docker Compose: PHP-FPM, 대기열 작업자, 가져오기 작업자, 스케줄러, MySQL, Redis, nginx 1.30, Node.js (Vite) |
 | CI | GitHub Actions |
 | AI | Laravel HTTP 클라이언트를 통한 OpenAI 호환 채팅 완성(chat completions) API (선택 사항) |
 | 외부 서비스 | ClinicalTrials.gov API v2, Stripe, OpenAI 호환 AI 제공자, PubMed (PMID 링크) |
@@ -288,6 +288,8 @@ AI 다이제스트는 예약 실행되지 않으므로, 모델은 누군가 요�
 | `GET` | `/trials` | `view_clinical_trials` | 검색(연구당 결과 하나, 각 결과에 `registry`, `registry_url`, 약관이 요구하는 `attribution` 포함). 아래 필터(레지스트리 키인 `source[]` 포함), `sort`, `page`, `per_page`(최대 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | 모든 관련 목록, 정규화된 `identifiers`, 다른 등록(`also_registered_as`, 또는 다른 레코드 아래에 표시되는 레코드의 경우 `duplicate_of`)을 포함한 연구 |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | 레지스트리 키(예: `umin`)와 해당 레지스트리의 식별자로 모든 연구를 조회하며, 내용은 위 행과 같습니다. 웹 앱은 NCT 번호가 없는 기록에 이 경로를 사용합니다. |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 저장된 연구 텍스트의 `locale`(예: `pt_BR`) 기계 번역. 현재 텍스트의 번역이 없으면 404 |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 연구 텍스트를 `locale`로 번역해 저장(무료, 시간당 제한). 이미 그 언어이면 `same_language: true`. 번역이 꺼져 있거나 번역기가 응답하지 않으면 503 |
 | `GET` `POST` | `/alerts` | `create_alerts`, 이메일 확인 완료 | 저장된 검색 목록 조회 또는 생성. 팀 공유 검색은 `team_id` 사용(소유자는 생성, 구성원은 목록 조회) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 소유자, 팀 구성원은 공유 검색 조회 가능 | 저장된 검색 조회, 변경, 삭제. `ai_digest_enabled`, `ai_digest_frequency`(`daily`, `weekly`), `ai_digest_language`(`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) 포함 |
 | `GET` | `/alerts/{id}/matches` | 소유자, 팀 구성원 | 일치한 연구 |
@@ -347,7 +349,7 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 - `app/Services/Alerts/`는 저장된 검색 한도를 적용하고, 가져온 연구와 일치 여부를 판단하며, 이메일을 보냅니다. `app/Services/Billing/`에는 요금제 규칙과 `Entitlements`가 있으며, Stripe는 `SubscriptionGateway` 인터페이스를 통해서만 호출합니다. `app/Services/Teams/`는 팀과 초대를 관리합니다.
 - `app/Services/Digests/`는 다이제스트를 만들며, 모델은 `AiProvider` 인터페이스(`OpenAiCompatibleProvider`)를 통해 호출합니다.
 - `app/Http/`는 컨트롤러를 얇게 유지합니다. Form Request가 검증하고, 서비스가 판단하며, API Resource가 JSON 형태를 만듭니다.
-- Docker 스택은 일곱 개의 서비스로 구성됩니다: `app`(PHP 8.6 FPM), `queue`, `scheduler`, `mysql`(MySQL 8.4), `redis`(Redis 8.10, 캐시 저장소이며 요청 한도 제한과 JWT 블랙리스트에도 사용), `nginx`, `node`(Node.js 26 및 Vite). phpredis 확장이 아직 PHP 8.6에서 빌드되지 않으므로 Laravel은 Predis(`REDIS_CLIENT=predis`)를 통해 Redis와 통신합니다.
+- Docker 스택은 여덟 개의 서비스로 구성됩니다: `app`(PHP 8.6 FPM), `queue`, `importer`(등록처 가져오기), `scheduler`, `mysql`(MySQL 8.4), `redis`(Redis 8.10, 캐시 저장소이며 요청 한도 제한과 JWT 블랙리스트에도 사용), `nginx`, `node`(Node.js 26 및 Vite). phpredis 확장이 아직 PHP 8.6에서 빌드되지 않으므로 Laravel은 Predis(`REDIS_CLIENT=predis`)를 통해 Redis와 통신합니다.
 
 ## 개발
 

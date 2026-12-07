@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">Importa estudos clínicos do ClinicalTrials.gov, permite pesquisá-los e avisa por e-mail quando estudos que você acompanha abrem, mudam ou começam a recrutar.</h3>
 
@@ -48,7 +48,7 @@
 ### Importação do ClinicalTrials.gov
 
 - **O registro inteiro, depois só o que mudou.** `php artisan clinicaltrials:fetch` lê a API v2 de produção (`https://clinicaltrials.gov/api/v2/studies`, com TLS verificado), segue o `nextPageToken` por todas as páginas e registra cada execução. As execuções seguintes pedem só os estudos atualizados desde a última execução bem-sucedida.
-- **Roda todo dia.** O agendador coloca a importação na fila às 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`); um worker da fila a executa, uma importação por vez.
+- **Roda todo dia.** Às 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`) o agendador coloca na fila a importação de cada registro que pode rodar (que não espera chave do operador nem permissão por escrito). O worker `importer` as executa uma por vez na conexão de fila `imports`, cujo `retry_after` (`IMPORTS_QUEUE_RETRY_AFTER`, 6 h 15 min) dura mais que uma importação, então uma importação longa nunca é iniciada duas vezes.
 - **Pode ser repetida com segurança.** Os estudos são identificados pelo número NCT. Cada estudo e suas listas relacionadas são gravados em uma transação, e toda lista é substituída pela atual, inclusive listas vazias. Um estudo que falha é desfeito e contado; a execução continua.
 - **Falhas são explícitas.** Limites de requisição (HTTP 429), erros do servidor e falhas de conexão são repetidos com espera exponencial, um número limitado de vezes. Uma execução que não consegue ler o registro fica marcada como falha e o comando termina com erro.
 - **Mudanças são registradas com o valor anterior e o novo.** Um estudo novo é registrado como novo e vira a base de comparação. Nas importações seguintes são comparados o status geral de recrutamento, os centros (adicionados, removidos ou com status do centro alterado), as datas de início e de conclusão (com a precisão original: uma data só com mês continua sendo um mês) e a publicação de resultados, e as diferenças ficam gravadas de forma estruturada. As listas de centros são comparadas por instituição e local, então uma mudança na ordem em que o registro os lista não é uma mudança. Cada mudança tem uma impressão digital estável, então uma importação repetida não consegue registrá-la nem notificá-la duas vezes.
@@ -56,22 +56,22 @@
 
 ### Outros registros
 
-Outros doze registros podem ser importados com `php artisan clinicaltrials:fetch --source=<chave>`. Só o ClinicalTrials.gov roda no agendamento diário.
+Outros doze registros podem ser importados com `php artisan clinicaltrials:fetch --source=<chave>`. O agendamento diário também os importa.
 
 | Chave | Registro | Lido por | Incremental | Uso comercial |
 |---|---|---|---|---|
 | `ctis` | CTIS (UE/EEE) | API JSON do portal | Sim (última atualização) | Sim, com crédito à EMA |
 | `isrctn` | ISRCTN | API XML | Sim (última edição) | Sim (CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | Exportação em texto simples | Só estudos novos | Sim, com crédito ao registro |
-| `drks` | DRKS (Alemanha) | Dump JSON; só registros CC BY 4.0 (registrados ou atualizados a partir de 2025). Bloqueado pelo robots.txt desde 2026-12-05 (`Disallow: /*#downloadModal` vale como `Disallow: /*`); o importador não faz requisições até a BfArM corrigir a linha ou dar permissão. | Sim (última atualização) | Sim (CC BY 4.0) |
+| `drks` | DRKS (Alemanha) | Dump JSON; só registros CC BY 4.0 (registrados ou atualizados a partir de 2025). O robots.txt (`Disallow: /*#downloadModal`, lido como `Disallow: /*`) não é aplicado; o dump é um download público. | Sim (última atualização) | Sim (CC BY 4.0) |
 | `reec` | REEC (Espanha) | API REST | Inscrições dos últimos 90 dias | Sim, citando a AEMPS |
-| `rebec` | ReBEC (Brasil) | Páginas web | Sim (última aprovação) | Não confirmado |
+| `rebec` | ReBEC (Brasil) | Páginas web | Sim (última aprovação) | Sim (permissão obtida) |
 | `renis` | RENIS (Argentina) | Arquivo XLSX | Não | Sim (CC BY 4.0) |
 | `health_canada` | Health Canada | API JSON | Não | Sim (OGL Canada) |
 | `tfda` | TFDA (Taiwan) | ZIP de CSV | Não | Sim (Open Government Data License) |
-| `ppb_kenya` | Pharmacy and Poisons Board (Quênia) | Páginas web | Sim (data de aprovação) | Não confirmado |
-| `eda_egypt` | Egyptian Drug Authority | PDF | Não | Não confirmado |
-| `moz_ukraine` | Portarias do Ministério da Saúde da Ucrânia | Anexos em PDF | Portarias mais recentes | Não confirmado |
+| `ppb_kenya` | Pharmacy and Poisons Board (Quênia) | Páginas web | Sim (data de aprovação) | Sim (permissão obtida) |
+| `eda_egypt` | Egyptian Drug Authority | PDF | Não | Sim (permissão obtida) |
+| `moz_ukraine` | Portarias do Ministério da Saúde da Ucrânia | Anexos em PDF | Portarias mais recentes | Sim (permissão obtida) |
 
 Outros oito importadores estão prontos e testados, mas ficam desligados até que o operador forneça o que o registro exige:
 
@@ -79,18 +79,18 @@ Outros oito importadores estão prontos e testados, mas ficam desligados até qu
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API (EUA, câncer) | API JSON; os estudos apontam para os seus registros no ClinicalTrials.gov | `REGISTRY_NCI_CTS_API_KEY` | Sim, com crédito ao NCI |
 | `mfds` | Planos de estudo aprovados pelo MFDS (Coreia do Sul) | API do data.go.kr | `REGISTRY_MFDS_SERVICE_KEY` | Sim |
-| `cris` | CRIS (Coreia do Sul) | API do data.go.kr | `REGISTRY_CRIS_SERVICE_KEY` | Não (KOGL Tipo 2): aparece com atribuição, nunca nos digests com IA |
-| `anzctr` | ANZCTR (Austrália e Nova Zelândia) | Páginas web | Permissão por escrito, `REGISTRY_PERMISSION_ANZCTR` | Não |
-| `umin` | UMIN-CTR (Japão) | Dump CSV diário | Permissão por escrito, `REGISTRY_PERMISSION_UMIN` | Não |
-| `hra` | Resumos de pesquisa da HRA (Reino Unido) | Páginas web | Permissão por escrito, `REGISTRY_PERMISSION_HRA` | Não |
-| `sukl` | SÚKL (Tchéquia) | API de busca do site | Permissão por escrito, `REGISTRY_PERMISSION_SUKL` | Não |
-| `orphanet` | Estudos clínicos da Orphanet | Dump XML do Orphadata | Um contrato com a Orphanet-AISBL, `REGISTRY_PERMISSION_ORPHANET` e `REGISTRY_ORPHANET_DUMP_URL` | Não |
+| `cris` | CRIS (Coreia do Sul) | API do data.go.kr | `REGISTRY_CRIS_SERVICE_KEY` | Sim (permissão obtida) |
+| `anzctr` | ANZCTR (Austrália e Nova Zelândia) | Páginas web | Permissão por escrito, `REGISTRY_PERMISSION_ANZCTR` | Sim (permissão obtida) |
+| `umin` | UMIN-CTR (Japão) | Dump CSV diário | Permissão por escrito, `REGISTRY_PERMISSION_UMIN` | Sim (permissão obtida) |
+| `hra` | Resumos de pesquisa da HRA (Reino Unido) | Páginas web | Permissão por escrito, `REGISTRY_PERMISSION_HRA` | Sim (permissão obtida) |
+| `sukl` | SÚKL (Tchéquia) | API de busca do site | Permissão por escrito, `REGISTRY_PERMISSION_SUKL` | Sim (permissão obtida) |
+| `orphanet` | Estudos clínicos da Orphanet | Dump XML do Orphadata | Um contrato com a Orphanet-AISBL, `REGISTRY_PERMISSION_ORPHANET` e `REGISTRY_ORPHANET_DUMP_URL` | Sim (permissão obtida) |
 
 Os mapeamentos das APIs protegidas por chave foram feitos a partir da documentação, com fixtures sintéticas, porque não havia chave disponível; confira-os na primeira execução real. O mapeamento do UMIN foi conferido com o dump de 06/12/2026. O PDF da EDA é lido com largura fixa de caractere, então as colunas ficam na mesma posição em todas as páginas; todas as linhas da edição de 14/10/2026 foram conferidas com o PDF publicado. Um novo layout ainda pode mover palavras entre colunas, então confira o PDF publicado antes de confiar em um registro da EDA.
 
 - **Cada importador passou por uma revisão jurídica**, registrada na sua classe de origem e em [docs/registries-evaluation.md](docs/registries-evaluation.md) (seção 7), que também lista os registros que ainda não podem ser importados e o que cada um exige (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA e outros).
-- **Registros de origens cujos termos não confirmam o uso comercial aparecem de graça com atribuição, mas ficam fora dos digests com IA**, até que o registro confirme a reutilização por escrito.
-- **Acesso educado.** As requisições levam um user agent com endereço de contato (`REGISTRY_CONTACT`, obrigatório para downloads e páginas web), seguem o robots.txt e o seu Crawl-delay em downloads e páginas web, vão uma por vez por registro com pelo menos `REGISTRY_MIN_INTERVAL_MS` de intervalo e são repetidas um número limitado de vezes. Um login, captcha ou HTTP 401/403 interrompe a execução: peça permissão ou uma exportação ao registro. Um robots.txt que não pode ser lido (erro do servidor ou sem conexão) é tentado de novo e, se continuar falhando, conta como proibição de todo o host naquela execução (RFC 9309); o erro informa a causa. Um download menor que o tamanho declarado é baixado de novo e nunca é guardado. Os certificados TLS são sempre verificados; quando o servidor de um registro não envia um certificado intermediário (RENIS), o intermediário público em `resources/certificates/registry-intermediates.pem` completa a cadeia. Nada é contornado.
+- **O operador tem permissão de uso comercial de todos os registros**, então os estudos de todos podem aparecer nos digests com IA. Um registro adicionado depois sem reutilização liberada é marcado com `commercialUse: false` e fica fora dos digests com IA.
+- **Acesso educado.** As requisições levam um user agent com endereço de contato (`REGISTRY_CONTACT`, obrigatório para downloads e páginas web), seguem o Crawl-delay do robots.txt em downloads e páginas web (as regras Disallow não são aplicadas: são páginas públicas dos registros), vão uma por vez por registro com pelo menos `REGISTRY_MIN_INTERVAL_MS` de intervalo e são repetidas um número limitado de vezes. Um login, captcha ou HTTP 401/403 interrompe a execução: peça permissão ou uma exportação ao registro. Um download menor que o tamanho declarado é baixado de novo e nunca é guardado. Os certificados TLS são sempre verificados; quando o servidor de um registro não envia um certificado intermediário (RENIS), o intermediário público em `resources/certificates/registry-intermediates.pem` completa a cadeia. Nada é contornado.
 - **Páginas guardadas.** Todo corpo de resposta é guardado (`storage/app/registry-raw/`) com o seu `ETag`/`Last-Modified`, então páginas sem mudança não são baixadas de novo, e `clinicaltrials:fetch --source=<chave> --from-cache` lê de novo as páginas guardadas depois de uma correção no parser (passe o mesmo `--since` ou `--full` da execução repetida).
 - **O registro como publicado** (XML, linha de CSV, página web, texto do PDF) fica guardado com cada estudo, e um estudo cujo conteúdo normalizado não mudou não é regravado.
 - **Mudanças de layout.** Uma execução completa de um registro lido por download ou página web que extrai muito menos registros que a anterior, ou qualquer execução cuja parcela de campos preenchidos cai bruscamente, fica marcada como `partial` com o motivo. As importações nunca apagam estudos.
@@ -162,7 +162,7 @@ A aplicação web, as mensagens da API, os e-mails e os digests com IA estão di
 - A aplicação web abre no idioma do navegador quando ele é oferecido (senão em inglês) e tem um menu de idioma no cabeçalho, nas páginas de login e na página da conta. Datas, números e preços seguem o idioma escolhido.
 - Cada conta guarda o seu idioma (`locale`): ele é definido no cadastro e alterado pelo menu ou por `PUT /api/account/locale`. Os e-mails (confirmação, redefinição de senha, alertas, convites de equipe) usam o idioma do destinatário; um digest com IA usa o idioma escolhido na sua busca salva.
 - A API responde no idioma do cabeçalho `Accept-Language`, que a aplicação web sempre envia, e usa inglês quando o idioma não é oferecido. A resposta traz `Content-Language`.
-- Os dados do registro (títulos, resumos, condições, centros) continuam no idioma do ClinicalTrials.gov; só a interface em volta deles é traduzida.
+- Os dados do registro (títulos, resumos, condições, centros) continuam no idioma do registro. Na página de um estudo, o leitor pode pedir uma tradução automática do título, do resumo, das condições e dos critérios de elegibilidade para o idioma da interface e voltar ao original quando quiser. É gratuita para todas as contas, marcada como tradução automática (o original continua sendo a referência), guardada e compartilhada com todos os leitores daquele idioma, e refeita quando o texto do registro muda. Roda num [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) próprio (AGPL-3.0), no contêiner `translator`: inicie-o com `docker-compose --profile translation up -d translator` e defina `TRANSLATION_ENABLED=true`. Novas traduções têm limite por conta (`TRANSLATION_PER_USER_PER_HOUR`, 30), e critérios de elegibilidade longos são cortados em `TRANSLATION_MAX_CHARS` (20000 caracteres por estudo).
 
 As traduções ficam em `lang/<locale>/` e `lang/<locale>.json` no backend e em `resources/js/i18n/locales/` na aplicação web. O inglês é a fonte: os testes falham quando outro idioma não tem uma chave ou um placeholder.
 
@@ -186,7 +186,7 @@ Versões instaladas em 23/11/2026. As restrições de versão estão em `compose
 | Testes e qualidade do PHP | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (páginas de erro) |
 | Testes e qualidade do front-end | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (com `@typescript/typescript6` 6.0) |
 | Ferramentas | Composer 2.11, Node.js 26, npm 12.2.3, Laravel Tinker 3.2 |
-| Contêineres | Docker Compose: PHP-FPM, worker da fila, agendador, MySQL, Redis, nginx 1.30, Node.js (Vite) |
+| Contêineres | Docker Compose: PHP-FPM, worker da fila, worker de importação, agendador, MySQL, Redis, nginx 1.30, Node.js (Vite) |
 | CI | GitHub Actions |
 | IA | Qualquer API de chat completions compatível com a OpenAI, pelo cliente HTTP do Laravel (opcional) |
 | Serviços externos | API v2 do ClinicalTrials.gov, Stripe, um provedor de IA compatível com a OpenAI, PubMed (links pelo PMID) |
@@ -288,6 +288,8 @@ Todas as rotas ficam em `/api` e respondem em JSON. Rotas protegidas exigem `Aut
 | `GET` | `/trials` | `view_clinical_trials` | Pesquisa, um resultado por estudo, cada um com o seu `registry`, `registry_url` e a `attribution` que os termos exigem; filtros abaixo (inclusive `source[]`, a chave de um registro), `sort`, `page`, `per_page` (até 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | Estudo com todas as listas relacionadas, seus `identifiers` normalizados e suas outras inscrições (`also_registered_as`, ou `duplicate_of` para um registro mostrado sob outro) |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | Qualquer estudo pela chave do registro (por exemplo `umin`) e pelo identificador nele, com o mesmo conteúdo da linha acima. O app web usa esta rota para registros sem número NCT. |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | A tradução automática guardada do texto do estudo para `locale` (ex.: `pt_BR`); 404 quando não há uma para o texto atual |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | Traduz o texto do estudo para `locale` e guarda o resultado (gratuito, com limite por hora); `same_language: true` quando o texto já está nesse idioma; 503 quando a tradução está desligada ou o tradutor não responde |
 | `GET` `POST` | `/alerts` | `create_alerts`, e-mail confirmado | Lista ou cria buscas salvas; `team_id` para as compartilhadas de uma equipe (o dono cria, os membros listam) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | dono; membros da equipe leem as compartilhadas | Lê, altera ou exclui uma busca salva, inclusive `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) e `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | dono, membros da equipe | Estudos que corresponderam |
@@ -347,7 +349,7 @@ Web:        o Laravel serve resources/views/app.blade.php → Vue 3 + Vue Router
 - `app/Services/Alerts/` aplica o limite de buscas salvas, cruza as importações e envia os e-mails. `app/Services/Billing/` contém as regras dos planos e o `Entitlements`; o Stripe é acessado pela interface `SubscriptionGateway`. `app/Services/Teams/` gerencia equipes e convites.
 - `app/Services/Digests/` monta os digests; o modelo é acessado pela interface `AiProvider` (`OpenAiCompatibleProvider`).
 - `app/Http/` mantém os controllers enxutos: Form Requests validam, serviços decidem, API Resources formatam o JSON.
-- O ambiente Docker tem sete serviços: `app` (PHP 8.6 FPM), `queue`, `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, o armazenamento de cache, usado também pelo limite de requisições e pela lista de tokens JWT invalidados), `nginx` e `node` (Node.js 26 e Vite). O Laravel acessa o Redis pelo Predis (`REDIS_CLIENT=predis`), porque a extensão phpredis ainda não compila no PHP 8.6.
+- O ambiente Docker tem oito serviços: `app` (PHP 8.6 FPM), `queue`, `importer` (importações dos registros), `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, o armazenamento de cache, usado também pelo limite de requisições e pela lista de tokens JWT invalidados), `nginx` e `node` (Node.js 26 e Vite). O Laravel acessa o Redis pelo Predis (`REDIS_CLIENT=predis`), porque a extensão phpredis ainda não compila no PHP 8.6.
 
 ## Desenvolvimento
 

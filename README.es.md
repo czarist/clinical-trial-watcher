@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">Importa estudios clínicos de ClinicalTrials.gov, permite buscarlos y envía un correo cuando los estudios que sigue se abren, cambian o empiezan a reclutar.</h3>
 
@@ -48,7 +48,7 @@
 ### Importación desde ClinicalTrials.gov
 
 - **Todo el registro y, después, solo lo que cambió.** `php artisan clinicaltrials:fetch` lee la API v2 de producción (`https://clinicaltrials.gov/api/v2/studies`, con TLS verificado), sigue `nextPageToken` por todas las páginas y registra cada ejecución. Las ejecuciones posteriores solo piden los estudios actualizados desde la última ejecución correcta.
-- **Se ejecuta todos los días.** El planificador encola la importación a las 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`); un worker de cola la ejecuta, una importación a la vez.
+- **Se ejecuta todos los días.** A las 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`) el planificador encola la importación de cada registro que puede ejecutarse (que no espera una clave del operador ni un permiso por escrito). El worker `importer` las ejecuta una a la vez en la conexión de cola `imports`, cuyo `retry_after` (`IMPORTS_QUEUE_RETRY_AFTER`, 6 h 15 min) dura más que una importación, así que una importación larga nunca se inicia dos veces.
 - **Se puede repetir sin riesgo.** Los estudios se identifican por su número NCT. Cada estudio y sus listas relacionadas se guardan en una sola transacción, y cada lista se sustituye por la actual, incluidas las listas vacías. Un estudio que falla se revierte y se contabiliza; la ejecución continúa.
 - **Los fallos son explícitos.** Los límites de tasa (HTTP 429), los errores del servidor y los fallos de conexión se reintentan con espera exponencial, un número limitado de veces. Una ejecución que no puede leer el registro queda marcada como fallida y el comando termina con un error.
 - **Los cambios se registran con su valor anterior y posterior.** Un estudio nuevo se registra como nuevo y pasa a ser la referencia. En las importaciones siguientes se comparan el estado general de reclutamiento, los centros (añadidos, eliminados o con un estado de centro distinto), las fechas de inicio y de finalización (con su precisión original: una fecha que solo indica el mes sigue siendo un mes) y los resultados publicados, y se guardan como detalles estructurados. Las listas de centros se comparan por institución y lugar, de modo que un cambio en el orden en que el registro los enumera no cuenta como cambio. Cada cambio tiene una huella estable, por lo que una importación reintentada o repetida no puede registrarlo ni notificarlo dos veces.
@@ -56,22 +56,22 @@
 
 ### Otros registros
 
-Se pueden importar doce registros más con `php artisan clinicaltrials:fetch --source=<clave>`. Solo ClinicalTrials.gov se ejecuta en la planificación diaria.
+Se pueden importar doce registros más con `php artisan clinicaltrials:fetch --source=<clave>`. La planificación diaria también los importa.
 
 | Clave | Registro | Lectura | Incremental | Uso comercial |
 |---|---|---|---|---|
 | `ctis` | CTIS (UE/EEE) | API JSON del portal | Sí (última actualización) | Sí, citando a la EMA |
 | `isrctn` | ISRCTN | API XML | Sí (última edición) | Sí (CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | Exportación en texto plano | Solo ensayos nuevos | Sí, citando el registro |
-| `drks` | DRKS (Alemania) | Volcado JSON; solo entradas CC BY 4.0 (registradas o actualizadas desde 2025). Bloqueado por su robots.txt desde el 2026-12-05 (`Disallow: /*#downloadModal` equivale a `Disallow: /*`); el importador no hace solicitudes hasta que BfArM corrija la línea o dé permiso. | Sí (última actualización) | Sí (CC BY 4.0) |
+| `drks` | DRKS (Alemania) | Volcado JSON; solo entradas CC BY 4.0 (registradas o actualizadas desde 2025). Su robots.txt (`Disallow: /*#downloadModal`, leído como `Disallow: /*`) no se aplica; el volcado es una descarga pública. | Sí (última actualización) | Sí (CC BY 4.0) |
 | `reec` | REEC (España) | API REST | Inscripciones de los últimos 90 días | Sí, citando a la AEMPS |
-| `rebec` | ReBEC (Brasil) | Páginas web | Sí (última aprobación) | No confirmado |
+| `rebec` | ReBEC (Brasil) | Páginas web | Sí (última aprobación) | Sí (permiso obtenido) |
 | `renis` | RENIS (Argentina) | Archivo XLSX | No | Sí (CC BY 4.0) |
 | `health_canada` | Health Canada | API JSON | No | Sí (OGL Canada) |
 | `tfda` | TFDA (Taiwán) | ZIP de CSV | No | Sí (Open Government Data License) |
-| `ppb_kenya` | Pharmacy and Poisons Board (Kenia) | Páginas web | Sí (fecha de aprobación) | No confirmado |
-| `eda_egypt` | Egyptian Drug Authority | PDF | No | No confirmado |
-| `moz_ukraine` | Órdenes del Ministerio de Salud de Ucrania | Anexos en PDF | Órdenes más recientes | No confirmado |
+| `ppb_kenya` | Pharmacy and Poisons Board (Kenia) | Páginas web | Sí (fecha de aprobación) | Sí (permiso obtenido) |
+| `eda_egypt` | Egyptian Drug Authority | PDF | No | Sí (permiso obtenido) |
+| `moz_ukraine` | Órdenes del Ministerio de Salud de Ucrania | Anexos en PDF | Órdenes más recientes | Sí (permiso obtenido) |
 
 Otros ocho importadores están hechos y probados, pero permanecen desactivados hasta que el operador aporte lo que exige el registro:
 
@@ -79,18 +79,18 @@ Otros ocho importadores están hechos y probados, pero permanecen desactivados h
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API (EE. UU., cáncer) | API JSON; los estudios enlazan con sus registros de ClinicalTrials.gov | `REGISTRY_NCI_CTS_API_KEY` | Sí, citando al NCI |
 | `mfds` | Planes de ensayo aprobados por el MFDS (Corea del Sur) | API de data.go.kr | `REGISTRY_MFDS_SERVICE_KEY` | Sí |
-| `cris` | CRIS (Corea del Sur) | API de data.go.kr | `REGISTRY_CRIS_SERVICE_KEY` | No (KOGL Tipo 2): se muestra con atribución, nunca en los resúmenes con IA |
-| `anzctr` | ANZCTR (Australia y Nueva Zelanda) | Páginas web | Permiso por escrito, `REGISTRY_PERMISSION_ANZCTR` | No |
-| `umin` | UMIN-CTR (Japón) | Volcado CSV diario | Permiso por escrito, `REGISTRY_PERMISSION_UMIN` | No |
-| `hra` | Resúmenes de investigación de la HRA (Reino Unido) | Páginas web | Permiso por escrito, `REGISTRY_PERMISSION_HRA` | No |
-| `sukl` | SÚKL (Chequia) | API de búsqueda del sitio web | Permiso por escrito, `REGISTRY_PERMISSION_SUKL` | No |
-| `orphanet` | Ensayos clínicos de Orphanet | Volcado XML de Orphadata | Un contrato con Orphanet-AISBL, `REGISTRY_PERMISSION_ORPHANET` y `REGISTRY_ORPHANET_DUMP_URL` | No |
+| `cris` | CRIS (Corea del Sur) | API de data.go.kr | `REGISTRY_CRIS_SERVICE_KEY` | Sí (permiso obtenido) |
+| `anzctr` | ANZCTR (Australia y Nueva Zelanda) | Páginas web | Permiso por escrito, `REGISTRY_PERMISSION_ANZCTR` | Sí (permiso obtenido) |
+| `umin` | UMIN-CTR (Japón) | Volcado CSV diario | Permiso por escrito, `REGISTRY_PERMISSION_UMIN` | Sí (permiso obtenido) |
+| `hra` | Resúmenes de investigación de la HRA (Reino Unido) | Páginas web | Permiso por escrito, `REGISTRY_PERMISSION_HRA` | Sí (permiso obtenido) |
+| `sukl` | SÚKL (Chequia) | API de búsqueda del sitio web | Permiso por escrito, `REGISTRY_PERMISSION_SUKL` | Sí (permiso obtenido) |
+| `orphanet` | Ensayos clínicos de Orphanet | Volcado XML de Orphadata | Un contrato con Orphanet-AISBL, `REGISTRY_PERMISSION_ORPHANET` y `REGISTRY_ORPHANET_DUMP_URL` | Sí (permiso obtenido) |
 
 Los mapeos de las API protegidas por clave se hicieron a partir de su documentación con fixtures sintéticas, porque no había ninguna clave disponible; revíselos en la primera ejecución real. El mapeo de UMIN se comprobó con su volcado del 06/12/2026. El PDF de la EDA se lee con un ancho de carácter fijo, así que sus columnas conservan la misma posición en todas las páginas; todas las filas de la edición del 14/10/2026 se comprobaron con el PDF publicado. Un nuevo diseño aún puede mover palabras entre columnas, así que compruebe el PDF publicado antes de confiar en un registro de la EDA.
 
 - **Cada importador superó una revisión legal**, recogida en su clase de origen y en [docs/registries-evaluation.md](docs/registries-evaluation.md) (sección 7), que también enumera los registros que aún no se pueden importar y lo que necesita cada uno (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA y otros).
-- **Las entradas de registros cuyas condiciones no confirman el uso comercial se muestran gratis con atribución, pero quedan fuera de los resúmenes con IA**, hasta que el registro confirme la reutilización por escrito.
-- **Acceso respetuoso.** Las solicitudes llevan un user agent con una dirección de contacto (`REGISTRY_CONTACT`, obligatoria para descargas y páginas web), respetan robots.txt y su Crawl-delay en descargas y páginas web, se hacen de una en una por registro con al menos `REGISTRY_MIN_INTERVAL_MS` entre ellas y se reintentan un número limitado de veces. Un inicio de sesión, un captcha o un HTTP 401/403 detiene la ejecución: pida al registro permiso o una exportación. Un robots.txt que no se puede leer (error del servidor o sin conexión) se reintenta y, si sigue fallando, cuenta como prohibición de todo el host en esa ejecución (RFC 9309); el error indica la causa. Una descarga más corta que su tamaño declarado se descarga de nuevo y nunca se guarda. Los certificados TLS siempre se verifican; cuando el servidor de un registro no envía un certificado intermedio (RENIS), el intermedio público de `resources/certificates/registry-intermediates.pem` completa la cadena. Nunca se elude nada.
+- **El operador tiene permiso de uso comercial de todos los registros**, así que las entradas de todos pueden aparecer en los resúmenes con IA. Un registro añadido después cuya reutilización no esté autorizada se marca con `commercialUse: false` y queda fuera de los resúmenes con IA.
+- **Acceso respetuoso.** Las solicitudes llevan un user agent con una dirección de contacto (`REGISTRY_CONTACT`, obligatoria para descargas y páginas web), respetan el Crawl-delay de robots.txt en descargas y páginas web (sus reglas Disallow no se aplican: son páginas públicas de los registros), se hacen de una en una por registro con al menos `REGISTRY_MIN_INTERVAL_MS` entre ellas y se reintentan un número limitado de veces. Un inicio de sesión, un captcha o un HTTP 401/403 detiene la ejecución: pida al registro permiso o una exportación. Una descarga más corta que su tamaño declarado se descarga de nuevo y nunca se guarda. Los certificados TLS siempre se verifican; cuando el servidor de un registro no envía un certificado intermedio (RENIS), el intermedio público de `resources/certificates/registry-intermediates.pem` completa la cadena. Nunca se elude nada.
 - **Páginas almacenadas.** Cada cuerpo de respuesta se almacena (`storage/app/registry-raw/`) con su `ETag`/`Last-Modified`, de modo que las páginas sin cambios no se vuelven a descargar, y `clinicaltrials:fetch --source=<clave> --from-cache` vuelve a analizar las páginas almacenadas tras corregir un parser (pase el mismo `--since` o `--full` que la ejecución que se repite).
 - **La entrada tal como se publicó** (XML, fila CSV, página web, texto del PDF) se conserva con cada estudio, y un estudio cuyo contenido normalizado no cambió no se reescribe.
 - **Cambios de formato.** Una ejecución completa de un registro leído por descarga o página web que obtiene muchas menos entradas que la anterior, o cualquier ejecución cuya proporción de campos rellenados cae bruscamente, se registra como `partial` con el motivo. Las importaciones nunca eliminan estudios.
@@ -162,7 +162,7 @@ La aplicación web, los mensajes de la API, los correos y los resúmenes con IA 
 - La aplicación web se abre en el idioma del navegador cuando está disponible (si no, en inglés) y tiene un menú de idioma en la cabecera, en las páginas de inicio de sesión y en la página de la cuenta. Las fechas, los números y los precios siguen el idioma elegido.
 - Cada cuenta guarda su idioma (`locale`): se define en el registro y se cambia con el menú o con `PUT /api/account/locale`. Los correos (confirmación, restablecimiento de contraseña, alertas, invitaciones a equipos) usan el idioma del destinatario; un resumen con IA usa el idioma elegido para su búsqueda guardada.
 - La API responde en el idioma de la cabecera `Accept-Language`, que la aplicación web siempre envía, y recurre al inglés en su defecto. La respuesta incluye `Content-Language`.
-- Los datos del registro (títulos de los estudios, resúmenes, afecciones, centros) se mantienen en el idioma de ClinicalTrials.gov; solo se traduce la interfaz que los rodea.
+- Los datos del registro (títulos de los estudios, resúmenes, afecciones, centros) se mantienen en el idioma del registro. En la página de un estudio, el lector puede pedir una traducción automática del título, el resumen, las afecciones y los criterios de elegibilidad al idioma de la interfaz y volver al original cuando quiera. Es gratuita para todas las cuentas, se marca como traducción automática (el original sigue siendo la referencia), se guarda y se comparte con todos los lectores de ese idioma, y se rehace cuando cambia el texto del registro. Funciona con un [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) propio (AGPL-3.0) en el contenedor `translator`: inícielo con `docker-compose --profile translation up -d translator` y defina `TRANSLATION_ENABLED=true`. Las traducciones nuevas tienen un límite por cuenta (`TRANSLATION_PER_USER_PER_HOUR`, 30) y los criterios de elegibilidad largos se cortan en `TRANSLATION_MAX_CHARS` (20000 caracteres por estudio).
 
 Las traducciones están en `lang/<locale>/` y `lang/<locale>.json` para el backend y en `resources/js/i18n/locales/` para la aplicación web. El inglés es la fuente: las pruebas fallan cuando a otro idioma le falta una clave o un marcador de posición.
 
@@ -186,7 +186,7 @@ Versiones instaladas el 2026-11-23. Las restricciones están en `composer.json` 
 | Pruebas y calidad de PHP | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (páginas de error) |
 | Pruebas y calidad del front-end | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (sobre `@typescript/typescript6` 6.0) |
 | Herramientas | Composer 2.11, Node.js 26, npm 12.2.3, Laravel Tinker 3.2 |
-| Contenedores | Docker Compose: PHP-FPM, worker de cola, planificador, MySQL, Redis, nginx 1.30, Node.js (Vite) |
+| Contenedores | Docker Compose: PHP-FPM, worker de cola, worker de importación, planificador, MySQL, Redis, nginx 1.30, Node.js (Vite) |
 | CI | GitHub Actions |
 | IA | Cualquier API de chat completions compatible con OpenAI, mediante el cliente HTTP de Laravel (opcional) |
 | Servicios externos | API v2 de ClinicalTrials.gov, Stripe, un proveedor de IA compatible con OpenAI, PubMed (enlaces por PMID) |
@@ -288,6 +288,8 @@ Todas las rutas están bajo `/api` y devuelven JSON. Las rutas protegidas requie
 | `GET` | `/trials` | `view_clinical_trials` | Búsqueda, un resultado por estudio, cada uno con su `registry`, su `registry_url` y la `attribution` que exigen sus condiciones; filtros más abajo (incluido `source[]`, la clave de un registro), `sort`, `page`, `per_page` (hasta 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | Estudio con todas sus listas relacionadas, sus `identifiers` normalizados y sus otros registros (`also_registered_as`, o `duplicate_of` para una entrada mostrada bajo otra) |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | Cualquier estudio por la clave del registro (por ejemplo `umin`) y su identificador en él, con el mismo contenido que la fila anterior. La aplicación web la usa para los registros sin número NCT. |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | La traducción automática guardada del texto del estudio a `locale` (p. ej. `pt_BR`); 404 cuando no hay una para el texto actual |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | Traduce el texto del estudio a `locale` y lo guarda (gratis, con límite por hora); `same_language: true` cuando ya está en ese idioma; 503 cuando la traducción está desactivada o el traductor no responde |
 | `GET` `POST` | `/alerts` | `create_alerts`, correo confirmado | Lista o crea búsquedas guardadas; `team_id` para las compartidas de un equipo (el propietario crea, los miembros listan) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | propietario; los miembros del equipo pueden leer las compartidas | Lee, modifica o elimina una búsqueda guardada, incluidos `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) y `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | propietario, miembros del equipo | Estudios que coincidieron |
@@ -347,7 +349,7 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 - `app/Services/Alerts/` aplica el límite de búsquedas guardadas, cruza las importaciones con las alertas y envía los correos. `app/Services/Billing/` contiene las reglas de los planes y `Entitlements`; a Stripe se accede mediante la interfaz `SubscriptionGateway`. `app/Services/Teams/` gestiona los equipos y las invitaciones.
 - `app/Services/Digests/` construye los resúmenes; al modelo se accede mediante la interfaz `AiProvider` (`OpenAiCompatibleProvider`).
 - `app/Http/` mantiene los controladores ligeros: los Form Requests validan, los servicios deciden y los API Resources dan forma al JSON.
-- El stack de Docker tiene siete servicios: `app` (PHP 8.6 FPM), `queue`, `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, el almacén de caché, que también usan el limitador de tasa y la lista negra de JWT), `nginx` y `node` (Node.js 26 y Vite). Laravel se comunica con Redis mediante Predis (`REDIS_CLIENT=predis`), porque la extensión phpredis todavía no compila en PHP 8.6.
+- El stack de Docker tiene ocho servicios: `app` (PHP 8.6 FPM), `queue`, `importer` (importaciones de los registros), `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, el almacén de caché, que también usan el limitador de tasa y la lista negra de JWT), `nginx` y `node` (Node.js 26 y Vite). Laravel se comunica con Redis mediante Predis (`REDIS_CLIENT=predis`), porque la extensión phpredis todavía no compila en PHP 8.6.
 
 ## Desarrollo
 

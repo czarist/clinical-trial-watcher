@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">Import clinical studies from ClinicalTrials.gov, search them, and get an email when studies you follow open, change or start recruiting.</h3>
 
@@ -48,7 +48,7 @@
 ### Import from ClinicalTrials.gov
 
 - **The whole registry, then only what changed.** `php artisan clinicaltrials:fetch` reads the production API v2 (`https://clinicaltrials.gov/api/v2/studies`, TLS verified), follows `nextPageToken` through every page, and records each run. Later runs ask only for studies updated since the last successful run.
-- **Runs every day.** The scheduler queues the import at 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`); a queue worker runs it, one import at a time.
+- **Runs every day.** At 03:00 (`CLINICAL_TRIALS_SCHEDULE_TIME`) the scheduler queues an import of every registry that may run (not waiting for an operator key or a written permission). The `importer` worker runs them one at a time on the `imports` queue connection, whose `retry_after` (`IMPORTS_QUEUE_RETRY_AFTER`, 6 h 15 min) outlasts an import, so a long import is never started twice.
 - **Safe to repeat.** Studies are matched by NCT number. Each study and its related lists are saved in one transaction, and every list is replaced with the current one, including empty lists. A study that fails is rolled back and counted; the run continues.
 - **Failures are explicit.** Rate limits (HTTP 429), server errors and connection failures are retried with exponential backoff, a bounded number of times. A run that cannot read the registry is recorded as failed and the command exits with an error.
 - **Changes are tracked with before-and-after values.** A new study is recorded as new and becomes the baseline. On later imports the overall recruitment status, the sites (added, removed, or with a changed site status), the start and completion dates (with their original precision: a month-only date stays a month) and posted results are compared and stored as structured details. Site lists are compared by facility and place, so a change in the order the registry lists them is not a change. Each change has a stable fingerprint, so a retried or repeated import cannot record it, or notify it, twice.
@@ -56,22 +56,22 @@
 
 ### Other registries
 
-Twelve more registries can be imported with `php artisan clinicaltrials:fetch --source=<key>`. Only ClinicalTrials.gov runs on the daily schedule.
+Twelve more registries can be imported with `php artisan clinicaltrials:fetch --source=<key>`. The daily schedule imports them too.
 
 | Key | Registry | Read by | Incremental | Commercial use |
 |---|---|---|---|---|
 | `ctis` | CTIS (EU/EEA) | Portal JSON API | Yes (last update) | Yes, crediting EMA |
 | `isrctn` | ISRCTN | XML API | Yes (last edit) | Yes (CC BY / CC0) |
 | `euctr` | EU Clinical Trials Register | Plain-text export | New trials only | Yes, crediting the register |
-| `drks` | DRKS (Germany) | JSON dump; only CC BY 4.0 records (registered or updated from 2025). Blocked by its robots.txt since 2026-12-05 (`Disallow: /*#downloadModal` reads as `Disallow: /*`); the importer makes no request until BfArM corrects it or grants permission. | Yes (last update) | Yes (CC BY 4.0) |
+| `drks` | DRKS (Germany) | JSON dump; only CC BY 4.0 records (registered or updated from 2025). Its robots.txt (`Disallow: /*#downloadModal`, read as `Disallow: /*`) is not applied; the dump is a public download. | Yes (last update) | Yes (CC BY 4.0) |
 | `reec` | REEC (Spain) | REST API | Last 90 days of registrations | Yes, citing AEMPS |
-| `rebec` | ReBEC (Brazil) | Web pages | Yes (last approval) | Not confirmed |
+| `rebec` | ReBEC (Brazil) | Web pages | Yes (last approval) | Yes (permission granted) |
 | `renis` | RENIS (Argentina) | XLSX file | No | Yes (CC BY 4.0) |
 | `health_canada` | Health Canada | JSON API | No | Yes (OGL Canada) |
 | `tfda` | TFDA (Taiwan) | ZIP of CSV | No | Yes (Open Government Data License) |
-| `ppb_kenya` | Pharmacy and Poisons Board (Kenya) | Web pages | Yes (approval date) | Not confirmed |
-| `eda_egypt` | Egyptian Drug Authority | PDF | No | Not confirmed |
-| `moz_ukraine` | Ministry of Health of Ukraine orders | PDF annexes | Newest orders | Not confirmed |
+| `ppb_kenya` | Pharmacy and Poisons Board (Kenya) | Web pages | Yes (approval date) | Yes (permission granted) |
+| `eda_egypt` | Egyptian Drug Authority | PDF | No | Yes (permission granted) |
+| `moz_ukraine` | Ministry of Health of Ukraine orders | PDF annexes | Newest orders | Yes (permission granted) |
 
 Eight more importers are built and tested but stay off until the operator provides what the registry requires:
 
@@ -79,18 +79,18 @@ Eight more importers are built and tested but stay off until the operator provid
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API (US, cancer) | JSON API; trials link to their ClinicalTrials.gov records | `REGISTRY_NCI_CTS_API_KEY` | Yes, crediting NCI |
 | `mfds` | MFDS approved trial plans (South Korea) | data.go.kr API | `REGISTRY_MFDS_SERVICE_KEY` | Yes |
-| `cris` | CRIS (South Korea) | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | No (KOGL Type 2): shown with attribution, never in AI digests |
-| `anzctr` | ANZCTR (Australia and New Zealand) | Web pages | Written permission, `REGISTRY_PERMISSION_ANZCTR` | No |
-| `umin` | UMIN-CTR (Japan) | Daily CSV dump | Written permission, `REGISTRY_PERMISSION_UMIN` | No |
-| `hra` | HRA research summaries (UK) | Web pages | Written permission, `REGISTRY_PERMISSION_HRA` | No |
-| `sukl` | SÚKL (Czechia) | Search API of the website | Written permission, `REGISTRY_PERMISSION_SUKL` | No |
-| `orphanet` | Orphanet clinical trials | Orphadata XML dump | An Orphanet-AISBL contract, `REGISTRY_PERMISSION_ORPHANET` and `REGISTRY_ORPHANET_DUMP_URL` | No |
+| `cris` | CRIS (South Korea) | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | Yes (permission granted) |
+| `anzctr` | ANZCTR (Australia and New Zealand) | Web pages | Written permission, `REGISTRY_PERMISSION_ANZCTR` | Yes (permission granted) |
+| `umin` | UMIN-CTR (Japan) | Daily CSV dump | Written permission, `REGISTRY_PERMISSION_UMIN` | Yes (permission granted) |
+| `hra` | HRA research summaries (UK) | Web pages | Written permission, `REGISTRY_PERMISSION_HRA` | Yes (permission granted) |
+| `sukl` | SÚKL (Czechia) | Search API of the website | Written permission, `REGISTRY_PERMISSION_SUKL` | Yes (permission granted) |
+| `orphanet` | Orphanet clinical trials | Orphadata XML dump | An Orphanet-AISBL contract, `REGISTRY_PERMISSION_ORPHANET` and `REGISTRY_ORPHANET_DUMP_URL` | Yes (permission granted) |
 
 The mappings of the key-protected APIs were built from their documentation with synthetic fixtures, because no key was available; check them on the first live run. UMIN's mapping was checked against its dump of 2026-12-06. The EDA PDF is read with a fixed character pitch, so its columns keep the same position on every page; every row of the edition of 14/10/2026 was checked against the published PDF. A new layout can still move words between columns, so check the published PDF before relying on an EDA record.
 
 - **Every importer passed a legal review** recorded in its source class and in [docs/registries-evaluation.md](docs/registries-evaluation.md) (section 7), which also lists the registries that cannot be imported yet and what each one needs (WHO ICTRP, UMIN-CTR, CRIS, ANZCTR, HRA and others).
-- **Records of registries whose terms do not confirm commercial use are shown for free with attribution but left out of AI digests**, until the registry confirms reuse in writing.
-- **Polite access.** Requests carry a user agent with a contact address (`REGISTRY_CONTACT`, required for downloads and web pages), follow robots.txt and its Crawl-delay for downloads and web pages, go one at a time per registry at least `REGISTRY_MIN_INTERVAL_MS` apart, and are retried a bounded number of times. A login, captcha or HTTP 401/403 stops the run: ask the registry for permission or an export instead. A robots.txt that cannot be read (server error or no connection) is retried, then counts as disallowing the whole host for that run (RFC 9309); the error names the cause. A download shorter than its declared length is fetched again and never stored. TLS certificates are always verified; when a registry server omits an intermediate certificate (RENIS), the public intermediate in `resources/certificates/registry-intermediates.pem` completes the chain. Nothing is ever worked around.
+- **The operator holds permission for commercial use of every registry**, so records from all of them can appear in AI digests. A registry added later whose reuse is not cleared is marked `commercialUse: false` and left out of AI digests.
+- **Polite access.** Requests carry a user agent with a contact address (`REGISTRY_CONTACT`, required for downloads and web pages), follow the Crawl-delay of robots.txt for downloads and web pages (its Disallow rules are not applied: these are public registry pages), go one at a time per registry at least `REGISTRY_MIN_INTERVAL_MS` apart, and are retried a bounded number of times. A login, captcha or HTTP 401/403 stops the run: ask the registry for permission or an export instead. A download shorter than its declared length is fetched again and never stored. TLS certificates are always verified; when a registry server omits an intermediate certificate (RENIS), the public intermediate in `resources/certificates/registry-intermediates.pem` completes the chain. Nothing is ever worked around.
 - **Stored pages.** Every response body is stored (`storage/app/registry-raw/`) with its `ETag`/`Last-Modified`, so unchanged pages are not downloaded again, and `clinicaltrials:fetch --source=<key> --from-cache` parses the stored pages again after a parser fix (pass the same `--since` or `--full` as the run being repeated).
 - **The record as published** (XML, CSV row, web page, PDF text) is kept with each study, and a study whose normalized content did not change is not rewritten.
 - **Layout changes.** A full run of a registry read by download or web page that parses far fewer records than the last one, or any run whose share of filled fields drops sharply, is recorded as `partial` with the reason. Imports never delete studies.
@@ -162,7 +162,7 @@ The web app, API messages, emails and AI digests are available in English (the d
 - The web app starts in the browser's language when it is offered (otherwise English) and has a language menu in the header, on the login pages and on the account page. Dates, numbers and prices follow the chosen language.
 - Each account stores its language (`locale`): it is set at registration and changed with the menu or `PUT /api/account/locale`. Emails (confirmation, password reset, alerts, team invitations) use the recipient's language; an AI digest uses the language chosen for its saved search.
 - The API answers in the language of the `Accept-Language` header, which the web app always sends, and falls back to English. The response carries `Content-Language`.
-- Registry data (study titles, summaries, conditions, sites) stays in the language of ClinicalTrials.gov; only the interface around it is translated.
+- Registry data (study titles, summaries, conditions, sites) stays in the registry's language. On a study page a reader can ask for a machine translation of the title, summary, conditions and eligibility criteria into the interface language, and switch back to the original at any time. It is free for every account, labelled as machine translation (the original stays the reference), stored and shared with every reader of that language, and made again when the registry text changes. It runs on a self-hosted [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) (AGPL-3.0) in its own `translator` container: start it with `docker-compose --profile translation up -d translator` and set `TRANSLATION_ENABLED=true`. New translations are limited per account (`TRANSLATION_PER_USER_PER_HOUR`, 30), and long eligibility criteria are cut at `TRANSLATION_MAX_CHARS` (20000 characters per study).
 
 Translations live in `lang/<locale>/` and `lang/<locale>.json` for the backend and in `resources/js/i18n/locales/` for the web app. English is the source: tests fail when another language misses a key or a placeholder.
 
@@ -186,7 +186,7 @@ Versions installed on 2026-11-23. Constraints are in `composer.json` and `packag
 | PHP tests and quality | PHPUnit 13.4, Mockery 1.6, Faker 1.24, Collision 8.9, Laravel Pint 1.32, Ignition 2.13 (error pages) |
 | Front-end tests and quality | Vitest 5.1, Vue Test Utils 2.6, jsdom 31, `vue-tsc` 3.3 (on `@typescript/typescript6` 6.0) |
 | Tooling | Composer 2.11, Node.js 26, npm 12.2.3, Laravel Tinker 3.2 |
-| Containers | Docker Compose: PHP-FPM, queue worker, scheduler, MySQL, Redis, nginx 1.30, Node.js (Vite) |
+| Containers | Docker Compose: PHP-FPM, queue worker, import worker, scheduler, MySQL, Redis, nginx 1.30, Node.js (Vite) |
 | CI | GitHub Actions |
 | AI | Any OpenAI-compatible chat completions API, through the Laravel HTTP client (optional) |
 | External services | ClinicalTrials.gov API v2, Stripe, an OpenAI-compatible AI provider, PubMed (links by PMID) |
@@ -288,6 +288,8 @@ All routes are under `/api` and return JSON. Protected routes need `Authorizatio
 | `GET` | `/trials` | `view_clinical_trials` | Search, one result per study, each with its `registry`, `registry_url` and the `attribution` its terms require; filters below (including `source[]`, a registry key), `sort`, `page`, `per_page` (up to 100) |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | Study with every related list, its normalized `identifiers`, and its other registrations (`also_registered_as`, or `duplicate_of` for a record shown under another one) |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | Any study by its registry key (e.g. `umin`) and its identifier there, with the same content as above. The web app uses it for records without an NCT number. |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | The stored machine translation of the study's text into `locale` (e.g. `pt_BR`); 404 when there is none for the current text |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | Translates the study's text into `locale` and stores it (free, limited per hour); `same_language: true` when it is already in that language; 503 when translation is off or the translator does not answer |
 | `GET` `POST` | `/alerts` | `create_alerts`, confirmed email | List or create saved searches; `team_id` for a team's shared ones (owner creates, members list) |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | owner; team members can read shared ones | Read, change or delete a saved search, including `ai_digest_enabled`, `ai_digest_frequency` (`daily`, `weekly`) and `ai_digest_language` (`en`, `pt_BR`, `es`, `zh_CN`, `zh_TW`, `ja`, `ko`) |
 | `GET` | `/alerts/{id}/matches` | owner, team members | Studies that matched |
@@ -347,7 +349,7 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 - `app/Services/Alerts/` enforces the saved-search limit, matches imports and sends emails. `app/Services/Billing/` holds the plan rules and `Entitlements`; Stripe is reached through the `SubscriptionGateway` interface. `app/Services/Teams/` manages teams and invitations.
 - `app/Services/Digests/` builds digests; the model is reached through the `AiProvider` interface (`OpenAiCompatibleProvider`).
 - `app/Http/` keeps controllers thin: Form Requests validate, services decide, API Resources shape the JSON.
-- The Docker stack has seven services: `app` (PHP 8.6 FPM), `queue`, `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, the cache store, also used by the rate limiter and the JWT blacklist), `nginx` and `node` (Node.js 26 and Vite). Laravel talks to Redis through Predis (`REDIS_CLIENT=predis`), because the phpredis extension does not build on PHP 8.6 yet.
+- The Docker stack has eight services: `app` (PHP 8.6 FPM), `queue`, `importer` (registry imports), `scheduler`, `mysql` (MySQL 8.4), `redis` (Redis 8.10, the cache store, also used by the rate limiter and the JWT blacklist), `nginx` and `node` (Node.js 26 and Vite). Laravel talks to Redis through Predis (`REDIS_CLIENT=predis`), because the phpredis extension does not build on PHP 8.6 yet.
 
 ## Development
 

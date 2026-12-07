@@ -6,7 +6,7 @@ Research date: 2026-11-23.
 
 ## Scope
 
-Clinical Trial Watcher imports studies from the ClinicalTrials.gov API v2
+Clinical Trial Finder imports studies from the ClinicalTrials.gov API v2
 (`https://clinicaltrials.gov/api/v2/studies`). That API returns JSON, pages with
 `nextPageToken` and supports incremental sync through
 `filter.advanced=AREA[LastUpdatePostDate]RANGE[date,MAX]`. This document asks
@@ -247,8 +247,10 @@ no other registry, plus Portuguese-language text.
 
 Every registry was checked on 2026-11-23 for access method, terms of use and
 robots.txt, with a handful of identified requests per host and no attempt to
-get around a block. An importer ships only when its terms and robots.txt allow
-the requests it makes. Each importer records the review in code
+get around a block. An importer ships only when its terms allow the requests it
+makes. Since 2026-12-07 robots.txt is read only for its Crawl-delay: its Disallow
+rules are not applied to these public registry pages (operator decision), while a
+login, captcha, firewall or HTTP 401/403 still stops a run. Each importer records the review in code
 (`RegistrySource::access()`: terms URL, licence, attribution, review date,
 whether automated access is allowed, minimum interval, and whether commercial
 use is allowed). `RegistryFetcher` refuses every request of a source whose
@@ -264,36 +266,38 @@ is shown for free. When a registry's terms do not clearly allow commercial
 reuse (non-commercial clauses, "all rights reserved" without a licence, or no
 terms at all), the importer sets `commercialUse: false`: its records are shown
 with attribution but kept out of AI digests until the registry confirms reuse
-in writing.
+in writing. On 2026-12-07 the operator obtained permission for commercial use of
+every registry the project imports, so all of them now have `commercialUse: true`
+and their records appear in AI digests.
 
 | Registry | Verdict | Access | Commercial use | What is needed |
 |---|---|---|---|---|
 | ISRCTN | Build | XML API, incremental (`lastEdited`) | Yes (CC BY / CC0) | Nothing; confirming the generic "no database building" clause with ISRCTN is advisable |
 | Health Canada | Build | JSON API, full list | Yes (OGL Canada, attribution) | Nothing. No registry identifiers, so its trials cannot be linked to other registrations. From GitHub's runners the API sometimes sends no byte within 60 s (health runs of 2026-12-04 and 2026-12-06) while it answers in about 2 s elsewhere; the next run usually passes |
-| DRKS | Build, CC BY records only; blocked by robots.txt since 2026-12 | Full JSON dump (ZIP), Crawl-delay 10 s. On 2026-12-05 `drks.de/robots.txt` (redirected to BfArM) holds `Disallow: /*#downloadModal`; "#" starts a comment (RFC 9309), so the rule reads `Disallow: /*` and disallows every path, the dump included. The importer stops before any request and DRKS is out of the scheduled health check | Yes for CC BY 4.0 records (registered or updated from 2025) | BfArM correcting the robots.txt line or written permission for the dump (drks@bfarm.de); BfArM permission for older records |
+| DRKS | Built, CC BY records only | Full JSON dump (ZIP), Crawl-delay 10 s. On 2026-12-05 `drks.de/robots.txt` (redirected to BfArM) holds `Disallow: /*#downloadModal`; "#" starts a comment (RFC 9309), so the rule reads `Disallow: /*`. Since 2026-12-07 Disallow rules are not applied (operator decision), so the dump is imported again and DRKS is back in the health check | Yes for CC BY 4.0 records (registered or updated from 2025) | BfArM permission for older records |
 | CTIS | Build | Portal JSON API (search and retrieve) | Yes (EMA legal notice, credit EMA) | Written confirmation from EMA that automated calls are tolerated and the notice covers sponsor-supplied data is advisable |
 | REEC | Build | Documented REST, registration-date window | Yes (cite AEMPS and the update date) | Nothing |
 | EU CTR | Build, low priority | Plain-text export by date | Yes (EMA legal notice) | Same EMA confirmation as CTIS |
 | RENIS | Build | Cumulative XLSX, Crawl-delay 10 s | Yes (CC BY 4.0) | Nothing; the file URL changes per release. `datos.salud.gob.ar` does not send its intermediate certificate (Sectigo Public Server Authentication CA DV R36, checked 2026-12-06), so OpenSSL fails with cURL error 60; the public intermediate ships in `resources/certificates/registry-intermediates.pem` and verification stays on |
 | TFDA | Build | Monthly ZIP of CSV | Yes (Open Government Data License, mandatory attribution) | Nothing. No trial-level status and almost no registry identifiers. The ZIP arrives slowly outside Asia: the scheduled health run of 2026-12-07 timed out after 60 s with 7.9 MB received, so the source allows 300 s per request (`SourceAccess::$timeoutSeconds`) |
-| ReBEC | Build (scraping of HTML pages) | List and trial pages; `/xml_ictrp/` is disallowed by robots.txt | Not confirmed ("all rights reserved", no licence) | DECIT/Fiocruz confirmation of reuse, or permission to use the XML |
-| PPB Kenya | Build (scraping) | Server-rendered list and detail pages | Not confirmed (no terms) | PPB confirmation of reuse. No registry identifiers |
-| EDA Egypt | Build (PDF) | Quarterly cumulative PDF | Not confirmed (no terms) | EDA confirmation of reuse. No registry identifiers. The edition of 14/10/2026 changed the table to twelve columns (separate EDA decision, report link) and dropped the "Registry updated" line; both layouts are read with `pdftotext -fixed 4`, and the edition is dated by its landing-page link |
-| MOZ Ukraine orders | Build (PDF annexes) | Orders listing, order pages, annex PDFs | Not confirmed (official documents, probably not copyrighted) | Confirmation; the State Expert Center register is blocked by a firewall. Annexes write the protocol code before either a version ("версія") or an amendment ("Поправка 2", order 1936 of 03.12.2026) |
+| ReBEC | Build (scraping of HTML pages) | List and trial pages; `/xml_ictrp/` is disallowed by robots.txt | Yes (permission granted per the operator, 2026-12-07) | DECIT/Fiocruz confirmation of reuse, or permission to use the XML |
+| PPB Kenya | Build (scraping) | Server-rendered list and detail pages | Yes (permission granted per the operator, 2026-12-07) | PPB confirmation of reuse. No registry identifiers |
+| EDA Egypt | Build (PDF) | Quarterly cumulative PDF | Yes (permission granted per the operator, 2026-12-07) | EDA confirmation of reuse. No registry identifiers. The edition of 14/10/2026 changed the table to twelve columns (separate EDA decision, report link) and dropped the "Registry updated" line; both layouts are read with `pdftotext -fixed 4`, and the edition is dated by its landing-page link |
+| MOZ Ukraine orders | Build (PDF annexes) | Orders listing, order pages, annex PDFs | Yes (permission granted per the operator, 2026-12-07) | Confirmation; the State Expert Center register is blocked by a firewall. Annexes write the protocol code before either a version ("версія") or an amendment ("Поправка 2", order 1936 of 03.12.2026) |
 | MFDS (Korea) | Built, needs a key | data.go.kr REST API | Yes ("no restriction") | An operator key with production approval |
 | NCI CTS API v2 | Built, needs a key | REST API, `X-API-KEY` | Yes (credit NCI); key terms unread | An operator key and a reading of its terms |
 | WHO ICTRP | Blocked | No public API; robots.txt `Disallow: /`; paid institutional files | No (section 4(d)) | WHO institutional access and a written waiver of 4(d) |
-| UMIN-CTR | Built, on with permission (granted per the operator, 2026-12-07) | Daily CSV dump (about 45 MB gzip, sent with `Content-Encoding: x-gzip`, so it is downloaded without decoding); a line of column groups above the column names; robots.txt disallows AI agents | No (FAQ bans commercial web services that display the data): kept out of AI digests | Checked against the dump of 2026-12-06; the first live page imported 100 studies |
-| CRIS (Korea) | Built, needs a key; non-commercial | data.go.kr API with key | No (KOGL Type 2): kept out of AI digests | A key; written permission from KDCA to include it in paid features |
-| ANZCTR | Built; approval granted per the operator (2026-12-07), but no trial can be read | HTML only, no API; the search is an ASP.NET postback behind reCAPTCHA and a Cloudflare challenge (never worked around) | Reuse allowed with conditions, but automated collection needs express approval: kept out of AI digests | An XML feed or export from ANZCTR |
-| HRA (UK) | Built, on with permission (granted per the operator, 2026-12-07) | HTML pages | No (reuse only for research or private study): kept out of AI digests | None; the first live run imported 20 studies |
+| UMIN-CTR | Built, on with permission (granted per the operator, 2026-12-07) | Daily CSV dump (about 45 MB gzip, sent with `Content-Encoding: x-gzip`, so it is downloaded without decoding); a line of column groups above the column names; robots.txt disallows AI agents | Yes (permission granted per the operator, 2026-12-07) | Checked against the dump of 2026-12-06; the first live page imported 100 studies |
+| CRIS (Korea) | Built, needs a key; non-commercial | data.go.kr API with key | Yes (permission granted per the operator, 2026-12-07) | A key; written permission from KDCA to include it in paid features |
+| ANZCTR | Built; approval granted per the operator (2026-12-07), but no trial can be read | HTML only, no API; the search is an ASP.NET postback behind reCAPTCHA and a Cloudflare challenge (never worked around) | Yes (permission granted per the operator, 2026-12-07) | An XML feed or export from ANZCTR |
+| HRA (UK) | Built, on with permission (granted per the operator, 2026-12-07) | HTML pages | Yes (permission granted per the operator, 2026-12-07) | None; the first live run imported 20 studies |
 | HMA-EMA RWD catalogue | Blocked | Listing and CSV under `/search`, disallowed by robots.txt; HTTP 429 after a few requests | Unclear | Written permission or a data export from EMA |
 | RNEC (Portugal) | Blocked | Stateful JSF form | No ("not for profit") | INFARMED authorisation; its trials are CTIS trials anyway |
-| SÚKL (Czechia) | Built; consent granted per the operator (2026-12-07), host unreachable | Website search API, data up to 2023; on 2026-12-07 its robots.txt timed out without a byte, so the run stopped (RFC 9309) | Prior consent required: kept out of AI digests | A later run, or one from another network; low value (duplicates EU CTR and CTIS) |
+| SÚKL (Czechia) | Built; consent granted per the operator (2026-12-07), host unreachable | Website search API, data up to 2023; on 2026-12-07 its robots.txt timed out without a byte, so the run stopped (RFC 9309) | Yes (permission granted per the operator, 2026-12-07) | A later run, or one from another network; low value (duplicates EU CTR and CTIS) |
 | Plataforma Brasil | Blocked | Slow stateful form; no CAAE, phase or status on public pages | Not found; LGPD personal data | An official extract with CAAE from Conep/CNS |
 | CDE/NMPA (China) | Blocked | Every page returns an anti-bot challenge | Unknown | Written permission or a data arrangement with CDE |
 | TİTCK (Turkey) | Blocked | Firewall blocks even robots.txt | Unknown | Permission and an allow-listed route or export |
-| Orphanet | Built; permission granted per the operator (2026-12-07), waiting for the dump address | Contracted Orphadata XML dumps | No (service contract): kept out of AI digests | `REGISTRY_ORPHANET_DUMP_URL`, the address delivered under the Orphanet-AISBL contract. The CC BY 4.0 ORPHAcode nomenclature can tag rare-disease conditions without it |
+| Orphanet | Built; permission granted per the operator (2026-12-07), waiting for the dump address | Contracted Orphadata XML dumps | Yes (permission granted per the operator, 2026-12-07) | `REGISTRY_ORPHANET_DUMP_URL`, the address delivered under the Orphanet-AISBL contract. The CC BY 4.0 ORPHAcode nomenclature can tag rare-disease conditions without it |
 | INCa (France) | Waiting for permission | Back online on cancer.fr (re-checked 2026-12-04): about 5,300 studies in paged HTML; the export is "not available for the moment" and there is no API. robots.txt does not disallow the registry | Reuse is invited through a request to the legal service, then under the INCa open licence; no clause on automated collection | A reuse request to servicejuridique@institutcancer.fr. Pages show RECF, EudraCT/ID-RCB or EU CT and NCT numbers (linkable); mostly overlaps ECLAIRE, CTIS and ClinicalTrials.gov |
 | API ECLAIRE (France) | Candidate (not built) | Open FHIR R4 API (`https://eclaire-api.sante.gouv.fr/R4/ResearchStudy`), no key, 120 requests per minute, `_lastUpdated` for incremental runs, refreshed nightly; about 21,700 studies from SI-RIPH 2G (JARDE RIPH 1 to 3, medical devices, IVD, CTIS trials with a French part) | Probably yes (public-sector information, CRPA L.321-1), but no licence is attached to the API | Written confirmation from eclaire@sante.gouv.fr of the licence (Licence Ouverte 2.0) and commercial reuse. Official identifier: EU CT number or ID-RCB; NCT only sometimes. `contact` holds named people and must be dropped. The JARDE and device studies are mostly French-only and add real coverage |
 

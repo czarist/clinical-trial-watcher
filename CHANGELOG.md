@@ -19,9 +19,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - New screenshots of the app on the home page, taken from a QA database with synthetic data.
 - A registry filter in the search and alert filters: chips with each registry's flag, kept in the URL (`source`). A study registered in several registries matches any of them.
 - The header shows only the logo, slightly larger, and it always leads to the home page.
+- Study translation on request: a study page offers "Translate to <language>" for the interface language and a switch back to the original. Title, summary, conditions and eligibility criteria are translated by a self-hosted LibreTranslate (new optional `translator` service, `translation` Compose profile, `TRANSLATION_*` settings), labelled as machine translation, stored per study and language, shared with every reader and made again when the registry text changes. Free for every account, limited per hour (`GET`/`POST /api/trials/{source}/{source_id}/translations/{locale}`).
+
+### Changed
+
+- The product is now called Clinical Trial Finder (site, emails, legal documents, `APP_NAME` default). Registry requests identify as `ClinicalTrialFinder/1.0`. The repository, Docker image, Composer package and Stripe price lookup keys keep their old names.
+- Commercial use is now permitted for every registry: records from ANZCTR, CRIS, EDA (Egypt), HRA, MOZ Ukraine, Orphanet, PPB Kenya, ReBEC, SÚKL and UMIN-CTR appear in AI digests too, and the data sources page no longer marks them "Shown free of charge; not used in paid features."
 
 ### Fixed
 
+- Searching by registry no longer times out (HTTP 504): the page of results is chosen by id from new `(canonical_trial_id, sort column)` indexes and only its 20 studies are then loaded, instead of MySQL reading every candidate row with its raw registry record. Local MySQL gets a 1 GB buffer pool.
+- Concurrent imports no longer lose studies to deadlocks: a study's transaction is tried up to six times, after a random, growing pause (it was tried three times at once, and a busy ClinicalTrials.gov run failed 498 of 1,243 studies).
+- DRKS imports again: robots.txt Disallow rules are no longer applied to registry downloads and pages (they are public pages), and a robots.txt that cannot be read no longer stops a run. Crawl-delay is still honoured. DRKS is back in the scheduled health check.
+- Only ClinicalTrials.gov was imported on schedule: every registry that may run (not waiting for an operator key or a written permission) now has its own daily import.
+- Long imports failed as "attempted too many times" and stayed "running": the queue handed a job to another attempt after 90 seconds (`retry_after`) while it ran for hours. Imports now use their own `imports` connection (retry after 6 h 15 min) and the new `importer` container.
 - The registry filter (`source[]`) no longer reads every study row: it compares only ids collected from indexes, so filtering 7,600 local studies takes about 1 s instead of timing out (HTTP 504).
 - Slow local pages on Docker Desktop: PHP dependencies now live in a `vendor` Docker volume instead of the bind mount, installed by the entrypoint when the volume is empty or `composer.lock` changes. A warm API request went from about 3.5 s to 0.15 s and `artisan` from about 11 s to 1 s on Windows.
 - UMIN-CTR imports its real dump, checked on 2026-12-06 (63,509 rows):

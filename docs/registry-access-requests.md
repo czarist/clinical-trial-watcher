@@ -1,7 +1,7 @@
 # Registry access requests
 
 Draft messages to registries whose terms need a confirmation, a written
-permission or an operator key before Clinical Trial Watcher may import or reuse
+permission or an operator key before Clinical Trial Finder may import or reuse
 their data. The reason for each request is in
 [registries-evaluation.md](registries-evaluation.md), section 7.
 
@@ -14,16 +14,17 @@ How to use them:
 - Keep every answer with the project's records. When a registry grants
   permission, set `REGISTRY_PERMISSION_<KEY>=true` (or the key variable) and
   note the date and scope of the permission in `registries-evaluation.md`.
-- If a registry allows display but not paid use, leave the importer as it is:
-  records of sources with `commercialUse: false` are shown for free with
-  attribution and kept out of AI digests.
+- If a registry allows display but not paid use, set `commercialUse: false` in
+  its source class: its records are then left out of AI digests. On 2026-12-07
+  the operator obtained permission for commercial use of every imported
+  registry, so none is marked that way now.
 
 ## Common description
 
 Every message below refers to this paragraph. Paste it where a message says
 *[Common description]*.
 
-> Clinical Trial Watcher ([Website]) is a search service for public clinical
+> Clinical Trial Finder ([Website]) is a search service for public clinical
 > trial registry data. Search, study pages, change history and basic email
 > alerts are free for everyone. Each record shows its registry, its identifier
 > there, the required attribution and a link to the official record. An
@@ -33,7 +34,7 @@ Every message below refers to this paragraph. Paste it where a message says
 > redistributed as a dataset.
 >
 > Our importer identifies itself with the user agent
-> `ClinicalTrialWatcher/1.0 (+[Contact email])`, makes one request at a time,
+> `ClinicalTrialFinder/1.0 (+[Contact email])`, makes one request at a time,
 > waits at least [2] seconds between requests (longer if you prefer), uses
 > conditional requests so unchanged pages are not downloaded again, and stops
 > at the first refusal, login or captcha. We do not store personal data of
@@ -120,7 +121,7 @@ removes the remaining doubt.
 
 > Prezada equipe do ReBEC,
 >
-> O Clinical Trial Watcher ([Website]) é um serviço de busca de dados públicos
+> O Clinical Trial Finder ([Website]) é um serviço de busca de dados públicos
 > de registros de ensaios clínicos. A busca, as páginas dos estudos, o
 > histórico de mudanças e os alertas básicos por e-mail são gratuitos. Cada
 > registro mostra a fonte, o identificador RBR e um link para o registro
@@ -130,7 +131,7 @@ removes the remaining doubt.
 >
 > Hoje lemos as páginas públicas de lista e de cada estudo, uma requisição por
 > vez, com intervalo mínimo e identificação do robô
-> (`ClinicalTrialWatcher/1.0 (+[Contact email])`), respeitando o robots.txt,
+> (`ClinicalTrialFinder/1.0 (+[Contact email])`), respeitando o robots.txt,
 > que proíbe `/xml_ictrp/`. Gostaríamos de pedir:
 >
 > 1. Autorização para reutilizar e exibir os registros com atribuição ao
@@ -358,7 +359,7 @@ These importers refuse every request until the permission is recorded.
 
 > Prezada equipe da Conep,
 >
-> O Clinical Trial Watcher ([Website]) é um serviço gratuito de busca de
+> O Clinical Trial Finder ([Website]) é um serviço gratuito de busca de
 > dados públicos de pesquisa clínica, com um plano pago opcional de resumos
 > por IA. Gostaríamos de saber se é possível obter uma extração periódica dos
 > projetos aprovados com o número CAAE, a situação e a fase, para ligá-los aos
@@ -389,7 +390,7 @@ Create a data.go.kr account and request use of `ClncExamPlanDtlService03`
 (MFDS) and dataset 3033869 (CRIS). For the purpose of use (활용목적), a short
 text such as:
 
-> 임상시험 등록 정보 검색 서비스(Clinical Trial Watcher)에서 공개 임상시험
+> 임상시험 등록 정보 검색 서비스(Clinical Trial Finder)에서 공개 임상시험
 > 정보를 출처와 함께 무료로 제공하기 위해 사용합니다. (Used to display public
 > clinical trial information, with attribution, for free in a clinical trial
 > search service.)

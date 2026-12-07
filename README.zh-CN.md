@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">从 ClinicalTrials.gov 导入临床研究并进行搜索，当您关注的研究开放、变更或开始招募时，通过电子邮件通知您。</h3>
 
@@ -48,7 +48,7 @@
 ### 从 ClinicalTrials.gov 导入
 
 - **先导入整个注册库，之后只导入变更部分。** `php artisan clinicaltrials:fetch` 读取生产环境的 API v2（`https://clinicaltrials.gov/api/v2/studies`，校验 TLS），沿着 `nextPageToken` 读取所有分页，并记录每次运行。后续运行只请求自上次成功运行以来更新过的研究。
-- **每天运行。** 调度器在 03:00（`CLINICAL_TRIALS_SCHEDULE_TIME`）将导入加入队列；由队列进程执行，同一时间只运行一个导入。
+- **每天运行。** 调度器在 03:00（`CLINICAL_TRIALS_SCHEDULE_TIME`）将所有可运行的注册库（不在等待运营方密钥或书面许可的）的导入加入队列。`importer` 进程在队列连接 `imports` 上逐个执行；该连接的 `retry_after`（`IMPORTS_QUEUE_RETRY_AFTER`，6 小时 15 分）长于一次导入，因此长时间的导入不会被启动两次。
 - **可安全重复执行。** 研究按 NCT 编号匹配。每项研究及其关联列表在同一个事务中保存，每个列表都会被替换为当前内容，包括空列表。保存失败的研究会被回滚并计数，运行继续进行。
 - **失败会被明确报告。** 速率限制（HTTP 429）、服务器错误和连接失败会以指数退避方式重试，且重试次数有上限。无法读取注册库的运行会被记录为失败，命令以错误状态退出。
 - **变更会连同变更前后的值一起记录。** 新研究被记录为新增，并成为基线。在后续导入中，会比较总体招募状态、研究机构（新增、移除或机构状态变化）、开始和完成日期（保留原始精度：只有月份的日期仍然只到月份）以及已发布的结果，并以结构化详情保存。研究机构列表按机构名称和地点比较，因此注册库中列出顺序的变化不算变更。每项变更都有稳定的指纹，因此重试或重复的导入不会将其记录或通知两次。
@@ -56,22 +56,22 @@
 
 ### 其他注册库
 
-另有十二个注册库可通过 `php artisan clinicaltrials:fetch --source=<key>` 导入。只有 ClinicalTrials.gov 按每日计划运行。
+另有十二个注册库可通过 `php artisan clinicaltrials:fetch --source=<key>` 导入。每日计划也会导入它们。
 
 | 键 | 注册库 | 读取方式 | 增量 | 商业使用 |
 |---|---|---|---|---|
 | `ctis` | CTIS（欧盟/欧洲经济区） | 门户 JSON API | 是（最后更新） | 是，需注明 EMA |
 | `isrctn` | ISRCTN | XML API | 是（最后编辑） | 是（CC BY / CC0） |
 | `euctr` | EU Clinical Trials Register | 纯文本导出 | 仅新试验 | 是，需注明该注册库 |
-| `drks` | DRKS（德国） | JSON 转储；仅 CC BY 4.0 记录（2025 年起注册或更新）。自 2026-12-05 起被其 robots.txt 阻止（`Disallow: /*#downloadModal` 被解读为 `Disallow: /*`）；在 BfArM 修正或授予许可之前，导入器不会发出请求。 | 是（最后更新） | 是（CC BY 4.0） |
+| `drks` | DRKS（德国） | JSON 转储；仅 CC BY 4.0 记录（2025 年起注册或更新）。其 robots.txt（`Disallow: /*#downloadModal`，被解读为 `Disallow: /*`）不予应用；该转储为公开下载。 | 是（最后更新） | 是（CC BY 4.0） |
 | `reec` | REEC（西班牙） | REST API | 最近 90 天的注册 | 是，需注明 AEMPS |
-| `rebec` | ReBEC（巴西） | 网页 | 是（最后批准） | 未确认 |
+| `rebec` | ReBEC（巴西） | 网页 | 是（最后批准） | 是（已获许可） |
 | `renis` | RENIS（阿根廷） | XLSX 文件 | 否 | 是（CC BY 4.0） |
 | `health_canada` | Health Canada | JSON API | 否 | 是（OGL Canada） |
 | `tfda` | TFDA（台湾） | CSV 的 ZIP 包 | 否 | 是（Open Government Data License） |
-| `ppb_kenya` | Pharmacy and Poisons Board（肯尼亚） | 网页 | 是（批准日期） | 未确认 |
-| `eda_egypt` | Egyptian Drug Authority | PDF | 否 | 未确认 |
-| `moz_ukraine` | 乌克兰卫生部命令 | PDF 附件 | 最新命令 | 未确认 |
+| `ppb_kenya` | Pharmacy and Poisons Board（肯尼亚） | 网页 | 是（批准日期） | 是（已获许可） |
+| `eda_egypt` | Egyptian Drug Authority | PDF | 否 | 是（已获许可） |
+| `moz_ukraine` | 乌克兰卫生部命令 | PDF 附件 | 最新命令 | 是（已获许可） |
 
 另有八个导入器已完成并通过测试，但在运营者提供注册库所要求的条件之前保持关闭：
 
@@ -79,18 +79,18 @@
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API（美国，癌症） | JSON API；试验链接到其 ClinicalTrials.gov 记录 | `REGISTRY_NCI_CTS_API_KEY` | 是，需注明 NCI |
 | `mfds` | MFDS 批准的试验计划（韩国） | data.go.kr API | `REGISTRY_MFDS_SERVICE_KEY` | 是 |
-| `cris` | CRIS（韩国） | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 否（KOGL 第 2 类）：附带署名显示，绝不纳入 AI 摘要 |
-| `anzctr` | ANZCTR（澳大利亚和新西兰） | 网页 | 书面许可，`REGISTRY_PERMISSION_ANZCTR` | 否 |
-| `umin` | UMIN-CTR（日本） | 每日 CSV 转储 | 书面许可，`REGISTRY_PERMISSION_UMIN` | 否 |
-| `hra` | HRA 研究摘要（英国） | 网页 | 书面许可，`REGISTRY_PERMISSION_HRA` | 否 |
-| `sukl` | SÚKL（捷克） | 网站的搜索 API | 书面许可，`REGISTRY_PERMISSION_SUKL` | 否 |
-| `orphanet` | Orphanet 临床试验 | Orphadata XML 转储 | 与 Orphanet-AISBL 的合同、`REGISTRY_PERMISSION_ORPHANET` 和 `REGISTRY_ORPHANET_DUMP_URL` | 否 |
+| `cris` | CRIS（韩国） | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 是（已获许可） |
+| `anzctr` | ANZCTR（澳大利亚和新西兰） | 网页 | 书面许可，`REGISTRY_PERMISSION_ANZCTR` | 是（已获许可） |
+| `umin` | UMIN-CTR（日本） | 每日 CSV 转储 | 书面许可，`REGISTRY_PERMISSION_UMIN` | 是（已获许可） |
+| `hra` | HRA 研究摘要（英国） | 网页 | 书面许可，`REGISTRY_PERMISSION_HRA` | 是（已获许可） |
+| `sukl` | SÚKL（捷克） | 网站的搜索 API | 书面许可，`REGISTRY_PERMISSION_SUKL` | 是（已获许可） |
+| `orphanet` | Orphanet 临床试验 | Orphadata XML 转储 | 与 Orphanet-AISBL 的合同、`REGISTRY_PERMISSION_ORPHANET` 和 `REGISTRY_ORPHANET_DUMP_URL` | 是（已获许可） |
 
 由于没有可用的密钥，需要密钥的 API 的映射是根据其文档并使用合成 fixture 构建的；请在首次实际运行时进行核对。UMIN 的映射已与 2026 年 12 月 6 日的数据转储核对。 EDA 的 PDF 以固定字符宽度读取，因此各列在每一页上的位置都相同；2026 年 10 月 14 日版本的每一行都已与已发布的 PDF 核对。新的版式仍可能使文字移到相邻列；在依赖 EDA 记录之前，请核对已发布的 PDF。
 
 - **每个导入器都通过了法律审查**，审查记录在其源类和 [docs/registries-evaluation.md](docs/registries-evaluation.md)（第 7 节）中；该文档还列出了暂时无法导入的注册库及各自所需条件（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA 等）。
-- **条款未确认允许商业使用的注册库，其记录会附带署名免费显示，但不纳入 AI 摘要**，直到该注册库以书面形式确认允许再利用。
-- **礼貌访问。** 请求带有包含联系地址的 user agent（`REGISTRY_CONTACT`，下载和网页必填），下载和网页遵守 robots.txt 及其 Crawl-delay，每个注册库同一时间只发一个请求且间隔至少 `REGISTRY_MIN_INTERVAL_MS`，重试次数有上限。遇到登录、验证码或 HTTP 401/403 时会停止运行：请向该注册库申请许可或导出文件。无法读取的 robots.txt（服务器错误或无法连接）会重试，仍然失败时在本次运行中视为禁止访问整个主机（RFC 9309），错误信息会说明原因。比声明长度短的下载会重新下载，且不会保存。TLS 证书始终会被验证；当注册库服务器缺少中间证书时（RENIS），由 `resources/certificates/registry-intermediates.pem` 中的公开中间证书补全证书链。绝不绕过任何限制。
+- **运营方已获得所有注册库的商业使用许可**，因此所有注册库的记录都可以纳入 AI 摘要。之后新增且未获再利用许可的注册库会标记为 `commercialUse: false`，不纳入 AI 摘要。
+- **礼貌访问。** 请求带有包含联系地址的 user agent（`REGISTRY_CONTACT`，下载和网页必填），下载和网页遵守 robots.txt 的 Crawl-delay（不应用其 Disallow 规则：这些是注册库的公开页面），每个注册库同一时间只发一个请求且间隔至少 `REGISTRY_MIN_INTERVAL_MS`，重试次数有上限。遇到登录、验证码或 HTTP 401/403 时会停止运行：请向该注册库申请许可或导出文件。比声明长度短的下载会重新下载，且不会保存。TLS 证书始终会被验证；当注册库服务器缺少中间证书时（RENIS），由 `resources/certificates/registry-intermediates.pem` 中的公开中间证书补全证书链。绝不绕过任何限制。
 - **存储页面。** 每个响应正文都会连同其 `ETag`/`Last-Modified` 一起存储（`storage/app/registry-raw/`），因此未变化的页面不会重复下载；修复解析器后，`clinicaltrials:fetch --source=<key> --from-cache` 会重新解析已存储的页面（传入与被重复的运行相同的 `--since` 或 `--full`）。
 - **按发布原样保存的记录**（XML、CSV 行、网页、PDF 文本）随每项研究保存，规范化内容未变化的研究不会被重写。
 - **版面变化。** 通过下载或网页读取的注册库，若完整运行解析出的记录远少于上次，或任何运行中已填写字段的比例骤降，该运行会被记录为 `partial` 并注明原因。导入绝不会删除研究。
@@ -162,7 +162,7 @@ Web 应用、API 消息、电子邮件和 AI 摘要提供以下语言：英语�
 - Web 应用启动时，如果浏览器语言在支持之列则使用该语言（否则使用英语），并在页眉、登录页面和账户页面提供语言菜单。日期、数字和价格格式随所选语言变化。
 - 每个账户都保存自己的语言（`locale`）：在注册时设置，可通过菜单或 `PUT /api/account/locale` 更改。电子邮件（确认、密码重置、提醒、团队邀请）使用收件人的语言；AI 摘要使用为其已保存搜索选择的语言。
 - API 按照 `Accept-Language` 请求头（Web 应用始终会发送）的语言作答，不支持时回退到英语。响应中带有 `Content-Language`。
-- 注册库数据（研究标题、摘要、疾病/状况、研究机构）保持 ClinicalTrials.gov 的原始语言；只有其周围的界面会被翻译。
+- 注册库数据（研究标题、摘要、疾病/状况、研究机构）保持注册库的原始语言。在研究页面上，读者可以请求将标题、摘要、疾病/状况和入选标准机器翻译为界面语言，并可随时切换回原文。该功能对所有账户免费，标注为机器翻译（以原文为准），保存后与该语言的所有读者共享，并在注册库文本变化时重新翻译。它运行在自托管的 [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate)（AGPL-3.0）上，位于单独的 `translator` 容器中：用 `docker-compose --profile translation up -d translator` 启动，并设置 `TRANSLATION_ENABLED=true`。新翻译按账户限量（`TRANSLATION_PER_USER_PER_HOUR`，30），过长的入选标准在 `TRANSLATION_MAX_CHARS`（每项研究 20000 个字符）处截断。
 
 后端的翻译位于 `lang/<locale>/` 和 `lang/<locale>.json`，Web 应用的翻译位于 `resources/js/i18n/locales/`。英语是源语言：当其他语言缺少某个键或占位符时，测试会失败。
 
@@ -186,7 +186,7 @@ Web 应用、API 消息、电子邮件和 AI 摘要提供以下语言：英语�
 | PHP 测试与质量 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（错误页面） |
 | 前端测试与质量 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（基于 `@typescript/typescript6` 6.0） |
 | 工具 | Composer 2.11、Node.js 26、npm 12.2.3、Laravel Tinker 3.2 |
-| 容器 | Docker Compose：PHP-FPM、队列进程、调度器、MySQL、Redis、nginx 1.30、Node.js（Vite） |
+| 容器 | Docker Compose：PHP-FPM、队列进程、导入进程、调度器、MySQL、Redis、nginx 1.30、Node.js（Vite） |
 | CI | GitHub Actions |
 | AI | 任何兼容 OpenAI 的 chat completions API，通过 Laravel HTTP 客户端访问（可选） |
 | 外部服务 | ClinicalTrials.gov API v2、Stripe、兼容 OpenAI 的 AI 服务商、PubMed（按 PMID 生成链接） |
@@ -288,6 +288,8 @@ AI 摘要不再定时生成，因此只有在有人请求摘要时才会调用�
 | `GET` | `/trials` | `view_clinical_trials` | 搜索，每项研究一个结果，每个结果带有其 `registry`、`registry_url` 以及其条款要求的 `attribution`；筛选条件见下文（包括 `source[]`，即注册库键名），以及 `sort`、`page`、`per_page`（最多 100） |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | 研究及其所有关联列表、规范化后的 `identifiers`，以及它的其他注册（`also_registered_as`；若该记录显示在另一条记录之下，则为 `duplicate_of`） |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | 按注册库键（例如 `umin`）及其在该注册库中的标识符获取任意研究，内容与上一行相同。网页应用对没有 NCT 编号的记录使用此路由。 |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 已保存的研究文本 `locale`（如 `pt_BR`）机器翻译；当前文本没有翻译时返回 404 |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 将研究文本翻译为 `locale` 并保存（免费，每小时限量）；文本已是该语言时返回 `same_language: true`；翻译关闭或翻译服务无响应时返回 503 |
 | `GET` `POST` | `/alerts` | `create_alerts`，已确认邮箱 | 列出或创建已保存的搜索；使用 `team_id` 处理团队共享的搜索（所有者创建，成员查看列表） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | 所有者；团队成员可读取共享的搜索 | 读取、修改或删除已保存的搜索，包括 `ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）和 `ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`） |
 | `GET` | `/alerts/{id}/matches` | 所有者、团队成员 | 匹配的研究 |
@@ -347,7 +349,7 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 - `app/Services/Alerts/` 负责执行已保存搜索的数量上限、匹配导入结果并发送邮件。`app/Services/Billing/` 包含套餐规则和 `Entitlements`；通过 `SubscriptionGateway` 接口访问 Stripe。`app/Services/Teams/` 管理团队和邀请。
 - `app/Services/Digests/` 负责构建摘要；通过 `AiProvider` 接口（`OpenAiCompatibleProvider`）访问模型。
 - `app/Http/` 保持控制器精简：Form Request 负责校验，服务负责决策，API Resource 负责构造 JSON。
-- Docker 环境包含七个服务：`app`（PHP 8.6 FPM）、`queue`、`scheduler`、`mysql`（MySQL 8.4）、`redis`（Redis 8.10，作为缓存存储，也用于速率限制器和 JWT 黑名单）、`nginx` 和 `node`（Node.js 26 和 Vite）。Laravel 通过 Predis（`REDIS_CLIENT=predis`）访问 Redis，因为 phpredis 扩展目前还无法在 PHP 8.6 上编译。
+- Docker 环境包含八个服务：`app`（PHP 8.6 FPM）、`queue`、`importer`（注册库导入）、`scheduler`、`mysql`（MySQL 8.4）、`redis`（Redis 8.10，作为缓存存储，也用于速率限制器和 JWT 黑名单）、`nginx` 和 `node`（Node.js 26 和 Vite）。Laravel 通过 Predis（`REDIS_CLIENT=predis`）访问 Redis，因为 phpredis 扩展目前还无法在 PHP 8.6 上编译。
 
 ## 开发
 

@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Watcher" width="128"></p>
+<p align="center"><img src="docs/logo.svg" alt="Clinical Trial Finder" width="128"></p>
 
-<h1 align="center">Clinical Trial Watcher</h1>
+<h1 align="center">Clinical Trial Finder</h1>
 
 <h3 align="center">ClinicalTrials.gov から臨床試験をインポートして検索し、フォロー中の試験が登録・変更されたときや募集を開始したときにメールで通知を受け取れます。</h3>
 
@@ -48,7 +48,7 @@
 ### ClinicalTrials.gov からのインポート
 
 - **最初にレジストリ全体を、以降は変更分のみを取得。** `php artisan clinicaltrials:fetch` は本番の API v2（`https://clinicaltrials.gov/api/v2/studies`、TLS 検証あり）を読み込み、`nextPageToken` をたどってすべてのページを取得し、実行ごとに記録を残します。2回目以降の実行では、前回成功した実行以降に更新された試験だけを要求します。
-- **毎日実行。** スケジューラーが 03:00（`CLINICAL_TRIALS_SCHEDULE_TIME`）にインポートをキューに追加し、キューワーカーが一度に1件ずつ実行します。
+- **毎日実行。** 03:00（`CLINICAL_TRIALS_SCHEDULE_TIME`）にスケジューラーが、実行できるすべての登録簿（運営者のキーや書面による許可を待っていないもの）のインポートをキューに追加します。`importer` ワーカーがキュー接続 `imports` で一度に1件ずつ実行します。この接続の `retry_after`（`IMPORTS_QUEUE_RETRY_AFTER`、6 時間 15 分）はインポートより長いため、長いインポートが二重に開始されることはありません。
 - **繰り返し実行しても安全。** 試験は NCT 番号で照合されます。各試験とその関連リストは1つのトランザクションで保存され、すべてのリストは空のリストも含めて現在の内容に置き換えられます。失敗した試験はロールバックされてカウントされ、実行はそのまま続行されます。
 - **失敗は明示的に扱われます。** レート制限（HTTP 429）、サーバーエラー、接続エラーは、指数バックオフで上限回数まで再試行されます。レジストリを読み込めなかった実行は失敗として記録され、コマンドはエラーで終了します。
 - **変更は変更前と変更後の値とともに追跡されます。** 新しい試験は新規として記録され、ベースラインになります。以降のインポートでは、全体の募集状況、実施施設（追加、削除、または施設ごとの状況の変更）、開始日と完了日（元の精度を保持し、月までの日付は月のまま）、結果の公開が比較され、構造化された詳細として保存されます。実施施設のリストは施設名と所在地で比較されるため、レジストリ上の並び順が変わっただけでは変更として扱われません。各変更には安定したフィンガープリントがあるため、再試行や繰り返しのインポートで同じ変更が二重に記録・通知されることはありません。
@@ -56,22 +56,22 @@
 
 ### その他のレジストリ
 
-さらに12のレジストリを `php artisan clinicaltrials:fetch --source=<key>` でインポートできます。毎日のスケジュールで実行されるのは ClinicalTrials.gov のみです。
+さらに12のレジストリを `php artisan clinicaltrials:fetch --source=<key>` でインポートできます。毎日のスケジュールでもインポートされます。
 
 | キー | レジストリ | 読み込み方法 | 差分取得 | 商用利用 |
 |---|---|---|---|---|
 | `ctis` | CTIS（EU/EEA） | ポータルの JSON API | あり（最終更新） | 可（EMA のクレジット表記） |
 | `isrctn` | ISRCTN | XML API | あり（最終編集） | 可（CC BY / CC0） |
 | `euctr` | EU Clinical Trials Register | プレーンテキストのエクスポート | 新規試験のみ | 可（レジストリのクレジット表記） |
-| `drks` | DRKS（ドイツ） | JSON ダンプ。CC BY 4.0 のレコード（2025年以降に登録または更新）のみ。2026-12-05 以降は robots.txt によりブロック（`Disallow: /*#downloadModal` は `Disallow: /*` と解釈される）。BfArM が修正するか許可するまでインポーターはリクエストしません。 | あり（最終更新） | 可（CC BY 4.0） |
+| `drks` | DRKS（ドイツ） | JSON ダンプ。CC BY 4.0 のレコード（2025年以降に登録または更新）のみ。robots.txt（`Disallow: /*#downloadModal`、`Disallow: /*` と解釈される）は適用しません。ダンプは公開ダウンロードです。 | あり（最終更新） | 可（CC BY 4.0） |
 | `reec` | REEC（スペイン） | REST API | 直近90日間の登録 | 可（AEMPS の出典表記） |
-| `rebec` | ReBEC（ブラジル） | Web ページ | あり（最終承認） | 未確認 |
+| `rebec` | ReBEC（ブラジル） | Web ページ | あり（最終承認） | 可（許可取得済み） |
 | `renis` | RENIS（アルゼンチン） | XLSX ファイル | なし | 可（CC BY 4.0） |
 | `health_canada` | Health Canada | JSON API | なし | 可（OGL Canada） |
 | `tfda` | TFDA（台湾） | CSV の ZIP | なし | 可（Open Government Data License） |
-| `ppb_kenya` | Pharmacy and Poisons Board（ケニア） | Web ページ | あり（承認日） | 未確認 |
-| `eda_egypt` | Egyptian Drug Authority | PDF | なし | 未確認 |
-| `moz_ukraine` | ウクライナ保健省の命令 | PDF の附属書 | 最新の命令 | 未確認 |
+| `ppb_kenya` | Pharmacy and Poisons Board（ケニア） | Web ページ | あり（承認日） | 可（許可取得済み） |
+| `eda_egypt` | Egyptian Drug Authority | PDF | なし | 可（許可取得済み） |
+| `moz_ukraine` | ウクライナ保健省の命令 | PDF の附属書 | 最新の命令 | 可（許可取得済み） |
 
 さらに8つのインポーターが実装・テスト済みですが、レジストリが求めるものを運用者が用意するまでは無効のままです。
 
@@ -79,18 +79,18 @@
 |---|---|---|---|---|
 | `nci_cts` | NCI Clinical Trials Search API（米国、がん） | JSON API。試験は ClinicalTrials.gov のレコードにリンク | `REGISTRY_NCI_CTS_API_KEY` | 可（NCI のクレジット表記が必要） |
 | `mfds` | MFDS 承認済み試験計画（韓国） | data.go.kr API | `REGISTRY_MFDS_SERVICE_KEY` | 可 |
-| `cris` | CRIS（韓国） | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 不可（KOGL 第2類型）。出典を明記して表示し、AI ダイジェストには含めない |
-| `anzctr` | ANZCTR（オーストラリア・ニュージーランド） | Web ページ | 書面による許可、`REGISTRY_PERMISSION_ANZCTR` | 不可 |
-| `umin` | UMIN-CTR（日本） | 毎日の CSV ダンプ | 書面による許可、`REGISTRY_PERMISSION_UMIN` | 不可 |
-| `hra` | HRA の研究概要（英国） | Web ページ | 書面による許可、`REGISTRY_PERMISSION_HRA` | 不可 |
-| `sukl` | SÚKL（チェコ） | Web サイトの検索 API | 書面による許可、`REGISTRY_PERMISSION_SUKL` | 不可 |
-| `orphanet` | Orphanet の臨床試験 | Orphadata の XML ダンプ | Orphanet-AISBL との契約、`REGISTRY_PERMISSION_ORPHANET` と `REGISTRY_ORPHANET_DUMP_URL` | 不可 |
+| `cris` | CRIS（韓国） | data.go.kr API | `REGISTRY_CRIS_SERVICE_KEY` | 可（許可取得済み） |
+| `anzctr` | ANZCTR（オーストラリア・ニュージーランド） | Web ページ | 書面による許可、`REGISTRY_PERMISSION_ANZCTR` | 可（許可取得済み） |
+| `umin` | UMIN-CTR（日本） | 毎日の CSV ダンプ | 書面による許可、`REGISTRY_PERMISSION_UMIN` | 可（許可取得済み） |
+| `hra` | HRA の研究概要（英国） | Web ページ | 書面による許可、`REGISTRY_PERMISSION_HRA` | 可（許可取得済み） |
+| `sukl` | SÚKL（チェコ） | Web サイトの検索 API | 書面による許可、`REGISTRY_PERMISSION_SUKL` | 可（許可取得済み） |
+| `orphanet` | Orphanet の臨床試験 | Orphadata の XML ダンプ | Orphanet-AISBL との契約、`REGISTRY_PERMISSION_ORPHANET` と `REGISTRY_ORPHANET_DUMP_URL` | 可（許可取得済み） |
 
 キーが必要な API のマッピングは、キーを入手できなかったため、ドキュメントをもとに合成フィクスチャで作成しました。最初の本番実行で確認してください。UMIN のマッピングは 2026/12/06 のダンプと照合済みです。 EDA の PDF は固定の文字幅で読み取るため、列はどのページでも同じ位置に保たれます。2026/10/14 版のすべての行を公開された PDF と照合しました。新しいレイアウトでは語が列の間で移ることがあるため、EDA の記録に依拠する前に、公開された PDF を確認してください。
 
 - **すべてのインポーターは法務レビューを通過しています。** レビューは各ソースクラスと [docs/registries-evaluation.md](docs/registries-evaluation.md)（第7節）に記録されており、同文書にはまだインポートできないレジストリとそれぞれに必要な事項（WHO ICTRP、UMIN-CTR、CRIS、ANZCTR、HRA など）も記載されています。
-- **規約で商用利用が確認できないレジストリのレコードは、出典を明記して無料で表示しますが、AI ダイジェストには含めません。** レジストリが再利用を書面で確認するまでこの扱いです。
-- **節度あるアクセス。** リクエストには連絡先アドレスを含む user agent（`REGISTRY_CONTACT`。ダウンロードと Web ページでは必須）を付け、ダウンロードと Web ページでは robots.txt とその Crawl-delay に従い、レジストリごとに一度に1件ずつ、少なくとも `REGISTRY_MIN_INTERVAL_MS` の間隔を空けて送信し、上限回数まで再試行します。ログイン、CAPTCHA、HTTP 401/403 に遭遇すると実行を停止します。その場合はレジストリに許可またはエクスポートを依頼してください。読み取れない robots.txt（サーバーエラーまたは接続不可）は再試行し、それでも失敗した場合はその実行中ホスト全体が禁止されたものとして扱います（RFC 9309）。エラーには原因が示されます。宣言された長さより短いダウンロードは再取得し、保存しません。TLS 証明書は常に検証します。レジストリのサーバーが中間証明書を送らない場合（RENIS）は、`resources/certificates/registry-intermediates.pem` の公開中間証明書でチェーンを補います。回避策は一切とりません。
+- **運営者はすべてのレジストリについて商用利用の許可を得ています。** そのため、すべてのレジストリのレコードが AI ダイジェストに含まれます。今後追加するレジストリで再利用の許可がないものは `commercialUse: false` とし、AI ダイジェストには含めません。
+- **節度あるアクセス。** リクエストには連絡先アドレスを含む user agent（`REGISTRY_CONTACT`。ダウンロードと Web ページでは必須）を付け、ダウンロードと Web ページでは robots.txt の Crawl-delay に従い（Disallow ルールは適用しません。レジストリの公開ページのためです）、レジストリごとに一度に1件ずつ、少なくとも `REGISTRY_MIN_INTERVAL_MS` の間隔を空けて送信し、上限回数まで再試行します。ログイン、CAPTCHA、HTTP 401/403 に遭遇すると実行を停止します。その場合はレジストリに許可またはエクスポートを依頼してください。宣言された長さより短いダウンロードは再取得し、保存しません。TLS 証明書は常に検証します。レジストリのサーバーが中間証明書を送らない場合（RENIS）は、`resources/certificates/registry-intermediates.pem` の公開中間証明書でチェーンを補います。回避策は一切とりません。
 - **ページの保存。** すべてのレスポンス本文は `ETag`/`Last-Modified` とともに保存される（`storage/app/registry-raw/`）ため、変更のないページは再ダウンロードされません。パーサーの修正後は `clinicaltrials:fetch --source=<key> --from-cache` で保存済みのページを再解析できます（繰り返す実行と同じ `--since` または `--full` を指定してください）。
 - **公開されたままのレコード**（XML、CSV の行、Web ページ、PDF のテキスト）は各試験とともに保持され、正規化した内容が変わっていない試験は書き換えられません。
 - **レイアウトの変化。** ダウンロードまたは Web ページで読み込むレジストリで、フル実行の解析件数が前回より大幅に少ない場合や、入力済みフィールドの割合が急落した実行は、理由とともに `partial` として記録されます。インポートが試験を削除することはありません。
@@ -162,7 +162,7 @@ Web アプリ、API メッセージ、メール、AI ダイジェストは、英
 - Web アプリは、ブラウザーの言語が提供されていればその言語で起動し（それ以外は英語）、ヘッダー、ログインページ、アカウントページに言語メニューがあります。日付、数値、価格は選択した言語の形式で表示されます。
 - 各アカウントは言語（`locale`）を保存します。登録時に設定され、メニューまたは `PUT /api/account/locale` で変更できます。メール（確認、パスワードのリセット、アラート、チームへの招待）は受信者の言語で送られ、AI ダイジェストはその保存済み検索に設定された言語を使います。
 - API は `Accept-Language` ヘッダー（Web アプリは常に送信します）の言語で応答し、該当しない場合は英語にフォールバックします。レスポンスには `Content-Language` が含まれます。
-- レジストリのデータ（試験のタイトル、概要、疾患・状態、実施施設）は ClinicalTrials.gov の言語のままで、翻訳されるのはその周りのインターフェースだけです。
+- レジストリのデータ（試験のタイトル、概要、疾患・状態、実施施設）はレジストリの言語のままです。試験ページでは、タイトル、概要、疾患・状態、適格基準をインターフェースの言語に機械翻訳するよう依頼でき、いつでも原文に戻せます。すべてのアカウントで無料、機械翻訳と表示され（基準は原文です）、保存されて同じ言語の読者全員で共有され、レジストリのテキストが変わると翻訳し直されます。自前でホストする [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate)（AGPL-3.0）を専用の `translator` コンテナで動かします。`docker-compose --profile translation up -d translator` で起動し、`TRANSLATION_ENABLED=true` を設定してください。新しい翻訳はアカウントごとに制限され（`TRANSLATION_PER_USER_PER_HOUR`、30）、長い適格基準は `TRANSLATION_MAX_CHARS`（試験ごとに 20000 文字）で切り詰められます。
 
 翻訳は、バックエンドでは `lang/<locale>/` と `lang/<locale>.json`、Web アプリでは `resources/js/i18n/locales/` にあります。英語が原文で、他の言語にキーやプレースホルダーの欠落があるとテストが失敗します。
 
@@ -186,7 +186,7 @@ Web アプリ、API メッセージ、メール、AI ダイジェストは、英
 | PHP のテストと品質 | PHPUnit 13.4、Mockery 1.6、Faker 1.24、Collision 8.9、Laravel Pint 1.32、Ignition 2.13（エラーページ） |
 | フロントエンドのテストと品質 | Vitest 5.1、Vue Test Utils 2.6、jsdom 31、`vue-tsc` 3.3（`@typescript/typescript6` 6.0 上で実行） |
 | ツール | Composer 2.11、Node.js 26、npm 12.2.3、Laravel Tinker 3.2 |
-| コンテナ | Docker Compose：PHP-FPM、キューワーカー、スケジューラー、MySQL、Redis、nginx 1.30、Node.js（Vite） |
+| コンテナ | Docker Compose：PHP-FPM、キューワーカー、インポートワーカー、スケジューラー、MySQL、Redis、nginx 1.30、Node.js（Vite） |
 | CI | GitHub Actions |
 | AI | OpenAI 互換の任意の Chat Completions API（Laravel HTTP クライアント経由、任意） |
 | 外部サービス | ClinicalTrials.gov API v2、Stripe、OpenAI 互換の AI プロバイダー、PubMed（PMID によるリンク） |
@@ -288,6 +288,8 @@ AI ダイジェストはスケジュール実行されないため、モデル�
 | `GET` | `/trials` | `view_clinical_trials` | 検索（試験ごとに1件の結果。各結果にその `registry`、`registry_url`、規約が求める `attribution` を含む）。フィルターは下記（レジストリのキーである `source[]` を含む）、`sort`、`page`、`per_page`（最大 100） |
 | `GET` | `/trials/{nct_id}` | `view_clinical_trials` | すべての関連リスト、正規化された `identifiers`、別登録（`also_registered_as`、または別のレコードの下に表示されるレコードでは `duplicate_of`）を含む試験 |
 | `GET` | `/trials/{source}/{source_id}` | `view_clinical_trials` | レジストリのキー（例: `umin`）とそのレジストリでの識別子で任意の試験を取得します。内容は上の行と同じです。Web アプリは NCT 番号のない記録にこのルートを使います。 |
+| `GET` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 保存済みの試験テキストの `locale`（例: `pt_BR`）への機械翻訳。現在のテキストの翻訳がなければ 404 |
+| `POST` | `/trials/{source}/{source_id}/translations/{locale}` | `view_clinical_trials` | 試験テキストを `locale` に翻訳して保存（無料、1時間あたりの上限あり）。すでにその言語なら `same_language: true`。翻訳が無効か翻訳サービスが応答しない場合は 503 |
 | `GET` `POST` | `/alerts` | `create_alerts`、確認済みメール | 保存済み検索の一覧または作成。チームの共有検索には `team_id`（オーナーが作成し、メンバーは一覧を取得） |
 | `GET` `PATCH` `DELETE` | `/alerts/{id}` | オーナー。チームメンバーは共有検索を閲覧可 | 保存済み検索の取得・変更・削除。`ai_digest_enabled`、`ai_digest_frequency`（`daily`、`weekly`）、`ai_digest_language`（`en`、`pt_BR`、`es`、`zh_CN`、`zh_TW`、`ja`、`ko`）を含む |
 | `GET` | `/alerts/{id}/matches` | オーナー、チームメンバー | 一致した試験 |
@@ -347,7 +349,7 @@ Web app: Laravel serves resources/views/app.blade.php → Vue 3 + Vue Router + P
 - `app/Services/Alerts/` は保存済み検索の上限を適用し、インポート結果を照合してメールを送信します。`app/Services/Billing/` にはプランのルールと `Entitlements` があり、Stripe には `SubscriptionGateway` インターフェースを通じてアクセスします。`app/Services/Teams/` はチームと招待を管理します。
 - `app/Services/Digests/` はダイジェストを作成します。モデルには `AiProvider` インターフェース（`OpenAiCompatibleProvider`）を通じてアクセスします。
 - `app/Http/` ではコントローラーを薄く保ちます。Form Request が検証し、サービスが判断し、API Resource が JSON を整形します。
-- Docker スタックは7つのサービスで構成されます：`app`（PHP 8.6 FPM）、`queue`、`scheduler`、`mysql`（MySQL 8.4）、`redis`（Redis 8.10。キャッシュストアで、レートリミッターと JWT ブラックリストにも使用）、`nginx`、`node`（Node.js 26 と Vite）。phpredis 拡張機能はまだ PHP 8.6 でビルドできないため、Laravel は Predis（`REDIS_CLIENT=predis`）を通じて Redis と通信します。
+- Docker スタックは8つのサービスで構成されます：`app`（PHP 8.6 FPM）、`queue`、`importer`（登録簿のインポート）、`scheduler`、`mysql`（MySQL 8.4）、`redis`（Redis 8.10。キャッシュストアで、レートリミッターと JWT ブラックリストにも使用）、`nginx`、`node`（Node.js 26 と Vite）。phpredis 拡張機能はまだ PHP 8.6 でビルドできないため、Laravel は Predis（`REDIS_CLIENT=predis`）を通じて Redis と通信します。
 
 ## 開発
 
