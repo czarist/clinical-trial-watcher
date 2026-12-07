@@ -22,6 +22,7 @@ final readonly class SourceAccess
      * @param  int|null  $minIntervalMs  minimum delay between two requests, when stricter than the default
      * @param  bool  $commercialUse  whether the terms allow the data in paid features; when false the records
      *                               are shown for free with attribution but kept out of AI digests
+     * @param  int|null  $timeoutSeconds  time allowed for one request, when a large download needs longer than the default
      */
     public function __construct(
         public AccessMethod $method,
@@ -32,5 +33,6 @@ final readonly class SourceAccess
         public bool $automatedAccessAllowed,
         public ?int $minIntervalMs = null,
         public bool $commercialUse = true,
+        public ?int $timeoutSeconds = null,
     ) {}
 }

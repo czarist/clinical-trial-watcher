@@ -195,6 +195,30 @@ final class RegistryFetcherTest extends TestCase
         Sleep::assertSlept(fn ($duration): bool => $duration->totalMilliseconds > 2500 && $duration->totalMilliseconds <= 3000, 1);
     }
 
+    public function test_a_source_can_allow_a_longer_timeout_than_the_default(): void
+    {
+        config(['registries.fetching.timeout' => 60]);
+        $timeouts = [];
+        Http::globalMiddleware(function (callable $handler) use (&$timeouts): callable {
+            return function ($request, array $options) use ($handler, &$timeouts) {
+                $timeouts[(string) $request->getUri()->getPath()] = $options['timeout'] ?? null;
+
+                return $handler($request, $options);
+            };
+        });
+        Http::fake([
+            'registry.test/robots.txt' => Http::response(''),
+            'registry.test/*' => Http::response('<html>ok</html>'),
+        ]);
+
+        $this->fetcher()->get($this->source, 'https://registry.test/default');
+        FakeRegistrySource::$timeoutSeconds = 300;
+        $this->fetcher()->get($this->source, 'https://registry.test/large');
+
+        $this->assertSame(60, $timeouts['/default']);
+        $this->assertSame(300, $timeouts['/large']);
+    }
+
     public function test_robots_txt_disallowing_the_url_refuses_the_request(): void
     {
         Http::fake(['registry.test/robots.txt' => Http::response("User-agent: *\nDisallow: /trials")]);

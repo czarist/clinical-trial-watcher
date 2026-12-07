@@ -35,12 +35,15 @@ final class FakeRegistrySource implements RegistrySource, StudyPayloadMapper, St
 
     public static ?Throwable $exception = null;
 
+    public static ?int $timeoutSeconds = null;
+
     public static function reset(): void
     {
         self::$payloads = [];
         self::$method = AccessMethod::Api;
         self::$allowed = true;
         self::$exception = null;
+        self::$timeoutSeconds = null;
     }
 
     public function key(): string
@@ -55,7 +58,7 @@ final class FakeRegistrySource implements RegistrySource, StudyPayloadMapper, St
 
     public function access(): SourceAccess
     {
-        return new SourceAccess(self::$method, 'https://registry.test/terms', 'Test data.', 'Source: Test Registry', '2026-11-23', self::$allowed);
+        return new SourceAccess(self::$method, 'https://registry.test/terms', 'Test data.', 'Source: Test Registry', '2026-11-23', self::$allowed, timeoutSeconds: self::$timeoutSeconds);
     }
 
     public function client(): StudyRegistryClient

@@ -177,9 +177,12 @@ final class RegistryFetcher
             $access->method->honoursRobotsTxt() ? ($this->robots->crawlDelayMs($url) ?? 0) : 0,
         );
 
+        $timeout = max($this->timeoutSeconds, $access->timeoutSeconds ?? 0);
+
         return $this->exclusively(
             $source->key(),
-            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval),
+            $timeout,
+            fn (): FetchedDocument => $this->send($source, $url, self::withQuery($url, $secretQuery), $storeKey, $payload, $headers, $stored, $interval, $timeout),
         );
     }
 
@@ -187,7 +190,7 @@ final class RegistryFetcher
      * @param  array<string, mixed>|null  $payload
      * @param  array<string, string>  $headers
      */
-    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval): FetchedDocument
+    private function send(RegistrySource $source, string $url, string $requestUrl, string $storeKey, ?array $payload, array $headers, ?RegistryPage $stored, int $interval, int $timeout): FetchedDocument
     {
         $conditional = $payload !== null ? [] : array_filter([
             'If-None-Match' => $stored?->etag,
@@ -202,7 +205,7 @@ final class RegistryFetcher
                     ->withOptions(['verify' => $this->verify])
                     ->withUserAgent($this->userAgent())
                     ->withHeaders($headers + $conditional)
-                    ->timeout($this->timeoutSeconds)
+                    ->timeout($timeout)
                     ->send($payload === null ? 'GET' : 'POST', $requestUrl, $payload === null ? [] : ['json' => $payload]);
             } catch (ConnectionException $exception) {
                 if ($attempt >= $this->retry['times']) {
@@ -295,7 +298,7 @@ final class RegistryFetcher
      * @param  callable(): T  $callback
      * @return T
      */
-    private function exclusively(string $source, callable $callback): mixed
+    private function exclusively(string $source, int $timeout, callable $callback): mixed
     {
         $store = $this->cache->getStore();
 
@@ -303,7 +306,7 @@ final class RegistryFetcher
             return $callback();
         }
 
-        $lockSeconds = $this->timeoutSeconds * max(1, $this->retry['times']) + intdiv($this->retry['max_sleep_ms'], 1000) + 60;
+        $lockSeconds = $timeout * max(1, $this->retry['times']) + intdiv($this->retry['max_sleep_ms'], 1000) + 60;
 
         return $store->lock("registry-fetch:{$source}", $lockSeconds)->block($lockSeconds, $callback);
     }

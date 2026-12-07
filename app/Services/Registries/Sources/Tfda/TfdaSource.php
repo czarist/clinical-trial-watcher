@@ -52,6 +52,9 @@ final class TfdaSource implements RegistrySource
             reviewedOn: '2026-11-23',
             automatedAccessAllowed: true,
             commercialUse: true,
+            // The trials ZIP is several megabytes and arrives slowly outside Asia: a GitHub runner
+            // received 7.9 MB in the default 60 seconds on 2026-12-07.
+            timeoutSeconds: 300,
         );
     }
 
