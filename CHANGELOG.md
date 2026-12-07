@@ -20,9 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A registry filter in the search and alert filters: chips with each registry's flag, kept in the URL (`source`). A study registered in several registries matches any of them.
 - The header shows only the logo, slightly larger, and it always leads to the home page.
 - Study translation on request: a study page offers "Translate to <language>" for the interface language and a switch back to the original. Title, summary, conditions and eligibility criteria are translated by a self-hosted LibreTranslate (new optional `translator` service, `translation` Compose profile, `TRANSLATION_*` settings), labelled as machine translation, stored per study and language, shared with every reader and made again when the registry text changes. Free for every account, limited per hour (`GET`/`POST /api/trials/{source}/{source_id}/translations/{locale}`).
+- A study page has a "Create an alert" button for the study's main condition, which opens a new alert with that condition filled in.
+- The data sources page shows each registry's licence and attribution in the reader's language, as a public summary without the internal review notes.
 
 ### Changed
 
+- The terms of use, privacy policy and cookie policy are published as final: the draft notice and the `LEGAL_DOCUMENTS_REVIEWED` setting are removed. In each language the applicable-law section lists that language's own jurisdiction first, with its local consumer remedies (for example Procon and consumidor.gov.br in Portuguese, the 188 hotline in Japanese, 1372 in Korean, 12315 in Simplified Chinese, 1950 in Traditional Chinese, and the Spanish and Latin American consumer authorities in Spanish).
 - The product is now called Clinical Trial Finder (site, emails, legal documents, `APP_NAME` default). Registry requests identify as `ClinicalTrialFinder/1.0`. The repository, Docker image, Composer package and Stripe price lookup keys keep their old names.
 - Commercial use is now permitted for every registry: records from ANZCTR, CRIS, EDA (Egypt), HRA, MOZ Ukraine, Orphanet, PPB Kenya, ReBEC, SÚKL and UMIN-CTR appear in AI digests too, and the data sources page no longer marks them "Shown free of charge; not used in paid features." The terms of use drop the sentence saying some registries are kept out of paid features (`legal.version` 2026-12-07).
 
