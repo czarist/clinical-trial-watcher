@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ClinicalTrialSummaryResource extends JsonResource
 {
-    public const string DISCLAIMER = 'Registry data from ClinicalTrials.gov. It is not medical advice, a treatment recommendation or an eligibility decision.';
+    public const string DISCLAIMER = 'Public registry data, shown as published. It is not medical advice, a treatment recommendation or an eligibility decision.';
 
     /**
      * @return array<string, mixed>

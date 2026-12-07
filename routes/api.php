@@ -56,6 +56,7 @@ Route::middleware('auth:api')->group(function () use ($permission): void {
     Route::middleware($permission(PermissionName::ViewClinicalTrials))->group(function (): void {
         Route::get('trials', [ClinicalTrialController::class, 'index']);
         Route::get('trials/{nctId}', [ClinicalTrialController::class, 'show'])->where('nctId', '[Nn][Cc][Tt]\d{8}');
+        Route::get('trials/{source}/{sourceId}', [ClinicalTrialController::class, 'showBySource'])->where(['source' => '[a-z_]+', 'sourceId' => '[^/]+']);
     });
 
     Route::middleware(['verified', $permission(PermissionName::CreateAlerts)])->group(function (): void {

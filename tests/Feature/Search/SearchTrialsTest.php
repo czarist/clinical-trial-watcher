@@ -126,6 +126,20 @@ final class SearchTrialsTest extends TestCase
             ->assertJsonMissingPath('data.raw_json');
     }
 
+    public function test_a_study_without_an_nct_number_is_found_by_its_registry_and_identifier(): void
+    {
+        ClinicalTrial::factory()->create(['source' => 'umin', 'source_id' => 'UMIN000012345', 'nct_id' => null, 'brief_title' => 'A UMIN study']);
+
+        $this->actingAsApiUser($this->user)->getJson('/api/trials/umin/UMIN000012345')
+            ->assertOk()
+            ->assertJsonPath('data.source_id', 'UMIN000012345')
+            ->assertJsonPath('data.brief_title', 'A UMIN study')
+            ->assertJsonPath('data.nct_id', null);
+
+        $this->getJson('/api/trials/umin/UMIN000099999')->assertNotFound();
+        $this->getJson('/api/trials/drks/UMIN000012345')->assertNotFound();
+    }
+
     public function test_unknown_and_malformed_study_ids_return_404(): void
     {
         $this->actingAsApiUser($this->user);

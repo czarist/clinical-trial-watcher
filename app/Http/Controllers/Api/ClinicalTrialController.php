@@ -31,4 +31,16 @@ final class ClinicalTrialController extends Controller
 
         return new ClinicalTrialResource($trial);
     }
+
+    /**
+     * A study by its registry and identifier there: the address of records without an NCT number.
+     */
+    public function showBySource(string $source, string $sourceId): ClinicalTrialResource
+    {
+        $trial = $this->search->findBySource($source, $sourceId);
+
+        abort_if($trial === null, 404, 'Study not found.');
+
+        return new ClinicalTrialResource($trial);
+    }
 }

@@ -6,6 +6,7 @@ namespace App\Services\ClinicalTrials\Search;
 
 use App\Models\ClinicalTrials\ClinicalTrial;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 final readonly class TrialSearchService
 {
@@ -29,15 +30,29 @@ final readonly class TrialSearchService
 
     public function findByNctId(string $nctId): ?ClinicalTrial
     {
-        return ClinicalTrial::query()
-            ->where('nct_id', $nctId)
-            ->with([
-                ...ClinicalTrial::SYNCED_RELATIONS,
-                'identifiers',
-                'canonical:id,source,source_id,nct_id',
-                'duplicates:id,source,source_id,nct_id,canonical_trial_id',
-                'trialChanges' => fn ($query) => $query->latest('id')->limit(50),
-            ])
-            ->first();
+        return $this->withDetails(ClinicalTrial::query()->where('nct_id', $nctId))->first();
+    }
+
+    /**
+     * A study by the registry it comes from and its identifier there, for records without an NCT number.
+     */
+    public function findBySource(string $source, string $sourceId): ?ClinicalTrial
+    {
+        return $this->withDetails(ClinicalTrial::query()->where('source', $source)->where('source_id', $sourceId))->first();
+    }
+
+    /**
+     * @param  Builder<ClinicalTrial>  $query
+     * @return Builder<ClinicalTrial>
+     */
+    private function withDetails(Builder $query): Builder
+    {
+        return $query->with([
+            ...ClinicalTrial::SYNCED_RELATIONS,
+            'identifiers',
+            'canonical:id,source,source_id,nct_id',
+            'duplicates:id,source,source_id,nct_id,canonical_trial_id',
+            'trialChanges' => fn ($query) => $query->latest('id')->limit(50),
+        ]);
     }
 }
