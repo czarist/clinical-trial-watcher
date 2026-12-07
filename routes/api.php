@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ClinicalTrialController;
+use App\Http\Controllers\Api\ClinicalTrialTranslationController;
 use App\Http\Controllers\Api\DigestController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\PasswordResetController;
@@ -57,6 +58,12 @@ Route::middleware('auth:api')->group(function () use ($permission): void {
         Route::get('trials', [ClinicalTrialController::class, 'index']);
         Route::get('trials/{nctId}', [ClinicalTrialController::class, 'show'])->where('nctId', '[Nn][Cc][Tt]\d{8}');
         Route::get('trials/{source}/{sourceId}', [ClinicalTrialController::class, 'showBySource'])->where(['source' => '[a-z_]+', 'sourceId' => '[^/]+']);
+        // Machine translation of a study's text into a reader language (stored and shared).
+        Route::get('trials/{source}/{sourceId}/translations/{locale}', [ClinicalTrialTranslationController::class, 'show'])
+            ->where(['source' => '[a-z_]+', 'sourceId' => '[^/]+', 'locale' => '[A-Za-z_-]+']);
+        Route::post('trials/{source}/{sourceId}/translations/{locale}', [ClinicalTrialTranslationController::class, 'store'])
+            ->where(['source' => '[a-z_]+', 'sourceId' => '[^/]+', 'locale' => '[A-Za-z_-]+'])
+            ->middleware('throttle:translations');
     });
 
     Route::middleware(['verified', $permission(PermissionName::CreateAlerts)])->group(function (): void {

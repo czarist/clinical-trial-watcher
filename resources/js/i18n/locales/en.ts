@@ -5,7 +5,7 @@
  */
 const en = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: 'Search public clinical trial registries and get an email when studies you follow open, change or start recruiting.',
         disclaimer: 'Public registry data, shown as published. It is not medical advice or a decision about eligibility — talk to a health professional and the study team.',
     },
@@ -20,7 +20,7 @@ const en = {
         current: 'Theme: {theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: 'Log in',
         register: 'Create account',
         forgotPassword: 'Reset password',
@@ -209,6 +209,12 @@ const en = {
         updated: 'Updated',
     },
     study: {
+        translate: 'Translate to {language}',
+        translating: 'Translating…',
+        machineTranslated: 'Machine translation of the registry text. It may contain errors; the original is the reference.',
+        showOriginal: 'Show original',
+        showTranslation: 'Show translation',
+        translateFailed: 'Could not translate this study. Try again in a moment.',
         back: 'Back to search',
         loading: 'Loading study…',
         notFound: 'There is no study {nctId} in the database. It may not have been imported yet.',
@@ -664,7 +670,7 @@ const en = {
             sourcesText: 'All data comes from public clinical trial registries, under each registry’s terms and with the attribution it requires.',
             sourcesLink: 'See all data sources',
             disclaimerTitle: 'Information, not advice',
-            disclaimer: 'Clinical Trial Watcher shows registry data as published. It does not recommend treatments or studies and does not decide who can take part. Talk to a health professional and the study team.',
+            disclaimer: 'Clinical Trial Finder shows registry data as published. It does not recommend treatments or studies and does not decide who can take part. Talk to a health professional and the study team.',
             ctaTitle: 'Start following studies today',
             ctaText: 'Create a free account in a minute. Upgrade only if you want AI digests or a team workspace.',
             previewTitle: 'See what you get',
@@ -720,7 +726,6 @@ const en = {
             licence: 'Licence',
             terms: 'Registry terms',
             attribution: 'Attribution',
-            nonCommercial: 'Shown free of charge; not used in paid features.',
             notAdvice: 'Records are shown as the registries publish them. They are not medical advice.',
         },
         legal: {

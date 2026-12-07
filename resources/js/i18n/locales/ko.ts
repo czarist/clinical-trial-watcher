@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n';
 /** Korean text of the web app. Keys mirror en.ts. */
 const messages: Messages = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: '공개 임상시험 레지스트리를 검색하고, 팔로우하는 연구가 등록되거나 변경되거나 모집을 시작하면 이메일로 알림을 받으세요.',
         disclaimer: '공개 레지스트리의 정보를 게시된 그대로 보여 줍니다. 의학적 조언이나 참여 자격에 대한 판단이 아닙니다. 의료 전문가 및 연구팀과 상담하세요.',
     },
@@ -18,7 +18,7 @@ const messages: Messages = {
         current: '테마: {theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: '로그인',
         register: '계정 만들기',
         forgotPassword: '비밀번호 재설정',
@@ -207,6 +207,12 @@ const messages: Messages = {
         updated: '업데이트',
     },
     study: {
+        translate: '{language}(으)로 번역',
+        translating: '번역 중…',
+        machineTranslated: '등록 텍스트의 기계 번역입니다. 오류가 있을 수 있으니 원문을 기준으로 하세요.',
+        showOriginal: '원문 보기',
+        showTranslation: '번역 보기',
+        translateFailed: '이 연구를 번역할 수 없습니다. 잠시 후 다시 시도하세요.',
         back: '검색으로 돌아가기',
         loading: '연구를 불러오는 중…',
         notFound: '데이터베이스에 연구 {nctId}이(가) 없습니다. 아직 가져오지 않았을 수 있습니다.',
@@ -662,7 +668,7 @@ const messages: Messages = {
             sourcesText: '모든 데이터는 공개 임상시험 레지스트리에서 가져오며, 각 레지스트리의 이용 조건과 요구하는 출처 표시를 따릅니다.',
             sourcesLink: '모든 데이터 출처 보기',
             disclaimerTitle: '조언이 아닌 정보',
-            disclaimer: 'Clinical Trial Watcher는 레지스트리 데이터를 게시된 그대로 보여 줍니다. 치료나 연구를 추천하지 않으며 누가 참여할 수 있는지 판단하지 않습니다. 보건의료 전문가 및 연구팀과 상담하세요.',
+            disclaimer: 'Clinical Trial Finder는 레지스트리 데이터를 게시된 그대로 보여 줍니다. 치료나 연구를 추천하지 않으며 누가 참여할 수 있는지 판단하지 않습니다. 보건의료 전문가 및 연구팀과 상담하세요.',
             ctaTitle: '오늘부터 연구를 팔로우하세요',
             ctaText: '1분 만에 무료 계정을 만드세요. AI 다이제스트나 팀 작업 공간이 필요할 때만 업그레이드하면 됩니다.',
             previewTitle: '받게 되는 것',
@@ -718,7 +724,6 @@ const messages: Messages = {
             licence: '라이선스',
             terms: '레지스트리 이용 조건',
             attribution: '출처 표시',
-            nonCommercial: '무료로 표시되며 유료 기능에는 사용되지 않습니다.',
             notAdvice: '기록은 레지스트리가 게시한 그대로 표시됩니다. 의학적 조언이 아닙니다.',
         },
         legal: {

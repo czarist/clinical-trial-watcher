@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n';
 /** Japanese text of the web app. Keys mirror en.ts. */
 const messages: Messages = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: '公開されている臨床試験レジストリを検索し、フォローしている試験の登録・変更・募集開始をメールで受け取れます。',
         disclaimer: '公開レジストリのデータを公開時のまま表示しています。医学的助言や参加資格の判断ではありません。医療専門家と試験チームにご相談ください。',
     },
@@ -18,7 +18,7 @@ const messages: Messages = {
         current: 'テーマ: {theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: 'ログイン',
         register: 'アカウント作成',
         forgotPassword: 'パスワードの再設定',
@@ -207,6 +207,12 @@ const messages: Messages = {
         updated: '更新日',
     },
     study: {
+        translate: '{language}に翻訳',
+        translating: '翻訳しています…',
+        machineTranslated: '登録テキストの機械翻訳です。誤りを含む可能性があります。原文を基準にしてください。',
+        showOriginal: '原文を表示',
+        showTranslation: '翻訳を表示',
+        translateFailed: 'この研究を翻訳できませんでした。しばらくしてからもう一度お試しください。',
         back: '検索に戻る',
         loading: '試験を読み込み中…',
         notFound: '試験 {nctId} はデータベースにありません。まだインポートされていない可能性があります。',
@@ -662,7 +668,7 @@ const messages: Messages = {
             sourcesText: 'すべてのデータは公開されている臨床試験レジストリから取得しており、各レジストリの規約に従い、求められる出典表示を行っています。',
             sourcesLink: 'すべてのデータソースを見る',
             disclaimerTitle: '情報であり、助言ではありません',
-            disclaimer: 'Clinical Trial Watcher はレジストリのデータを公開されたとおりに表示します。治療や試験を推奨するものではなく、参加できる人を判断するものでもありません。医療専門家と試験チームにご相談ください。',
+            disclaimer: 'Clinical Trial Finder はレジストリのデータを公開されたとおりに表示します。治療や試験を推奨するものではなく、参加できる人を判断するものでもありません。医療専門家と試験チームにご相談ください。',
             ctaTitle: '今日から試験のフォローを始めましょう',
             ctaText: '無料アカウントは 1 分で作成できます。AI ダイジェストやチームワークスペースが必要な場合にのみアップグレードしてください。',
             previewTitle: '届くもの',
@@ -718,7 +724,6 @@ const messages: Messages = {
             licence: 'ライセンス',
             terms: 'レジストリの規約',
             attribution: '出典表示',
-            nonCommercial: '無料で表示しています。有料機能には使用していません。',
             notAdvice: '記録はレジストリが公開したとおりに表示しています。医学的助言ではありません。',
         },
         legal: {

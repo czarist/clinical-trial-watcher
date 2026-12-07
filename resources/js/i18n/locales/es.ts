@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n';
 /** Spanish text of the web app. Keys mirror en.ts. */
 const messages: Messages = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: 'Busque en registros públicos de ensayos clínicos y reciba un correo cuando los estudios que sigue se abran, cambien o empiecen a reclutar.',
         disclaimer: 'Datos de registros públicos, mostrados tal como se publicaron. No constituyen consejo médico ni una decisión sobre elegibilidad: consulte a un profesional de la salud y al equipo del estudio.',
     },
@@ -18,7 +18,7 @@ const messages: Messages = {
         current: 'Tema: {theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: 'Iniciar sesión',
         register: 'Crear cuenta',
         forgotPassword: 'Restablecer contraseña',
@@ -207,6 +207,12 @@ const messages: Messages = {
         updated: 'Actualizado',
     },
     study: {
+        translate: 'Traducir al {language}',
+        translating: 'Traduciendo…',
+        machineTranslated: 'Traducción automática del texto del registro. Puede contener errores; el original es la referencia.',
+        showOriginal: 'Ver original',
+        showTranslation: 'Ver traducción',
+        translateFailed: 'No se pudo traducir este estudio. Inténtalo de nuevo en un momento.',
         back: 'Volver a la búsqueda',
         loading: 'Cargando estudio…',
         notFound: 'No hay ningún estudio {nctId} en la base de datos. Es posible que aún no se haya importado.',
@@ -662,7 +668,7 @@ const messages: Messages = {
             sourcesText: 'Todos los datos provienen de registros públicos de ensayos clínicos, conforme a los términos de cada registro y con la atribución que este exige.',
             sourcesLink: 'Ver todas las fuentes de datos',
             disclaimerTitle: 'Información, no consejo',
-            disclaimer: 'Clinical Trial Watcher muestra los datos de los registros tal como se publicaron. No recomienda tratamientos ni estudios y no decide quién puede participar. Consulte a un profesional de la salud y al equipo del estudio.',
+            disclaimer: 'Clinical Trial Finder muestra los datos de los registros tal como se publicaron. No recomienda tratamientos ni estudios y no decide quién puede participar. Consulte a un profesional de la salud y al equipo del estudio.',
             ctaTitle: 'Empiece hoy a seguir estudios',
             ctaText: 'Cree una cuenta gratuita en un minuto. Cambie de plan solo si quiere resúmenes con IA o un espacio de trabajo para su equipo.',
             previewTitle: 'Vea lo que recibe',
@@ -718,7 +724,6 @@ const messages: Messages = {
             licence: 'Licencia',
             terms: 'Términos del registro',
             attribution: 'Atribución',
-            nonCommercial: 'Se muestra de forma gratuita; no se usa en funciones de pago.',
             notAdvice: 'Los registros se muestran tal como los publican los registros de origen. No constituyen consejo médico.',
         },
         legal: {

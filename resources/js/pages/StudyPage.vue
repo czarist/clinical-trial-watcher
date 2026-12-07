@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue';
 import RegistryBadge from '@/components/RegistryBadge.vue';
 import StatusTrack from '@/components/StatusTrack.vue';
 import { api, ApiError } from '@/api/client';
-import type { TrialDetail } from '@/api/types';
-import { formatDate, formatNumber, locale, t } from '@/i18n';
+import type { TrialDetail, TrialTranslation } from '@/api/types';
+import { formatDate, formatNumber, locale, LOCALES, t } from '@/i18n';
 import { phaseLabel, statusLabel, studyPath, studyTypeLabel } from '@/registry';
 
 /** A ClinicalTrials.gov study by its NCT number, or any study by its registry and identifier there. */
@@ -12,6 +12,21 @@ const props = defineProps<{ nctId?: string; source?: string; sourceId?: string }
 
 const trial = ref<TrialDetail | null>(null);
 const error = ref<string | null>(null);
+
+// Machine translation of the study's text into the interface language, asked for by the reader.
+const translation = ref<TrialTranslation | null>(null);
+const showOriginal = ref(false);
+const translating = ref(false);
+const translationError = ref<string | null>(null);
+const translated = computed(() => (translation.value && !showOriginal.value ? translation.value.fields : null));
+const text = computed(() => ({
+    briefTitle: translated.value?.brief_title ?? trial.value?.brief_title ?? '',
+    officialTitle: translated.value?.official_title ?? trial.value?.official_title ?? null,
+    briefSummary: translated.value?.brief_summary ?? trial.value?.brief_summary ?? null,
+    criteria: translated.value?.eligibility_criteria ?? trial.value?.eligibility.criteria ?? null,
+    conditions: translated.value?.conditions ?? trial.value?.conditions ?? [],
+}));
+const languageName = computed(() => LOCALES.find((item) => item.code === locale.value)?.name ?? locale.value);
 
 const countries = computed(() => [...new Set((trial.value?.locations ?? []).map((l) => l.country).filter(Boolean))]);
 const outcomesByType = computed(() => ({
@@ -27,6 +42,7 @@ watch(
         try {
             trial.value = (await api.get<{ data: TrialDetail }>(`/trials/${path}`)).data;
             setTitle();
+            await loadTranslation();
         } catch (exception) {
             error.value = exception instanceof ApiError && exception.status === 404
                 ? t('study.notFound', { nctId })
@@ -36,11 +52,44 @@ watch(
     { immediate: true },
 );
 
+function translationPath(): string {
+    return `/trials/${trial.value!.source}/${encodeURIComponent(trial.value!.source_id)}/translations/${locale.value}`;
+}
+
+/** The stored translation for the current language, if one exists; never asks for a new one. */
+async function loadTranslation(): Promise<void> {
+    translation.value = null;
+    showOriginal.value = false;
+    translationError.value = null;
+    if (!trial.value?.translatable) return;
+    try {
+        translation.value = (await api.get<{ data: TrialTranslation }>(translationPath())).data;
+    } catch {
+        translation.value = null; // not translated yet
+    }
+}
+
+async function translate(): Promise<void> {
+    translating.value = true;
+    translationError.value = null;
+    try {
+        translation.value = (await api.post<{ data: TrialTranslation }>(translationPath())).data;
+        showOriginal.value = false;
+    } catch (exception) {
+        translationError.value = exception instanceof ApiError && exception.status !== 422 && exception.message ? exception.message : t('study.translateFailed');
+    } finally {
+        translating.value = false;
+    }
+}
+
 function setTitle(): void {
     if (trial.value) document.title = t('titles.suffix', { title: trial.value.nct_id ?? trial.value.source_id });
 }
 
-watch(locale, setTitle);
+watch(locale, () => {
+    setTitle();
+    void loadTranslation();
+});
 </script>
 
 <template>
@@ -54,17 +103,27 @@ watch(locale, setTitle);
                     <span>{{ trial.nct_id ?? trial.source_id }}<span v-if="trial.acronym" class="muted"> ({{ trial.acronym }})</span></span>
                     <RegistryBadge :source="trial.source" :name="trial.registry" class="rounded-full border border-line px-2.5 py-0.5 font-sans text-xs text-muted" />
                 </p>
-                <h1 data-aos="fade-up">{{ trial.brief_title }}</h1>
-                <p v-if="trial.official_title && trial.official_title !== trial.brief_title" class="muted">{{ trial.official_title }}</p>
+                <h1 data-aos="fade-up">{{ text.briefTitle }}</h1>
+                <p v-if="text.officialTitle && trial.official_title !== trial.brief_title" class="muted">{{ text.officialTitle }}</p>
+                <div v-if="trial.translatable && !translation?.same_language" class="my-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-test="translation">
+                    <template v-if="translation">
+                        <span class="muted"><i class="fas fa-language mr-1.5" aria-hidden="true" />{{ t('study.machineTranslated') }}</span>
+                        <button type="button" class="cursor-pointer font-semibold text-mint-text underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint" :aria-pressed="showOriginal" @click="showOriginal = !showOriginal">{{ showOriginal ? t('study.showTranslation') : t('study.showOriginal') }}</button>
+                    </template>
+                    <button v-else type="button" class="button secondary" :disabled="translating" @click="translate">
+                        <i class="fas mr-1.5" :class="translating ? 'fa-circle-notch fa-spin' : 'fa-language'" aria-hidden="true" />{{ translating ? t('study.translating') : t('study.translate', { language: languageName }) }}
+                    </button>
+                    <span v-if="translationError" class="text-danger" role="alert">{{ translationError }}</span>
+                </div>
                 <StatusTrack class="my-6 max-w-[520px]" :status="trial.overall_status" />
                 <p class="notice warning">{{ t('app.disclaimer') }}</p>
             </header>
 
             <div class="mt-8 grid items-start gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_320px]">
                 <div class="space-y-8">
-                    <section data-aos="fade-up" v-if="trial.brief_summary">
+                    <section data-aos="fade-up" v-if="text.briefSummary">
                         <h2>{{ t('study.summary') }}</h2>
-                        <p class="whitespace-pre-line">{{ trial.brief_summary }}</p>
+                        <p class="whitespace-pre-line">{{ text.briefSummary }}</p>
                     </section>
                     <section data-aos="fade-up" v-if="trial.interventions.length">
                         <h2>{{ t('study.interventions') }}</h2>
@@ -81,7 +140,7 @@ watch(locale, setTitle);
                     <section data-aos="fade-up" v-if="trial.eligibility.criteria">
                         <h2>{{ t('study.eligibility') }}</h2>
                         <p class="muted">{{ t('study.ages', { min: trial.eligibility.min_age ?? t('study.notLimited'), max: trial.eligibility.max_age ?? t('study.notLimited') }) }}<template v-if="trial.eligibility.sex">, {{ t('study.sex', { sex: trial.eligibility.sex.toLowerCase() }) }}</template>. {{ t('study.teamDecides') }}</p>
-                        <p class="whitespace-pre-line">{{ trial.eligibility.criteria }}</p>
+                        <p class="whitespace-pre-line">{{ text.criteria }}</p>
                     </section>
                     <section data-aos="fade-up" v-if="trial.references.length">
                         <h2>{{ t('study.publications') }}</h2>
@@ -109,7 +168,7 @@ watch(locale, setTitle);
                         <dt class="text-muted">{{ t('study.primaryCompletion') }}</dt><dd class="m-0">{{ formatDate(trial.primary_completion_date) }}</dd>
                         <dt class="text-muted">{{ t('study.completion') }}</dt><dd class="m-0">{{ formatDate(trial.completion_date) }}</dd>
                         <dt class="text-muted">{{ t('study.sponsor') }}</dt><dd class="m-0">{{ trial.sponsor_name ?? '—' }}</dd>
-                        <dt class="text-muted">{{ t('study.conditions') }}</dt><dd class="m-0">{{ trial.conditions?.join(', ') || '—' }}</dd>
+                        <dt class="text-muted">{{ t('study.conditions') }}</dt><dd class="m-0">{{ text.conditions.join(', ') || '—' }}</dd>
                         <dt class="text-muted">{{ t('study.countries') }}</dt><dd class="m-0">{{ countries.join(', ') || '—' }}</dd>
                         <dt class="text-muted">{{ t('study.sites') }}</dt><dd class="m-0">{{ trial.locations.length }}</dd>
                         <dt class="text-muted">{{ t('study.lastUpdate') }}</dt><dd class="m-0">{{ formatDate(trial.last_update_post_date) }}</dd>

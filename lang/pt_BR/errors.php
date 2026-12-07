@@ -34,4 +34,8 @@ return [
         'owner_cannot_leave' => 'O dono da equipe não pode sair dela. Exclua a equipe.',
         'invitation_not_found' => 'Convite não encontrado.',
     ],
+    'translation' => [
+        'off' => 'A tradução não está disponível neste servidor.',
+        'failed' => 'O serviço de tradução não respondeu. Tente de novo em instantes.',
+    ],
 ];

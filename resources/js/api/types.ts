@@ -96,6 +96,8 @@ export interface Registration {
 }
 
 export interface TrialDetail extends TrialSummary {
+    /** Whether a machine translation of the study's text can be asked for. */
+    translatable?: boolean;
     also_registered_as?: Registration[];
     duplicate_of?: Registration | null;
     official_title: string | null;
@@ -115,6 +117,22 @@ export interface TrialDetail extends TrialSummary {
     collaborators: { name: string; class: string | null }[];
     secondary_ids: { secondary_id: string; type: string | null }[];
     status_history: { previous_status: string | null; new_status: string | null; detected_at: string }[];
+}
+
+/** A stored machine translation of a study's text; fields is null when it is already in that language. */
+export interface TrialTranslation {
+    locale: string;
+    source_language: string | null;
+    same_language: boolean;
+    fields: {
+        brief_title?: string;
+        official_title?: string;
+        brief_summary?: string;
+        eligibility_criteria?: string;
+        conditions?: string[];
+    } | null;
+    translator: string;
+    translated_at: string | null;
 }
 
 /** Search filters with the API's snake_case keys. */

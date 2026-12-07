@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n';
 /** Traditional Chinese (Taiwan) text of the web app. Keys mirror en.ts. */
 const messages: Messages = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: '搜尋公開的臨床試驗登錄資料庫，當您追蹤的研究新登錄、有所變更或開始招募時，透過電子郵件通知您。',
         disclaimer: '資料來自公開登錄資料庫，依發布時的原樣顯示，並非醫療建議，也不代表參與資格的判定。請諮詢醫療專業人員及研究團隊。',
     },
@@ -18,7 +18,7 @@ const messages: Messages = {
         current: '主題:{theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: '登入',
         register: '建立帳戶',
         forgotPassword: '重設密碼',
@@ -207,6 +207,12 @@ const messages: Messages = {
         updated: '更新日期',
     },
     study: {
+        translate: '翻譯為{language}',
+        translating: '正在翻譯…',
+        machineTranslated: '登記文本的機器翻譯，可能有誤；請以原文為準。',
+        showOriginal: '查看原文',
+        showTranslation: '查看譯文',
+        translateFailed: '無法翻譯此研究，請稍後再試。',
         back: '返回搜尋',
         loading: '正在載入研究…',
         notFound: '資料庫中沒有研究 {nctId}，可能尚未匯入。',
@@ -662,7 +668,7 @@ const messages: Messages = {
             sourcesText: '所有資料皆來自公開的臨床試驗登錄資料庫，並遵守各登錄資料庫的條款及其要求的出處標示。',
             sourcesLink: '查看所有資料來源',
             disclaimerTitle: '僅供參考，並非建議',
-            disclaimer: 'Clinical Trial Watcher 依公布內容呈現登錄資料，不推薦任何治療或研究，也不決定誰可以參與。請諮詢醫療專業人員及研究團隊。',
+            disclaimer: 'Clinical Trial Finder 依公布內容呈現登錄資料，不推薦任何治療或研究，也不決定誰可以參與。請諮詢醫療專業人員及研究團隊。',
             ctaTitle: '立即開始追蹤研究',
             ctaText: '一分鐘即可建立免費帳戶。只有在需要 AI 摘要或團隊工作區時才需升級。',
             previewTitle: '您將獲得什麼',
@@ -718,7 +724,6 @@ const messages: Messages = {
             licence: '授權條款',
             terms: '登錄資料庫條款',
             attribution: '出處標示',
-            nonCommercial: '免費顯示；不用於付費功能。',
             notAdvice: '紀錄依登錄資料庫公布的內容呈現，並非醫療建議。',
         },
         legal: {

@@ -27,6 +27,8 @@ final class ClinicalTrialResource extends ClinicalTrialSummaryResource
         return [
             ...parent::toArray($request),
             'official_title' => $this->official_title,
+            // Whether readers can ask for a machine translation of this study's text.
+            'translatable' => (bool) config('translation.enabled'),
             'org_study_id' => $this->org_study_id,
             'brief_summary' => $this->brief_summary,
             'detailed_description' => $this->detailed_description,

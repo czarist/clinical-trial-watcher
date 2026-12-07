@@ -34,4 +34,8 @@ return [
         'owner_cannot_leave' => '團隊擁有者無法離開團隊，請改為刪除團隊。',
         'invitation_not_found' => '找不到邀請。',
     ],
+    'translation' => [
+        'off' => '此伺服器未提供翻譯。',
+        'failed' => '翻譯服務未回應，請稍後再試。',
+    ],
 ];

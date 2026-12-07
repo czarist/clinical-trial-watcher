@@ -34,4 +34,8 @@ return [
         'owner_cannot_leave' => 'El propietario del equipo no puede salir del equipo. En su lugar, elimine el equipo.',
         'invitation_not_found' => 'No se encontró la invitación.',
     ],
+    'translation' => [
+        'off' => 'La traducción no está disponible en este servidor.',
+        'failed' => 'El servicio de traducción no respondió. Inténtalo de nuevo en un momento.',
+    ],
 ];

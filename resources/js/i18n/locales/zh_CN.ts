@@ -3,7 +3,7 @@ import type { Messages } from '@/i18n';
 /** Simplified Chinese text of the web app. Keys mirror en.ts. */
 const messages: Messages = {
     app: {
-        name: 'Clinical Trial Watcher',
+        name: 'Clinical Trial Finder',
         pitch: '搜索公开的临床试验注册库，当您关注的研究开放、变更或开始招募时，通过电子邮件通知您。',
         disclaimer: '数据来自公开注册库，按发布时的原样显示。这不是医疗建议，也不是对入选资格的判定——请咨询医疗专业人员和研究团队。',
     },
@@ -18,7 +18,7 @@ const messages: Messages = {
         current: '主题:{theme}',
     },
     titles: {
-        suffix: '{title} — Clinical Trial Watcher',
+        suffix: '{title} — Clinical Trial Finder',
         login: '登录',
         register: '创建账户',
         forgotPassword: '重置密码',
@@ -207,6 +207,12 @@ const messages: Messages = {
         updated: '更新于',
     },
     study: {
+        translate: '翻译为{language}',
+        translating: '正在翻译…',
+        machineTranslated: '登记文本的机器翻译，可能有误；请以原文为准。',
+        showOriginal: '查看原文',
+        showTranslation: '查看译文',
+        translateFailed: '无法翻译此研究，请稍后重试。',
         back: '返回搜索',
         loading: '正在加载研究…',
         notFound: '数据库中没有研究 {nctId}。它可能尚未导入。',
@@ -662,7 +668,7 @@ const messages: Messages = {
             sourcesText: '所有数据均来自公开的临床试验注册库，遵守各注册库的条款，并按其要求注明出处。',
             sourcesLink: '查看全部数据来源',
             disclaimerTitle: '仅供参考，不构成建议',
-            disclaimer: 'Clinical Trial Watcher 按原样展示注册库数据。本网站不推荐任何治疗或研究，也不判定谁可以参加。请咨询医疗专业人员和研究团队。',
+            disclaimer: 'Clinical Trial Finder 按原样展示注册库数据。本网站不推荐任何治疗或研究，也不判定谁可以参加。请咨询医疗专业人员和研究团队。',
             ctaTitle: '立即开始关注研究',
             ctaText: '一分钟即可免费创建账户。仅在需要 AI 摘要或团队工作区时才需升级。',
             previewTitle: '您将获得什么',
@@ -718,7 +724,6 @@ const messages: Messages = {
             licence: '许可',
             terms: '注册库条款',
             attribution: '署名',
-            nonCommercial: '免费展示；不用于付费功能。',
             notAdvice: '记录按注册库发布的原样展示，不构成医疗建议。',
         },
         legal: {

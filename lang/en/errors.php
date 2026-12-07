@@ -34,4 +34,8 @@ return [
         'owner_cannot_leave' => 'The team owner cannot leave the team. Delete the team instead.',
         'invitation_not_found' => 'Invitation not found.',
     ],
+    'translation' => [
+        'off' => 'Translation is not available on this server.',
+        'failed' => 'The translation service did not answer. Try again in a moment.',
+    ],
 ];

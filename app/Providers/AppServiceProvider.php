@@ -36,6 +36,9 @@ use App\Services\Registries\LayoutDriftDetector;
 use App\Services\Registries\Parsing\PdfTextExtractor;
 use App\Services\Registries\Parsing\PopplerPdfTextExtractor;
 use App\Services\Registries\SourceRegistry;
+use App\Services\Translation\LibreTranslateTranslator;
+use App\Services\Translation\Translator;
+use App\Services\Translation\TrialTranslations;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -129,6 +132,18 @@ final class AppServiceProvider extends ServiceProvider
             (string) config('billing.subscription_type'),
         ));
 
+        $this->app->bind(Translator::class, fn (Application $app): Translator => new LibreTranslateTranslator(
+            $app->make(HttpFactory::class),
+            (string) config('translation.url'),
+            config('translation.api_key'),
+            (int) config('translation.timeout'),
+        ));
+        $this->app->bind(TrialTranslations::class, fn (Application $app): TrialTranslations => new TrialTranslations(
+            $app->make(Translator::class),
+            (bool) config('translation.enabled'),
+            (int) config('translation.max_chars'),
+        ));
+
         $this->app->bind(AiProvider::class, fn (Application $app): AiProvider => new OpenAiCompatibleProvider(
             $app->make(HttpFactory::class),
             (bool) config('ai.enabled'),
@@ -186,6 +201,9 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request): Limit => Limit::perMinute(6)->by((string) $request->ip()));
 
         // AI digests on request: an edition already generated costs nothing, but each new one calls the provider.
+        // Study translations: a stored one costs nothing; each new one occupies the translator.
+        RateLimiter::for('translations', fn (Request $request): Limit => Limit::perHour((int) config('translation.per_user_per_hour'))->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('digest-requests', fn (Request $request): Limit => Limit::perHour(20)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 
