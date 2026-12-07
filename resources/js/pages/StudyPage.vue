@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import RegistryBadge from '@/components/RegistryBadge.vue';
 import StatusTrack from '@/components/StatusTrack.vue';
 import { api, ApiError } from '@/api/client';
 import type { TrialDetail } from '@/api/types';
 import { formatDate, formatNumber, locale, t } from '@/i18n';
-import { phaseLabel, statusLabel, studyTypeLabel } from '@/registry';
+import { phaseLabel, statusLabel, studyPath, studyTypeLabel } from '@/registry';
 
-const props = defineProps<{ nctId: string }>();
+/** A ClinicalTrials.gov study by its NCT number, or any study by its registry and identifier there. */
+const props = defineProps<{ nctId?: string; source?: string; sourceId?: string }>();
 
 const trial = ref<TrialDetail | null>(null);
 const error = ref<string | null>(null);
@@ -18,12 +20,12 @@ const outcomesByType = computed(() => ({
 }));
 
 watch(
-    () => props.nctId,
-    async (nctId) => {
+    () => (props.nctId ? { path: props.nctId, id: props.nctId } : { path: `${props.source}/${encodeURIComponent(props.sourceId ?? '')}`, id: props.sourceId ?? '' }),
+    async ({ path, id: nctId }) => {
         trial.value = null;
         error.value = null;
         try {
-            trial.value = (await api.get<{ data: TrialDetail }>(`/trials/${nctId}`)).data;
+            trial.value = (await api.get<{ data: TrialDetail }>(`/trials/${path}`)).data;
             setTitle();
         } catch (exception) {
             error.value = exception instanceof ApiError && exception.status === 404
@@ -48,7 +50,10 @@ watch(locale, setTitle);
         <p v-else-if="!trial" class="muted" role="status"><i class="fas fa-circle-notch fa-spin mr-2 text-mint-text" aria-hidden="true" />{{ t('study.loading') }}</p>
         <article v-else class="study">
             <header class="max-w-[860px]">
-                <p class="nct">{{ trial.nct_id }}<span v-if="trial.acronym" class="muted"> ({{ trial.acronym }})</span></p>
+                <p class="nct flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>{{ trial.nct_id ?? trial.source_id }}<span v-if="trial.acronym" class="muted"> ({{ trial.acronym }})</span></span>
+                    <RegistryBadge :source="trial.source" :name="trial.registry" class="rounded-full border border-line px-2.5 py-0.5 font-sans text-xs text-muted" />
+                </p>
                 <h1 data-aos="fade-up">{{ trial.brief_title }}</h1>
                 <p v-if="trial.official_title && trial.official_title !== trial.brief_title" class="muted">{{ trial.official_title }}</p>
                 <StatusTrack class="my-6 max-w-[520px]" :status="trial.overall_status" />
@@ -117,14 +122,13 @@ watch(locale, setTitle);
                             <li v-for="item in trial.also_registered_as" :key="`${item.source}:${item.source_id}`">
                                 <a v-if="item.registry_url" :href="item.registry_url" target="_blank" rel="noopener">{{ item.source_id }}</a>
                                 <span v-else>{{ item.source_id }}</span>
-                                <span class="muted"> ({{ item.registry }})</span>
+                                <RegistryBadge :source="item.source" :name="item.registry" class="ml-1.5 align-middle text-sm text-muted" />
                             </li>
                         </ul>
                     </template>
                     <p v-if="trial.duplicate_of" class="muted">
                         {{ t('study.shownAs') }}
-                        <RouterLink v-if="trial.duplicate_of.nct_id" :to="`/studies/${trial.duplicate_of.nct_id}`">{{ trial.duplicate_of.source_id }}</RouterLink>
-                        <span v-else>{{ trial.duplicate_of.source_id }}</span>
+                        <RouterLink :to="studyPath(trial.duplicate_of)">{{ trial.duplicate_of.source_id }}</RouterLink>
                     </p>
                 </aside>
             </div>

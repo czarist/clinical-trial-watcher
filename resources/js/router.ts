@@ -32,6 +32,7 @@ const routes: RouteRecordRaw[] = [
     { path: '/reset-password', component: () => import('@/pages/ResetPasswordPage.vue'), meta: { guest: true, title: 'titles.resetPassword' } },
     { path: '/search', component: () => import('@/pages/SearchPage.vue'), meta: { auth: true, permission: 'view_clinical_trials', title: 'titles.search' } },
     { path: '/studies/:nctId', component: () => import('@/pages/StudyPage.vue'), meta: { auth: true, permission: 'view_clinical_trials' }, props: true },
+    { path: '/studies/:source/:sourceId', component: () => import('@/pages/StudyPage.vue'), meta: { auth: true, permission: 'view_clinical_trials' }, props: true },
     { path: '/alerts', component: () => import('@/pages/AlertsPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.alerts' } },
     { path: '/alerts/new', component: () => import('@/pages/AlertEditorPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.newAlert' } },
     { path: '/alerts/:id', component: () => import('@/pages/AlertEditorPage.vue'), meta: { auth: true, permission: 'create_alerts', title: 'titles.alert' }, props: true },

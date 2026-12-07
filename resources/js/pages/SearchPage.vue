@@ -2,13 +2,14 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PaginationNav from '@/components/PaginationNav.vue';
+import RegistryBadge from '@/components/RegistryBadge.vue';
 import StatusTrack from '@/components/StatusTrack.vue';
 import TrialFilters from '@/components/TrialFilters.vue';
 import { api, ApiError } from '@/api/client';
 import type { Paginated, SearchCriteria, TrialSummary } from '@/api/types';
 import { criteriaFromQuery, criteriaToQuery } from '@/criteria';
 import { formatDate, t } from '@/i18n';
-import { phaseLabel } from '@/registry';
+import { phaseLabel, studyPath } from '@/registry';
 import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
@@ -147,11 +148,11 @@ function followThisSearch(): void {
                                 <i class="fas fa-flask-vial text-xs text-mint-text" aria-hidden="true" />
                                 <span class="nct text-text">{{ trial.nct_id ?? trial.source_id }}</span>
                                 <span v-if="trial.acronym" class="text-muted">{{ trial.acronym }}</span>
-                                <span class="rounded-full border border-line px-2 text-xs text-muted">{{ trial.registry }}</span>
+                                <RegistryBadge :source="trial.source" :name="trial.registry" class="rounded-full border border-line px-2 py-0.5 text-xs text-muted" />
                             </p>
                             <h2 class="mt-2 mb-2 text-lg leading-snug font-semibold text-pretty">
                                 <!-- The link covers the whole card. -->
-                                <RouterLink :to="`/studies/${trial.nct_id}`" class="text-text no-underline after:absolute after:inset-0 after:rounded-panel group-hover:underline">{{ trial.brief_title }}</RouterLink>
+                                <RouterLink :to="studyPath(trial)" class="text-text no-underline after:absolute after:inset-0 after:rounded-panel group-hover:underline">{{ trial.brief_title }}</RouterLink>
                             </h2>
                             <p v-if="trial.conditions?.length" class="mb-3 text-[0.95rem] text-muted">
                                 {{ trial.conditions.slice(0, 4).join(', ') }}<template v-if="trial.conditions.length > 4"> {{ t('search.moreConditions', { count: trial.conditions.length - 4 }) }}</template>

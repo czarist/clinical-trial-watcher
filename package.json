@@ -26,6 +26,7 @@
         "@vue/devtools-api": "^8.2.1",
         "@vue/test-utils": "^2.6.0",
         "aos": "^2.3.4",
+        "flag-icons": "^7.6.0",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.2.1",
         "pinia": "^4.1.0",

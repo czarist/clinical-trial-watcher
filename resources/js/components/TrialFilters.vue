@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
-import type { SearchCriteria } from '@/api/types';
+import { onMounted, reactive, ref, watch } from 'vue';
+import type { PublicRegistry, SearchCriteria } from '@/api/types';
 import { compactCriteria } from '@/criteria';
 import { t } from '@/i18n';
-import { MAIN_STATUSES, PHASES, phaseLabel, statusLabel, STUDY_TYPES, studyTypeLabel } from '@/registry';
+import { loadRegistries } from '@/registries';
+import { MAIN_STATUSES, PHASES, phaseLabel, registryPlace, statusLabel, STUDY_TYPES, studyTypeLabel } from '@/registry';
 
 const model = defineModel<SearchCriteria>({ required: true });
 defineProps<{ submitLabel?: string; showText?: boolean }>();
@@ -12,7 +13,17 @@ const emit = defineEmits<{ submit: [] }>();
 const form = reactive<SearchCriteria>({ ...model.value });
 watch(model, (value) => Object.assign(form, { ...value }), { deep: true });
 
-function toggle(key: 'status' | 'phase' | 'study_type', value: string): void {
+// The registries studies come from, offered as a filter; without the list the group is hidden.
+const registries = ref<PublicRegistry[]>([]);
+onMounted(async () => {
+    try {
+        registries.value = await loadRegistries();
+    } catch {
+        registries.value = [];
+    }
+});
+
+function toggle(key: 'status' | 'phase' | 'study_type' | 'source', value: string): void {
     const current = new Set(form[key] ?? []);
     if (current.has(value)) current.delete(value);
     else current.add(value);
@@ -98,6 +109,18 @@ function clear(): void {
                 <label v-for="type in STUDY_TYPES" :key="type" :class="chip">
                     <input type="checkbox" class="visually-hidden" :checked="form.study_type?.includes(type)" @change="toggle('study_type', type)" />
                     {{ studyTypeLabel(type) }}
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset v-if="registries.length" :class="group">
+            <legend :class="legend"><i class="fas fa-database mr-1.5 text-mint-text" aria-hidden="true" />{{ t('filters.source') }}</legend>
+            <div class="flex flex-wrap gap-2">
+                <label v-for="registry in registries" :key="registry.key" :class="chip" :title="registryPlace(registry.key).label">
+                    <input type="checkbox" class="visually-hidden" :checked="form.source?.includes(registry.key)" @change="toggle('source', registry.key)" />
+                    <img v-if="registryPlace(registry.key).flag" :src="registryPlace(registry.key).flag!" alt="" width="16" height="12" class="mr-1.5 h-3 w-4 rounded-[2px] object-cover" />
+                    <i v-else class="fas fa-earth-americas mr-1.5 text-xs text-muted" aria-hidden="true" />
+                    {{ registry.name }}
                 </label>
             </div>
         </fieldset>

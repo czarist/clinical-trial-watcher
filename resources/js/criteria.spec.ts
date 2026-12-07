@@ -11,7 +11,7 @@ describe('search criteria', () => {
     });
 
     it('round-trips through the URL', () => {
-        const criteria = { condition: 'asthma', status: ['RECRUITING', 'NOT_YET_RECRUITING'], latitude: -23.55, longitude: -46.63, radius_km: 50 };
+        const criteria = { condition: 'asthma', status: ['RECRUITING', 'NOT_YET_RECRUITING'], source: ['umin', 'drks'], latitude: -23.55, longitude: -46.63, radius_km: 50 };
 
         expect(criteriaFromQuery(criteriaToQuery(criteria))).toEqual(criteria);
     });

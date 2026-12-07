@@ -1,7 +1,7 @@
 import type { LocationQuery } from 'vue-router';
 import type { SearchCriteria } from '@/api/types';
 
-const LIST_KEYS = ['status', 'phase', 'study_type'] as const;
+const LIST_KEYS = ['status', 'phase', 'study_type', 'source'] as const;
 const NUMBER_KEYS = ['latitude', 'longitude', 'radius_km'] as const;
 const TEXT_KEYS = [
     'q',

@@ -129,6 +129,8 @@ export interface SearchCriteria {
     status?: string[];
     phase?: string[];
     study_type?: string[];
+    /** Registry keys; a study matches when any of its registrations comes from one. */
+    source?: string[];
     start_date_from?: string;
     start_date_to?: string;
     last_update_from?: string;

@@ -7,7 +7,7 @@ import { api, ApiError } from '@/api/client';
 import type { Alert, AlertFrequency, AlertMatch, DigestFrequency, DigestLanguage, Paginated, SearchCriteria } from '@/api/types';
 import { criteriaFromQuery } from '@/criteria';
 import { formatDate, formatPrice, LOCALES, t } from '@/i18n';
-import { statusLabel } from '@/registry';
+import { statusLabel, studyPath } from '@/registry';
 import { useAuthStore } from '@/stores/auth';
 
 const props = defineProps<{ id?: string }>();
@@ -177,7 +177,7 @@ async function remove(): Promise<void> {
             <ul v-else class="m-0 list-none border-t-2 border-ink p-0">
                 <li data-aos="fade-up" v-for="match in matches.data" :key="match.id" class="border-b border-line py-3">
                     <p class="m-0 text-sm muted">{{ t('alertEditor.matchedOn', { reason: t(`alertEditor.reason.${match.reason}`), date: formatDate(match.matched_at) }) }}<template v-if="match.reason === 'status_change'">: {{ t('alertEditor.statusChange', { before: statusLabel(match.previous_status), after: statusLabel(match.new_status) }) }}</template></p>
-                    <RouterLink v-if="match.trial" :to="`/studies/${match.trial.nct_id}`">{{ match.trial.nct_id }}: {{ match.trial.brief_title }}</RouterLink>
+                    <RouterLink v-if="match.trial" :to="studyPath(match.trial)">{{ match.trial.nct_id ?? match.trial.source_id }}: {{ match.trial.brief_title }}</RouterLink>
                     <StatusTrack v-if="match.trial" compact :status="match.trial.overall_status" />
                 </li>
             </ul>
