@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: '기록은 레지스트리가 게시한 그대로 표시됩니다. 의학적 조언이 아닙니다.',
         },
         legal: {
-            draft: '초안: 이 문서는 아직 변호사의 검토를 받지 않았으며 변경될 수 있습니다.',
             version: '버전 {version}',
             contents: '목차',
             notConfigured: '[설정되지 않음]',

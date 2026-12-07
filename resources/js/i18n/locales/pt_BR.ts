@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: 'Os dados dos estudos são exibidos como os registros os publicam. Não são aconselhamento médico.',
         },
         legal: {
-            draft: 'Rascunho: este documento ainda não foi revisado por um advogado e pode mudar.',
             version: 'Versão {version}',
             contents: 'Sumário',
             notConfigured: '[não configurado]',

@@ -38,7 +38,6 @@ function fill(text: string): string {
         <article v-else class="mx-auto max-w-[80ch]">
             <h1 data-aos="fade-up">{{ current.title }}</h1>
             <p class="text-sm text-muted">{{ t('site.legal.version', { version: formatDate(info.version) }) }}</p>
-            <p v-if="!info.reviewed" class="notice warning">{{ t('site.legal.draft') }}</p>
             <p class="text-lg">{{ fill(current.summary) }}</p>
             <p v-if="locale !== 'en'" class="text-sm text-muted">{{ t('site.legal.translationNote') }}</p>
 

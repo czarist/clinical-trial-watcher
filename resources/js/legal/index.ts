@@ -30,7 +30,6 @@ export type LegalDocumentName = keyof LegalDocuments;
 /** Public facts from GET /api/legal the documents are filled with. */
 export interface LegalInfo {
     version: string;
-    reviewed: boolean;
     minimum_age: number;
     app_name: string;
     operator: Record<string, string | null>;

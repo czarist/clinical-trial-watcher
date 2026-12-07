@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: '紀錄依登錄資料庫公布的內容呈現，並非醫療建議。',
         },
         legal: {
-            draft: '草稿：本文件尚未經律師審閱，內容可能變更。',
             version: '版本 {version}',
             contents: '目錄',
             notConfigured: '[未設定]',

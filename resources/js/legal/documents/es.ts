@@ -123,7 +123,8 @@ const es: LegalDocuments = {
                     'Estos términos se rigen por la ley de {governingLaw}. Si usted es consumidor, conserva además la protección de las leyes imperativas del país en el que reside y puede presentar una reclamación ante sus tribunales. En particular:',
                     {
                         list: [
-                            'Unión Europea y Espacio Económico Europeo: no se ven afectados los derechos que le reconoce el Derecho de consumo de la UE, incluidas la Directiva sobre los derechos de los consumidores y la Directiva sobre contenidos y servicios digitales. También puede recurrir a los organismos de resolución de litigios de su país.',
+                            'América Latina hispanohablante: se aplica la ley de protección del consumidor de su país y puede acudir a su autoridad de consumo, por ejemplo: en México, la Ley Federal de Protección al Consumidor y la Procuraduría Federal del Consumidor (PROFECO); en Argentina, la Ley 24.240 de Defensa del Consumidor y la Ventanilla Única Federal de Defensa del Consumidor; en Colombia, el Estatuto del Consumidor (Ley 1480 de 2011) y la Superintendencia de Industria y Comercio; en Chile, la Ley 19.496 y el SERNAC; y en Perú, el Código de Protección y Defensa del Consumidor (Ley 29571) y el INDECOPI.',
+                            'Unión Europea y Espacio Económico Europeo: no se ven afectados los derechos que le reconoce el Derecho de consumo de la UE, incluidas la Directiva sobre los derechos de los consumidores y la Directiva sobre contenidos y servicios digitales. En España se aplica el texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios (Real Decreto Legislativo 1/2007), que le reconoce el derecho de desistimiento en los casos y plazos que establece, y puede acudir a las Juntas Arbitrales de Consumo. También puede recurrir a los organismos de resolución de litigios de su país.',
                             'Reino Unido: no se ven afectados los derechos que le reconoce la Consumer Rights Act 2015.',
                             'Brasil: se aplica el Código de Defensa del Consumidor (Ley 8.078/1990), incluido el derecho a desistir en un plazo de siete días desde una compra en línea.',
                             'Estados Unidos: nada de lo dispuesto en estos términos supone la renuncia a los derechos que le otorgan las leyes de protección del consumidor de su estado.',
@@ -132,7 +133,6 @@ const es: LegalDocuments = {
                             'Corea del Sur: se aplican la Ley de Protección del Consumidor en el Comercio Electrónico y la Ley de Regulación de Términos y Condiciones.',
                             'China continental: se aplican la Ley de Protección de los Derechos e Intereses de los Consumidores y la Ley de Comercio Electrónico.',
                             'Taiwán: se aplica la Ley de Protección del Consumidor.',
-                            'América Latina hispanohablante: se aplica la ley de protección del consumidor de su país, como la Ley Federal de Protección al Consumidor de México o la Ley 24.240 de Defensa del Consumidor de Argentina.',
                         ],
                     },
                 ],
@@ -263,7 +263,7 @@ const es: LegalDocuments = {
                 heading: 'Unión Europea y Espacio Económico Europeo (RGPD)',
                 body: [
                     'Las bases jurídicas indicadas son las del artículo 6, apartado 1, del Reglamento General de Protección de Datos: letra b) contrato, letra c) obligación legal, letra f) intereses legítimos y letra a) consentimiento. Cuando nos basamos en intereses legítimos, puede oponerse en cualquier momento. Nuestro representante en la Unión conforme al artículo 27 es {euRepresentative}.',
-                    'Tiene derecho de acceso, rectificación, supresión, limitación del tratamiento, portabilidad y oposición (artículos 15 a 21) y puede presentar una reclamación ante la autoridad de control del Estado miembro en el que resida o trabaje. El almacenamiento opcional en el navegador solo se utiliza con su consentimiento, como exige la normativa sobre privacidad electrónica (ePrivacy).',
+                    'Tiene derecho de acceso, rectificación, supresión, limitación del tratamiento, portabilidad y oposición (artículos 15 a 21) y puede presentar una reclamación ante la autoridad de control del Estado miembro en el que resida o trabaje; en España, la Agencia Española de Protección de Datos (AEPD). El almacenamiento opcional en el navegador solo se utiliza con su consentimiento, como exige la normativa sobre privacidad electrónica (ePrivacy).',
                 ],
             },
             {

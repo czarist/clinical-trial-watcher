@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: '記録はレジストリが公開したとおりに表示しています。医学的助言ではありません。',
         },
         legal: {
-            draft: '草案：この文書はまだ弁護士の確認を受けておらず、変更される可能性があります。',
             version: 'バージョン {version}',
             contents: '目次',
             notConfigured: '［未設定］',

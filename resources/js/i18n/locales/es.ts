@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: 'Los registros se muestran tal como los publican los registros de origen. No constituyen consejo médico.',
         },
         legal: {
-            draft: 'Borrador: este documento aún no ha sido revisado por un abogado y puede cambiar.',
             version: 'Versión {version}',
             contents: 'Contenido',
             notConfigured: '[sin configurar]',

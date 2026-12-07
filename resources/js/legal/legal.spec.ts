@@ -13,7 +13,6 @@ const texts = (block: LegalBlock): string[] => (typeof block === 'string' ? [blo
 
 const facts: LegalInfo = {
     version: '2026-12-02',
-    reviewed: false,
     minimum_age: 18,
     app_name: 'Clinical Trial Finder',
     operator: { name: 'Example Ltd', privacy_email: null },

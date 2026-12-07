@@ -123,9 +123,9 @@ const ptBR: LegalDocuments = {
                     'Estes termos são regidos pela lei de {governingLaw}. Se você for consumidor, continua protegido pelas normas cogentes do país onde reside e pode propor ação perante os tribunais desse país. Em particular:',
                     {
                         list: [
+                            'Brasil: aplica-se o Código de Defesa do Consumidor (Lei nº 8.078/1990). Você pode desistir de uma compra on-line em até sete dias, com devolução dos valores pagos (art. 49), e propor ação no foro do seu domicílio (art. 101, I); cláusulas que atenuem indevidamente nossa responsabilidade são nulas (art. 51). Você também pode reclamar no Procon do seu estado ou na plataforma consumidor.gov.br.',
                             'União Europeia e Espaço Econômico Europeu: seus direitos previstos no direito do consumidor da UE, incluindo a Diretiva relativa aos Direitos dos Consumidores e a Diretiva sobre Conteúdos Digitais, não são afetados. Você também pode recorrer aos órgãos de resolução de litígios do seu país.',
                             'Reino Unido: seus direitos legais previstos no Consumer Rights Act 2015 não são afetados.',
-                            'Brasil: aplica-se o Código de Defesa do Consumidor (Lei nº 8.078/1990), incluindo o direito de arrependimento no prazo de sete dias a contar de uma compra on-line.',
                             'Estados Unidos: nada nestes termos implica renúncia a direitos que você tenha segundo as leis de proteção do consumidor do seu estado.',
                             'Canadá: as leis de proteção do consumidor da sua província, incluindo as de Quebec, continuam a ser aplicáveis.',
                             'Japão: aplicam-se, quando pertinentes, a Lei de Contratos de Consumo e a Lei sobre Transações Comerciais Específicas; as cláusulas que excluam nossa responsabilidade em desacordo com elas são inválidas nessa medida.',

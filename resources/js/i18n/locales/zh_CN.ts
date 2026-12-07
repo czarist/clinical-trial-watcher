@@ -728,7 +728,6 @@ const messages: Messages = {
             notAdvice: '记录按注册库发布的原样展示，不构成医疗建议。',
         },
         legal: {
-            draft: '草案：本文件尚未经律师审核，可能会有变更。',
             version: '版本 {version}',
             contents: '目录',
             notConfigured: '[未配置]',

@@ -730,7 +730,6 @@ const en = {
             notAdvice: 'Records are shown as the registries publish them. They are not medical advice.',
         },
         legal: {
-            draft: 'Draft: this document has not yet been reviewed by a lawyer and may change.',
             version: 'Version {version}',
             contents: 'Contents',
             notConfigured: '[not configured]',

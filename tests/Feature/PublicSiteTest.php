@@ -34,7 +34,6 @@ final class PublicSiteTest extends TestCase
     {
         config([
             'legal.version' => '2030-01-01',
-            'legal.reviewed' => false,
             'legal.operator.name' => ' Example Operator Ltd ',
             'legal.operator.privacy_email' => '',
         ]);
@@ -42,7 +41,7 @@ final class PublicSiteTest extends TestCase
         $this->getJson('/api/legal')
             ->assertOk()
             ->assertJsonPath('data.version', '2030-01-01')
-            ->assertJsonPath('data.reviewed', false)
+            ->assertJsonMissingPath('data.reviewed')
             ->assertJsonPath('data.minimum_age', 18)
             ->assertJsonPath('data.operator.name', 'Example Operator Ltd')
             ->assertJsonPath('data.operator.privacy_email', null);

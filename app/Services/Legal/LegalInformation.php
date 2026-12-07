@@ -8,7 +8,7 @@ use Illuminate\Contracts\Config\Repository as Config;
 
 /**
  * The public facts the terms of use, privacy policy and cookie policy are built from: who
- * runs the service, the version of the documents and whether a lawyer reviewed them.
+ * runs the service and the version of the documents.
  */
 final readonly class LegalInformation
 {
@@ -21,7 +21,7 @@ final readonly class LegalInformation
     }
 
     /**
-     * @return array{version: string, reviewed: bool, minimum_age: int, app_name: string, operator: array<string, ?string>}
+     * @return array{version: string, minimum_age: int, app_name: string, operator: array<string, ?string>}
      */
     public function toArray(): array
     {
@@ -34,7 +34,6 @@ final readonly class LegalInformation
 
         return [
             'version' => $this->version(),
-            'reviewed' => (bool) $this->config->get('legal.reviewed', false),
             'minimum_age' => (int) $this->config->get('legal.minimum_age', 18),
             'app_name' => (string) $this->config->get('app.name'),
             'operator' => $operator,
