@@ -23,7 +23,11 @@ final class ImportClinicalTrialsJob implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 6 * 60 * 60;
 
-    public function __construct(public readonly ImportOptions $options = new ImportOptions) {}
+    public function __construct(public readonly ImportOptions $options = new ImportOptions)
+    {
+        // Imports outlast the default connection's retry_after; see the "imports" connection.
+        $this->onConnection('imports');
+    }
 
     public function uniqueId(): string
     {

@@ -30,6 +30,22 @@ services:
             - mysql
             - redis
 
+    # Registry imports, one at a time, on their own connection (see config/queue.php): a job
+    # may run for hours, so it must not wait behind or block emails and digests.
+    importer:
+        image: clinical-trial-watcher-app
+        container_name: clinical_saas_importer
+        working_dir: /var/www/html
+        command: sh -c "until [ -f vendor/autoload.php ]; do sleep 5; done; php -d memory_limit=1024M artisan queue:work imports --queue=imports --tries=1 --timeout=21600 --memory=1024"
+        restart: unless-stopped
+        volumes:
+            - .:/var/www/html
+            - vendor:/var/www/html/vendor
+        depends_on:
+            - app
+            - mysql
+            - redis
+
     scheduler:
         image: clinical-trial-watcher-app
         container_name: clinical_saas_scheduler
@@ -48,6 +64,9 @@ services:
         image: mysql:8.4
         container_name: clinical_saas_db
         restart: always
+        # The default 128 MB buffer pool is smaller than clinical_trials alone (each row keeps
+        # its raw registry record), so searches read from disk while imports write to it.
+        command: --innodb-buffer-pool-size=1G
         environment:
             MYSQL_ROOT_PASSWORD: root
             MYSQL_DATABASE: clinical_saas
@@ -100,6 +119,20 @@ services:
         depends_on:
             - app
 
+    # Self-hosted machine translation of study text (LibreTranslate, AGPL-3.0, its own service).
+    # Optional: start it with `docker-compose --profile translation up -d translator` and set
+    # TRANSLATION_ENABLED=true. The first start downloads the language models into the volume.
+    translator:
+        image: libretranslate/libretranslate:v1.10.0
+        container_name: clinical_saas_translator
+        profiles: ["translation"]
+        restart: unless-stopped
+        environment:
+            LT_LOAD_ONLY: en,pt,es,zh,zt,ja,ko
+            LT_UPDATE_MODELS: "true"
+        volumes:
+            - translator-models:/home/libretranslate/.local
+
     nginx:
         image: nginx:stable-alpine
         container_name: clinical_saas_nginx
@@ -115,3 +148,4 @@ volumes:
     db-data:
     redis-data:
     vendor:
+    translator-models:

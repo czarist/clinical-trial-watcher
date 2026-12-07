@@ -43,6 +43,19 @@ return [
             'after_commit' => false,
         ],
 
+        // Registry imports run for hours, so they have their own connection: a job is handed to
+        // another worker only after retry_after, which must stay longer than the job's timeout
+        // (6 hours). On the default 90 seconds an import was started again while still running
+        // and then failed as "attempted too many times". Synchronous when the app queue is.
+        'imports' => [
+            'driver' => env('QUEUE_CONNECTION', 'database') === 'sync' ? 'sync' : 'database',
+            'connection' => env('DB_QUEUE_CONNECTION', null),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'imports',
+            'retry_after' => (int) env('IMPORTS_QUEUE_RETRY_AFTER', 6 * 60 * 60 + 15 * 60),
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),
