@@ -111,7 +111,6 @@ final readonly class SourceHealthCheckRunner
     {
         if ($exception instanceof RegistryAccessRefused) {
             return match (true) {
-                str_contains($exception->getMessage(), 'could not be read') => 'connectivity',
                 str_contains($exception->getMessage(), 'HTTP') => 'authentication',
                 default => 'configuration',
             };

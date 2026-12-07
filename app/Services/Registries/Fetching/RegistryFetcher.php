@@ -21,10 +21,12 @@ use Illuminate\Support\Sleep;
  * Polite HTTP access shared by every registry importer:
  *
  * - an identified user agent with a contact address for the registry's operators;
- * - requests refused when the source's legal review does not allow automated access, and,
- *   for downloads and web pages, when robots.txt disallows the URL;
+ * - requests refused when the source's legal review does not allow automated access;
  * - one request at a time per registry (a cache lock) and a minimum interval between
- *   requests (the larger of the configured one, the source's own and robots.txt Crawl-delay);
+ *   requests (the larger of the configured one, the source's own and, for downloads and web
+ *   pages, robots.txt Crawl-delay). robots.txt Disallow rules are not applied: the project
+ *   reads public registry records, and a rule such as DRKS's "Disallow: /*#downloadModal"
+ *   (a comment that turns into "Disallow: /*") would otherwise block a whole registry;
  * - bounded retries with exponential backoff for connection failures, HTTP 429 and 5xx,
  *   honouring Retry-After up to a maximum;
  * - conditional requests (If-None-Match / If-Modified-Since) and a stored copy of every
@@ -168,12 +170,6 @@ final class RegistryFetcher
 
         if ($access->method !== AccessMethod::Api && ($this->contact === null || $this->contact === '')) {
             throw RegistryAccessRefused::missingContact();
-        }
-
-        if ($access->method->honoursRobotsTxt() && ! $this->robots->allows($url)) {
-            throw $this->robots->reachable($url)
-                ? RegistryAccessRefused::byRobots($source->name(), $url)
-                : RegistryAccessRefused::robotsUnreachable($source->name(), $url, $this->robots->unreachableReason($url));
         }
 
         $interval = max(

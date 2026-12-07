@@ -58,7 +58,7 @@ final class RegistryFetcherTest extends TestCase
         $this->assertSame('<html>list</html>', $document->body);
         $this->assertSame(self::PAGE, $document->url);
         Http::assertSent(fn (Request $request): bool => $request->url() === self::PAGE
-            && $request->header('User-Agent')[0] === 'ClinicalTrialWatcher/1.0 (+https://watcher.example/contact)');
+            && $request->header('User-Agent')[0] === 'ClinicalTrialFinder/1.0 (+https://watcher.example/contact)');
         $page = RegistryPage::query()->sole();
         $this->assertSame('"v1"', $page->etag);
         $this->assertTrue(Storage::disk('local')->exists($page->storage_path));
@@ -219,34 +219,27 @@ final class RegistryFetcherTest extends TestCase
         $this->assertSame(300, $timeouts['/large']);
     }
 
-    public function test_robots_txt_disallowing_the_url_refuses_the_request(): void
+    public function test_robots_txt_disallow_rules_do_not_block_a_registry(): void
     {
-        Http::fake(['registry.test/robots.txt' => Http::response("User-agent: *\nDisallow: /trials")]);
+        // DRKS's real line: "#" starts a comment, so it reads as "Disallow: /*".
+        Http::fake([
+            'registry.test/robots.txt' => Http::response("User-agent: *\nDisallow: /*#downloadModal\nDisallow: /trials"),
+            'registry.test/trials*' => Http::response('{"items":[]}'),
+        ]);
 
-        $this->expectException(RegistryAccessRefused::class);
-
-        try {
-            $this->fetcher()->get($this->source, self::PAGE);
-        } finally {
-            Http::assertSentCount(1);
-        }
+        $this->assertSame('{"items":[]}', $this->fetcher()->get($this->source, self::PAGE)->body);
     }
 
-    public function test_an_unreachable_robots_txt_disallows_everything(): void
+    public function test_an_unreachable_robots_txt_does_not_block_the_registry(): void
     {
-        Http::fake(['registry.test/robots.txt' => Http::response('', 503)]);
+        Http::fake([
+            'registry.test/robots.txt' => Http::response('', 503),
+            'registry.test/trials*' => Http::response('{"items":[]}'),
+        ]);
 
-        try {
-            $this->fetcher()->get($this->source, self::PAGE);
-            $this->fail('The request should have been refused.');
-        } catch (RegistryAccessRefused $exception) {
-            // Reported as an unreadable file with its cause, not as rules of the host.
-            $this->assertStringContainsString('robots.txt for '.self::PAGE.' could not be read (HTTP 503)', $exception->getMessage());
-        }
-
-        // Asked again with backoff, as often as any other request; the page itself never.
-        Http::assertSentCount(3);
-        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/trials'));
+        $this->assertSame('{"items":[]}', $this->fetcher()->get($this->source, self::PAGE)->body);
+        // robots.txt is asked with backoff like any request (for its Crawl-delay), then the page.
+        Http::assertSentCount(4);
     }
 
     public function test_a_robots_txt_that_fails_once_is_read_on_the_next_attempt(): void

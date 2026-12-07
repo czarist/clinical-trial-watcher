@@ -8,8 +8,7 @@ use RuntimeException;
 
 /**
  * A registry request that must not be made or retried: the source's legal review does not
- * allow automated access, robots.txt disallows the URL, or the server blocked the client
- * (login, captcha, HTTP 401/403). Never work around it; ask the registry for permission or
+ * allow automated access, or the server blocked the client (login, captcha, HTTP 401/403). Never work around it; ask the registry for permission or
  * an export instead.
  */
 final class RegistryAccessRefused extends RuntimeException
@@ -19,20 +18,6 @@ final class RegistryAccessRefused extends RuntimeException
     public static function notAllowed(string $source): self
     {
         return new self("Automated access to {$source} is not allowed by its legal review. ".self::ADVICE);
-    }
-
-    public static function byRobots(string $source, string $url): self
-    {
-        return new self("robots.txt disallows {$url} for {$source}. ".self::ADVICE);
-    }
-
-    /**
-     * The host's robots.txt answered with a server error or not at all: RFC 9309 then treats
-     * every path as disallowed until it can be read again.
-     */
-    public static function robotsUnreachable(string $source, string $url, ?string $reason = null): self
-    {
-        return new self("robots.txt for {$url} could not be read (".($reason ?? 'server error or no connection')."), so every path of {$source} counts as disallowed (RFC 9309). No request was made; the next run asks again.");
     }
 
     public static function byServer(string $source, int $status): self

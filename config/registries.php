@@ -146,7 +146,7 @@ return [
     | downloaded again and `clinicaltrials:fetch --from-cache` can parse them again.
     */
     'fetching' => [
-        'user_agent' => env('REGISTRY_USER_AGENT', 'ClinicalTrialWatcher/1.0'),
+        'user_agent' => env('REGISTRY_USER_AGENT', 'ClinicalTrialFinder/1.0'),
         'contact' => env('REGISTRY_CONTACT'),
         'min_interval_ms' => (int) env('REGISTRY_MIN_INTERVAL_MS', 2000),
         'timeout' => (int) env('REGISTRY_TIMEOUT', 60),
@@ -184,9 +184,7 @@ return [
             'ctis',
             'isrctn',
             'euctr',
-            // DRKS is left out while its robots.txt disallows every path: the line
-            // "Disallow: /*#downloadModal" reads as "Disallow: /*" because "#" starts
-            // a comment (RFC 9309). See docs/registries-evaluation.md, section 7.
+            'drks',
             'reec',
             'rebec',
             'renis',

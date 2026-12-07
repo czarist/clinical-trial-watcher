@@ -112,15 +112,11 @@ final class SourceHealthCheckRunnerTest extends TestCase
         $this->assertSame('authentication', $result->classification);
     }
 
-    public function test_it_separates_an_unreadable_robots_txt_from_disallowing_rules(): void
+    public function test_a_refusal_by_the_legal_review_is_a_configuration_failure(): void
     {
-        FakeRegistrySource::$exception = RegistryAccessRefused::robotsUnreachable('Test Registry', 'https://registry.test/trials');
-        $unreachable = $this->runner()->check(FakeRegistrySource::KEY);
-        FakeRegistrySource::$exception = RegistryAccessRefused::byRobots('Test Registry', 'https://registry.test/trials');
-        $disallowed = $this->runner()->check(FakeRegistrySource::KEY);
+        FakeRegistrySource::$exception = RegistryAccessRefused::notAllowed('Test Registry');
 
-        $this->assertSame('connectivity', $unreachable->classification);
-        $this->assertSame('configuration', $disallowed->classification);
+        $this->assertSame('configuration', $this->runner()->check(FakeRegistrySource::KEY)->classification);
     }
 
     public function test_it_checks_remaining_sources_after_a_configuration_failure(): void

@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class RobotsTxtTest extends TestCase
 {
-    private const string AGENT = 'ClinicalTrialWatcher/1.0 (+https://example.org/contact)';
+    private const string AGENT = 'ClinicalTrialFinder/1.0 (+https://example.org/contact)';
 
     private const string FILE = <<<'TXT'
         # Example
@@ -23,7 +23,7 @@ final class RobotsTxtTest extends TestCase
         User-agent: BadBot
         Disallow: /
 
-        User-agent: clinicaltrialwatcher
+        User-agent: clinicaltrialfinder
         User-agent: other
         Disallow: /private
         Allow: /private/public

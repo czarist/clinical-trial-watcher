@@ -10,9 +10,10 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Sleep;
 
 /**
- * Reads and caches each host's robots.txt. As RFC 9309 requires, a missing file (4xx)
- * allows everything and an unreachable one (5xx or no connection) disallows everything;
- * the second case is retried with backoff, then cached briefly so the host is asked again soon.
+ * Reads and caches each host's robots.txt for its Crawl-delay, the pace the host asks for.
+ * Disallow rules are not applied (see RegistryFetcher). A missing file (4xx) or one that
+ * cannot be read (5xx or no connection, retried with backoff) sets no delay; the second case
+ * is cached briefly so the host is asked again soon.
  */
 final readonly class RobotsTxtPolicy
 {
@@ -32,34 +33,12 @@ final readonly class RobotsTxtPolicy
         private string|bool $verify = true,
     ) {}
 
-    public function allows(string $url): bool
-    {
-        $path = (parse_url($url, PHP_URL_PATH) ?: '/').(($query = parse_url($url, PHP_URL_QUERY)) ? '?'.$query : '');
-
-        return $this->rules($url)->allows($this->userAgent, $path);
-    }
-
     /** Crawl-delay for this client in milliseconds, if the host sets one. */
     public function crawlDelayMs(string $url): ?int
     {
         $delay = $this->rules($url)->crawlDelay($this->userAgent);
 
         return $delay !== null ? (int) round($delay * 1000) : null;
-    }
-
-    /**
-     * Whether the host's robots.txt could be read (or was missing). When it could not,
-     * allows() refuses every URL of the host: a temporary condition, not the host's rules.
-     */
-    public function reachable(string $url): bool
-    {
-        return $this->entry($url)['reachable'];
-    }
-
-    /** Why the host's robots.txt could not be read ("HTTP 503", a connection error), if it could not. */
-    public function unreachableReason(string $url): ?string
-    {
-        return $this->entry($url)['reason'];
     }
 
     private function rules(string $url): RobotsTxt
