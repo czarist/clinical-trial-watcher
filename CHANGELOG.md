@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
 ### Added
 
 - `php artisan billing:create-test-prices` creates the Pro AI ($19) and Team AI ($99) monthly USD prices in a Stripe sandbox, once (each price has a lookup key), refuses a live key and prints the `STRIPE_PRICE_*` lines for `.env`.
@@ -175,7 +177,8 @@ First release.
 - Laravel Sanctum; the API uses JWT only.
 - The framework's example tests and welcome page.
 
-[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.2.0...v0.3.0
