@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The product is now called Clinical Trial Finder (site, emails, legal documents, `APP_NAME` default). Registry requests identify as `ClinicalTrialFinder/1.0`. The repository, Docker image, Composer package and Stripe price lookup keys keep their old names.
-- Commercial use is now permitted for every registry: records from ANZCTR, CRIS, EDA (Egypt), HRA, MOZ Ukraine, Orphanet, PPB Kenya, ReBEC, SÚKL and UMIN-CTR appear in AI digests too, and the data sources page no longer marks them "Shown free of charge; not used in paid features."
+- Commercial use is now permitted for every registry: records from ANZCTR, CRIS, EDA (Egypt), HRA, MOZ Ukraine, Orphanet, PPB Kenya, ReBEC, SÚKL and UMIN-CTR appear in AI digests too, and the data sources page no longer marks them "Shown free of charge; not used in paid features." The terms of use drop the sentence saying some registries are kept out of paid features (`legal.version` 2026-12-07).
 
 ### Fixed
 

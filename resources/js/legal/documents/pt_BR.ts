@@ -65,7 +65,7 @@ const ptBR: LegalDocuments = {
                 id: 'registry-data',
                 heading: 'Dados de registro e licenças',
                 body: [
-                    'Cada registro publica seus dados segundo seus próprios termos. A página de fontes de dados lista os registros, suas licenças e a atribuição que exigem. Alguns registros não permitem reutilização comercial; seus dados são exibidos gratuitamente, com atribuição, e nunca são usados em recursos pagos, como os digests com IA.',
+                    'Cada registro publica seus dados segundo seus próprios termos. A página de fontes de dados lista os registros, suas licenças e a atribuição que exigem.',
                     'Não reivindicamos a titularidade dos dados de registro. O uso que você fizer deles fora do serviço é regido pelos termos do respectivo registro.',
                 ],
             },

@@ -8,7 +8,7 @@ return [
     | Version of the terms of use, privacy policy and cookie policy. Change it whenever the
     | text of any of them changes: new accounts store the version they accepted.
     */
-    'version' => '2026-12-02',
+    'version' => '2026-12-07',
 
     /*
     | Whether a lawyer reviewed the documents for the operator below. Until then the web

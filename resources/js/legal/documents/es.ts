@@ -65,7 +65,7 @@ const es: LegalDocuments = {
                 id: 'registry-data',
                 heading: 'Datos de los registros y licencias',
                 body: [
-                    'Cada registro publica sus datos según sus propios términos. La página de fuentes de datos indica los registros, sus licencias y la atribución que exigen. Algunos registros no permiten la reutilización comercial; sus registros se muestran de forma gratuita con atribución y nunca se usan en funciones de pago, como los resúmenes con IA.',
+                    'Cada registro publica sus datos según sus propios términos. La página de fuentes de datos indica los registros, sus licencias y la atribución que exigen.',
                     'No reivindicamos la propiedad de los datos de los registros. El uso que haga de ellos fuera del servicio se rige por los términos del registro correspondiente.',
                 ],
             },

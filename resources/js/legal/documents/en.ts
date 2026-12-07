@@ -66,7 +66,7 @@ const en: LegalDocuments = {
                 id: 'registry-data',
                 heading: 'Registry data and licences',
                 body: [
-                    'Each registry publishes its data under its own terms. The data sources page lists the registries, their licences and the attribution they require. Some registries do not allow commercial reuse; their records are shown free of charge with attribution and are never used in paid features such as AI digests.',
+                    'Each registry publishes its data under its own terms. The data sources page lists the registries, their licences and the attribution they require.',
                     'We do not claim ownership of registry data. Your use of it outside the service is governed by the registry’s terms.',
                 ],
             },
