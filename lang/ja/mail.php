@@ -23,7 +23,7 @@ return [
 
     'team_invitation' => [
         'subject' => 'チーム :team への招待',
-        'intro' => ':inviter さんから Clinical Trial Watcher のチーム「:team」に招待されました。',
+        'intro' => ':inviter さんから Clinical Trial Finder のチーム「:team」に招待されました。',
         'body' => 'メンバーはチームの保存済み検索と AI ダイジェストのレポートを共有します。承諾するまでは何も変わりません。',
         'action' => '招待を確認',
     ],

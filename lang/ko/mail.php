@@ -23,7 +23,7 @@ return [
 
     'team_invitation' => [
         'subject' => ':team 팀 초대',
-        'intro' => ':inviter 님이 Clinical Trial Watcher의 ":team" 팀에 초대했습니다.',
+        'intro' => ':inviter 님이 Clinical Trial Finder의 ":team" 팀에 초대했습니다.',
         'body' => '구성원은 팀의 저장 검색과 AI 다이제스트 보고서를 공유합니다. 수락하기 전까지는 아무것도 변경되지 않습니다.',
         'action' => '초대 확인',
     ],

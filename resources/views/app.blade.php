@@ -27,6 +27,6 @@
             </div>
         </div>
     </div>
-    <noscript>Clinical Trial Watcher needs JavaScript enabled.</noscript>
+    <noscript>Clinical Trial Finder needs JavaScript enabled.</noscript>
 </body>
 </html>

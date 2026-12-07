@@ -23,7 +23,7 @@ return [
 
     'team_invitation' => [
         'subject' => 'Invitation to the team :team',
-        'intro' => ':inviter invited you to the team ":team" on Clinical Trial Watcher.',
+        'intro' => ':inviter invited you to the team ":team" on Clinical Trial Finder.',
         'body' => "Members share the team's saved searches and AI digest reports. Nothing changes until you accept.",
         'action' => 'Review the invitation',
     ],

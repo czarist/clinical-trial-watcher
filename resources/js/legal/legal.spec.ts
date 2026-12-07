@@ -15,7 +15,7 @@ const facts: LegalInfo = {
     version: '2026-12-02',
     reviewed: false,
     minimum_age: 18,
-    app_name: 'Clinical Trial Watcher',
+    app_name: 'Clinical Trial Finder',
     operator: { name: 'Example Ltd', privacy_email: null },
 };
 
@@ -60,7 +60,7 @@ describe('legal documents', () => {
 
     it('fill operator details and mark the ones not configured', () => {
         expect(fillLegalText('{app} is run by {operator} ({privacyEmail}), age {minimumAge}, {version} {unknown}', facts, '[missing]')).toBe(
-            'Clinical Trial Watcher is run by Example Ltd ([missing]), age 18, 2026-12-02 {unknown}',
+            'Clinical Trial Finder is run by Example Ltd ([missing]), age 18, 2026-12-02 {unknown}',
         );
     });
 });

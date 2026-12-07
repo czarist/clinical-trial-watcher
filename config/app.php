@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Clinical Trial Watcher'),
+    'name' => env('APP_NAME', 'Clinical Trial Finder'),
 
     /*
     |--------------------------------------------------------------------------

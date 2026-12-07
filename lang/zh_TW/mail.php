@@ -23,7 +23,7 @@ return [
 
     'team_invitation' => [
         'subject' => '邀請您加入團隊 :team',
-        'intro' => ':inviter 邀請您加入 Clinical Trial Watcher 上的團隊「:team」。',
+        'intro' => ':inviter 邀請您加入 Clinical Trial Finder 上的團隊「:team」。',
         'body' => '成員可共用團隊的已儲存搜尋及 AI 摘要報告。在您接受之前，不會有任何變更。',
         'action' => '查看邀請',
     ],

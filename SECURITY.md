@@ -1,6 +1,6 @@
 # Security Policy
 
-Thank you for helping keep Clinical Trial Watcher and its users safe.
+Thank you for helping keep Clinical Trial Finder and its users safe.
 
 ## Supported versions
 
