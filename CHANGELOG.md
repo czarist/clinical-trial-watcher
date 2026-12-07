@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A registry filter in the search and alert filters: chips with each registry's flag, kept in the URL (`source`). A study registered in several registries matches any of them.
 - The header shows only the logo, slightly larger, and it always leads to the home page.
 - Study translation on request: a study page offers "Translate to <language>" for the interface language and a switch back to the original. Title, summary, conditions and eligibility criteria are translated by a self-hosted LibreTranslate (new optional `translator` service, `translation` Compose profile, `TRANSLATION_*` settings), labelled as machine translation, stored per study and language, shared with every reader and made again when the registry text changes. Free for every account, limited per hour (`GET`/`POST /api/trials/{source}/{source_id}/translations/{locale}`).
-- A study page has a "Create an alert" button for the study's main condition, which opens a new alert with that condition filled in.
+- A study page has a "Create an alert" button for the study's main condition, which opens a new alert with that condition filled in. It is hidden when the record lists no condition.
 - The data sources page shows each registry's licence and attribution in the reader's language, as a public summary without the internal review notes.
 
 ### Changed

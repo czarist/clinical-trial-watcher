@@ -28,6 +28,8 @@ const text = computed(() => ({
     criteria: translated.value?.eligibility_criteria ?? trial.value?.eligibility.criteria ?? null,
     conditions: translated.value?.conditions ?? trial.value?.conditions ?? [],
 }));
+// The study's main condition, in the registry's words: an alert on it can be created from this page.
+const mainCondition = computed(() => trial.value?.conditions?.[0]);
 const languageName = computed(() => LOCALES.find((item) => item.code === locale.value)?.name ?? locale.value);
 
 const countries = computed(() => [...new Set((trial.value?.locations ?? []).map((l) => l.country).filter(Boolean))]);
@@ -109,8 +111,8 @@ watch(locale, () => {
                 <p v-if="text.officialTitle && trial.official_title !== trial.brief_title" class="muted">{{ text.officialTitle }}</p>
                 <div class="my-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                     <!-- A new alert for studies on this study's main condition (in the registry's words). -->
-                    <RouterLink v-if="auth.can('create_alerts') && trial.conditions.length > 0" class="button secondary" :to="{ path: '/alerts/new', query: { condition: trial.conditions[0] } }" data-test="create-alert">
-                        <i class="fas fa-bell mr-1.5" aria-hidden="true" />{{ t('study.createAlert', { condition: trial.conditions[0] }) }}
+                    <RouterLink v-if="auth.can('create_alerts') && mainCondition" class="button secondary" :to="{ path: '/alerts/new', query: { condition: mainCondition } }" data-test="create-alert">
+                        <i class="fas fa-bell mr-1.5" aria-hidden="true" />{{ t('study.createAlert', { condition: mainCondition }) }}
                     </RouterLink>
                     <div v-if="trial.translatable && !translation?.same_language" class="contents" data-test="translation">
                     <template v-if="translation">
