@@ -19,13 +19,28 @@ final readonly class TrialSearchService
      */
     public function search(TrialSearchCriteria $criteria, TrialSort $sort = TrialSort::LastUpdateDesc, int $perPage = 20): LengthAwarePaginator
     {
-        $query = $this->query->build($criteria)
-            ->with('conditions')
-            ->withCount('locations');
-
+        $query = $this->query->build($criteria);
         $sort->apply($query, $criteria);
 
-        return $query->paginate(min(max($perPage, 1), self::MAX_PER_PAGE))->withQueryString();
+        // Deferred join: the page is chosen by id alone, which the sort indexes answer without
+        // reading the rows, and only that page's studies are then loaded. Selecting every
+        // column up front made MySQL read each candidate row (each holds its raw registry
+        // record) before checking the filters: minutes for a filter matching few studies.
+        $page = $query->select('clinical_trials.id')
+            ->paginate(min(max($perPage, 1), self::MAX_PER_PAGE))
+            ->withQueryString();
+
+        $ids = $page->getCollection()->modelKeys();
+        $trials = ClinicalTrial::query()
+            ->whereKey($ids)
+            ->with('conditions')
+            ->withCount('locations')
+            ->get()
+            ->keyBy('id');
+
+        $page->setCollection(collect($ids)->map(fn (int $id): ?ClinicalTrial => $trials->get($id))->filter()->values());
+
+        return $page;
     }
 
     public function findByNctId(string $nctId): ?ClinicalTrial

@@ -313,6 +313,25 @@ CREATE TABLE `clinical_trial_secondary_ids` (
   CONSTRAINT `clinical_trial_secondary_ids_clinical_trial_id_foreign` FOREIGN KEY (`clinical_trial_id`) REFERENCES `clinical_trials` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `clinical_trial_translations`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `clinical_trial_translations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `clinical_trial_id` bigint unsigned NOT NULL,
+  `locale` varchar(8) NOT NULL,
+  `source_hash` char(40) NOT NULL,
+  `source_language` varchar(8) DEFAULT NULL,
+  `same_language` tinyint(1) NOT NULL DEFAULT '0',
+  `fields` json DEFAULT NULL,
+  `translator` varchar(32) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `clinical_trial_translations_clinical_trial_id_locale_unique` (`clinical_trial_id`,`locale`),
+  CONSTRAINT `clinical_trial_translations_clinical_trial_id_foreign` FOREIGN KEY (`clinical_trial_id`) REFERENCES `clinical_trials` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `clinical_trials`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -369,6 +388,9 @@ CREATE TABLE `clinical_trials` (
   KEY `clinical_trials_start_date_index` (`start_date`),
   KEY `clinical_trials_sponsor_name_index` (`sponsor_name`),
   KEY `clinical_trials_canonical_trial_id_foreign` (`canonical_trial_id`),
+  KEY `clinical_trials_canonical_last_update_post_date_index` (`canonical_trial_id`,`last_update_post_date`),
+  KEY `clinical_trials_canonical_start_date_index` (`canonical_trial_id`,`start_date`),
+  KEY `clinical_trials_canonical_study_first_post_date_index` (`canonical_trial_id`,`study_first_post_date`),
   FULLTEXT KEY `clinical_trials_fulltext` (`brief_title`,`official_title`,`brief_summary`),
   CONSTRAINT `clinical_trials_canonical_trial_id_foreign` FOREIGN KEY (`canonical_trial_id`) REFERENCES `clinical_trials` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -809,3 +831,5 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (33,'2026_11_26_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (34,'2026_11_26_000002_create_clinical_trial_identifiers_and_links_tables',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (35,'2026_11_27_000001_create_registry_fetching_tables',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (36,'2026_12_02_000001_add_terms_acceptance_to_users_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (37,'2026_12_07_000001_create_clinical_trial_translations_table',3);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (38,'2026_12_07_000002_add_canonical_sort_indexes_to_clinical_trials',4);
