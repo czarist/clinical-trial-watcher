@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: '사이트 정보',
+            tagline: '여러 등록 기관의 공개 임상시험 기록을 한곳에서 검색하고 추적하세요.',
+            account: '계정',
+            backToTop: '맨 위로',
             product: '제품',
             legal: '법적 고지',
             terms: '이용약관',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: '쿠키 정책',
             cookieSettings: '쿠키 설정',
             notAdvice: '레지스트리 데이터는 게시된 그대로 표시됩니다. 이는 의학적 조언이나 참여 자격에 대한 판단이 아닙니다.',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. 모든 권리 보유.',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: '암호화된 연결',
+                privacy: '개인정보 보호법',
+                privacyNote: '개인정보 보호',
+                payment: '안전한 결제',
+                paymentNote: 'Stripe에서 처리',
+            },
         },
         home: {
             eyebrow: '임상시험 모니터링',

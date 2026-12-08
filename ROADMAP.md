@@ -296,7 +296,7 @@ Objective: explain the product to visitors before they sign up, publish the term
 
 Layout and navigation
 
-- [X] Public layout for visitors: a header (home, pricing, data sources, sign in, create account, language) and a footer (terms, privacy, cookie preferences, the notice that registry data is not medical advice). Signed-in users keep the app header and reach the same pages from the footer.
+- [X] Public layout for visitors: a header (home, pricing, data sources, sign in, create account, language) and a four-column footer (brand and the notice that registry data is not medical advice, product, account, legal with trust badges; copyright, back to top and a link to trentin.software). Signed-in users keep the app header and reach the same pages from the footer.
 - [X] `/` shows the home page to everyone (signed-in users get a link to open the app); the login stays at `/login`.
 
 Pages

@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: 'サイト情報',
+            tagline: '複数の登録機関の公開臨床試験記録を一か所で検索・フォローできます。',
+            account: 'アカウント',
+            backToTop: 'ページの先頭へ',
             product: '製品',
             legal: '法的情報',
             terms: '利用規約',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: 'Cookie ポリシー',
             cookieSettings: 'Cookie の設定',
             notAdvice: 'レジストリのデータは公開されたとおりに表示しています。医学的助言や参加資格の判断ではありません。',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. All rights reserved.',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: '暗号化された通信',
+                privacy: '個人情報保護法',
+                privacyNote: 'プライバシーを保護',
+                payment: '安全なお支払い',
+                paymentNote: 'Stripe による決済処理',
+            },
         },
         home: {
             eyebrow: '臨床試験のモニタリング',

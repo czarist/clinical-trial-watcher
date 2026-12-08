@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: '網站資訊',
+            tagline: '在同一處搜尋並追蹤來自多個登錄庫的公開臨床試驗紀錄。',
+            account: '帳戶',
+            backToTop: '回到頂端',
             product: '產品',
             legal: '法律資訊',
             terms: '使用條款',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: 'Cookie 政策',
             cookieSettings: 'Cookie 偏好設定',
             notAdvice: '登錄資料依其公布內容呈現，並非醫療建議，也不代表參與資格的判定。',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. 保留所有權利。',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: '加密連線',
+                privacy: '個人資料保護法',
+                privacyNote: '隱私受到保護',
+                payment: '安全付款',
+                paymentNote: '由 Stripe 處理',
+            },
         },
         home: {
             eyebrow: '臨床試驗追蹤',

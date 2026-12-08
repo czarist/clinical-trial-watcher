@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: 'Información del sitio',
+            tagline: 'Busque y siga registros públicos de ensayos clínicos de muchos registros en un solo lugar.',
+            account: 'Cuenta',
+            backToTop: 'Volver arriba',
             product: 'Producto',
             legal: 'Legal',
             terms: 'Términos de uso',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: 'Política de cookies',
             cookieSettings: 'Preferencias de cookies',
             notAdvice: 'Los datos de los registros se muestran tal como se publicaron. No constituyen consejo médico ni una decisión sobre elegibilidad.',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. Todos los derechos reservados.',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: 'Conexión cifrada',
+                privacy: 'RGPD',
+                privacyNote: 'Privacidad protegida',
+                payment: 'Pago seguro',
+                paymentNote: 'Procesado por Stripe',
+            },
         },
         home: {
             eyebrow: 'Seguimiento de ensayos clínicos',

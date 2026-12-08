@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: 'Informações do site',
+            tagline: 'Pesquise e acompanhe registros públicos de estudos clínicos de vários registros em um só lugar.',
+            account: 'Conta',
+            backToTop: 'Voltar ao topo',
             product: 'Produto',
             legal: 'Jurídico',
             terms: 'Termos de uso',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: 'Política de cookies',
             cookieSettings: 'Preferências de cookies',
             notAdvice: 'Os dados de registro são exibidos como foram publicados. Não são aconselhamento médico nem uma decisão sobre elegibilidade.',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. Todos os direitos reservados.',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: 'Conexão criptografada',
+                privacy: 'LGPD',
+                privacyNote: 'Privacidade protegida',
+                payment: 'Pagamento seguro',
+                paymentNote: 'Processado pela Stripe',
+            },
         },
         home: {
             eyebrow: 'Monitoramento de ensaios clínicos',

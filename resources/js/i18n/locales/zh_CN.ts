@@ -615,6 +615,9 @@ const messages: Messages = {
         },
         footer: {
             label: '网站信息',
+            tagline: '在一个地方搜索并关注来自多个注册库的公开临床试验记录。',
+            account: '账户',
+            backToTop: '返回顶部',
             product: '产品',
             legal: '法律信息',
             terms: '使用条款',
@@ -622,7 +625,16 @@ const messages: Messages = {
             cookies: 'Cookie 政策',
             cookieSettings: 'Cookie 偏好设置',
             notAdvice: '注册库数据按原样展示，不构成医疗建议，也不是对入选资格的判定。',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. 保留所有权利。',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: '加密连接',
+                privacy: '个人信息保护法',
+                privacyNote: '隐私受到保护',
+                payment: '安全支付',
+                paymentNote: '由 Stripe 处理',
+            },
         },
         home: {
             eyebrow: '临床试验监测',

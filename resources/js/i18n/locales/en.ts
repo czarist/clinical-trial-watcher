@@ -617,6 +617,9 @@ const en = {
         },
         footer: {
             label: 'Site information',
+            tagline: 'Search and follow public clinical trial records from many registries in one place.',
+            account: 'Account',
+            backToTop: 'Back to top',
             product: 'Product',
             legal: 'Legal',
             terms: 'Terms of use',
@@ -624,7 +627,16 @@ const en = {
             cookies: 'Cookie policy',
             cookieSettings: 'Cookie preferences',
             notAdvice: 'Registry data is shown as published. It is not medical advice or a decision about eligibility.',
-            copyright: '© {year} {name}',
+            copyright: '© {year} {name}. All rights reserved.',
+            credit: 'Trentin Software',
+            badges: {
+                secure: 'SSL / HTTPS',
+                secureNote: 'Encrypted connection',
+                privacy: 'GDPR',
+                privacyNote: 'Privacy protected',
+                payment: 'Secure payment',
+                paymentNote: 'Processed by Stripe',
+            },
         },
         home: {
             eyebrow: 'Clinical trial monitoring',
