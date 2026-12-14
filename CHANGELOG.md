@@ -53,6 +53,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The home and sources pages share one request for the registry list.
 - The UMIN dump is now downloaded as sent, about 45 MB instead of about 185 MB inflated by the HTTP client, so an import fits in the default 128 MB of memory. A copy stored uncompressed earlier is still read.
 
+### Security
+
+- Updated `laravel/framework` to 13.46.0, `guzzlehttp/guzzle` to 8.7.0 and `predis/predis` to 3.8.1. These versions fix the advisories published from 2026-12-09 to 2026-12-14 that `composer audit` reported in the Packages and Security workflows: operator injection in `whereRelation()`/`wherePivot()`, `X-Forwarded-Prefix` handling with trusted proxies, an open redirect in `enforceSameOrigin()`, memory exhaustion in validation messages, Guzzle header parsing, and Predis RESP3 parsing. Symfony components moved to 8.2.1 along with them.
+- The CodeQL workflow uses `github/codeql-action` v4, because v3 is deprecated in December 2026.
+
 ### Documentation
 
 - Registry evaluation and roadmap, after the operator reported on 2026-12-07 that HRA, ANZCTR, SÚKL, Orphanet and UMIN-CTR gave written permission:
