@@ -51,6 +51,9 @@ final readonly class DrksSource implements RegistrySource
             automatedAccessAllowed: true,
             minIntervalMs: 10_000,
             commercialUse: true,
+            // The full JSON export is about 30 MB: GitHub runners received 27 to 30 MB in the
+            // default 60 seconds on every scheduled health run from 2026-12-09 to 2026-12-14.
+            timeoutSeconds: 300,
         );
     }
 

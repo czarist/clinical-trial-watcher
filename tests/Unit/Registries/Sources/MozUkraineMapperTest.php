@@ -135,6 +135,16 @@ final class MozUkraineMapperTest extends TestCase
             '«Багатоцентрове, рандомізоване, відкрите дослідження 3 фази для оцінки препарату REGN7508 (ROXI-APEX)»,',
             'код дослідження R7508-DVT-24116, Поправка 2, від 28 січня 2026 року',
         ]]]));
+        // Order 1993 of 09.12.2026 writes "редакція" (edition) instead of "версія".
+        $study = $mapper->map(['fields' => ['title' => [
+            '«Рандомізоване подвійно сліпе плацебо-контрольоване дослідження ІІ фази з оцінки',
+            'ефективності та безпечності терапії препаратом SL-325 в учасників із середньотяжкою або',
+            'тяжкою хворобою Крона в активній формі (RECEPTIVE-CD1)», код дослідження',
+            'SL-325-201, редакція 1.0 від 24 вересня 2026 р.',
+        ]]]);
+        $this->assertSame('SL-325-201', $study->sourceId);
+        $this->assertSame('PHASE2', $study->attributes['phase']);
+        $this->assertStringEndsWith('в активній формі (RECEPTIVE-CD1)', (string) $study->attributes['brief_title']);
     }
 
     public function test_missing_optional_fields_are_null(): void

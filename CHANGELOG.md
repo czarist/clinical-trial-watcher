@@ -32,6 +32,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- DRKS allows 300 seconds per request (`SourceAccess::$timeoutSeconds`), like TFDA. Its full JSON export is about 30 MB, and GitHub runners stopped after 60 s on every scheduled health run from 2026-12-09 to 2026-12-14.
+- MOZ Ukraine reads the protocol code when an annex writes "редакція" (edition) instead of "версія" (order 1993 of 09.12.2026). Until this fix, the health check failed from 2026-12-10.
 - Searching by registry no longer times out (HTTP 504): the page of results is chosen by id from new `(canonical_trial_id, sort column)` indexes and only its 20 studies are then loaded, instead of MySQL reading every candidate row with its raw registry record. Local MySQL gets a 1 GB buffer pool.
 - Concurrent imports no longer lose studies to deadlocks: a study's transaction is tried up to six times, after a random, growing pause (it was tried three times at once, and a busy ClinicalTrials.gov run failed 498 of 1,243 studies).
 - DRKS imports again: robots.txt Disallow rules are no longer applied to registry downloads and pages (they are public pages), and a robots.txt that cannot be read no longer stops a run. Crawl-delay is still honoured. DRKS is back in the scheduled health check.
