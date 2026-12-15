@@ -168,6 +168,44 @@ final class SourceHealthCheckRunnerTest extends TestCase
         $this->assertSame('configuration', $result->classification);
     }
 
+    public function test_a_failure_of_a_source_with_a_known_issue_is_degraded_and_does_not_fail_the_run(): void
+    {
+        config(['registries.health.degraded' => [FakeRegistrySource::KEY => 'Upstream cuts downloads short.']]);
+        FakeRegistrySource::$exception = RegistryRequestFailed::fromStatus(503);
+
+        $result = $this->runner()->check(FakeRegistrySource::KEY);
+
+        $this->assertFalse($result->healthy);
+        $this->assertFalse($result->failsRun());
+        $this->assertSame('degraded', $result->toArray()['outcome']);
+        $this->assertSame('Upstream cuts downloads short.', $result->toArray()['known_issue']);
+        $this->assertSame('connectivity', $result->classification);
+    }
+
+    public function test_a_source_with_a_known_issue_that_recovers_is_reported_healthy(): void
+    {
+        config(['registries.health.degraded' => [FakeRegistrySource::KEY => 'Upstream cuts downloads short.']]);
+        FakeRegistrySource::$payloads = [['id' => 'ISRCTN12345678', 'title' => 'Recovered', 'status' => 'Recruiting']];
+
+        $result = $this->runner()->check(FakeRegistrySource::KEY);
+
+        $this->assertTrue($result->healthy);
+        $this->assertSame('healthy', $result->toArray()['outcome']);
+        $this->assertSame('Upstream cuts downloads short.', $result->toArray()['known_issue']);
+    }
+
+    public function test_a_failure_without_a_known_issue_fails_the_run(): void
+    {
+        config(['registries.health.degraded' => ['another_registry' => 'Not this one.']]);
+        FakeRegistrySource::$exception = RegistryRequestFailed::fromStatus(503);
+
+        $result = $this->runner()->check(FakeRegistrySource::KEY);
+
+        $this->assertTrue($result->failsRun());
+        $this->assertSame('unhealthy', $result->toArray()['outcome']);
+        $this->assertNull($result->toArray()['known_issue']);
+    }
+
     private function runner(): SourceHealthCheckRunner
     {
         $registry = new SourceRegistry($this->app, [

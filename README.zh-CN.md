@@ -371,7 +371,7 @@ npm run test:performance
 
 通过环境变量配置 QA 时，请用 `php artisan serve --no-reload` 启动服务器，以便 HTTP 进程保留这些设置。
 
-健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。该作业将 `CACHE_STORE` 设为 `array`，因为其中没有 Redis 服务，而 `.env.example` 把缓存指向主机名 `redis`。该作业为 PDF 注册库安装 `poppler-utils`。在 DRKS 的 robots.txt 禁止所有路径期间，它不在检查范围内。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；main 上的 CI（运行 46685531942）测得 94.19%、81.20% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
+健康检查通过已配置的生产适配器进行一次最小读取，验证响应结构，不会写入研究数据。[registry-health.yml](.github/workflows/registry-health.yml) 每天 UTC 00:00 和 12:00 运行，也支持手动触发。该作业将 `CACHE_STORE` 设为 `array`，因为其中没有 Redis 服务，而 `.env.example` 把缓存指向主机名 `redis`。该作业为 PDF 注册库安装 `poppler-utils`。上游存在已知故障的来源会连同原因列在 `registries.health.degraded`（`config/registries.php`；TFDA 自 2026-12-14 起）中：它仍会被检查，失败时以 `"outcome":"degraded"` 报告，原因写在 `known_issue` 中，且不会导致整次运行失败。CI 上传 `storage/app/coverage.xml`，并运行 PHP 行、方法和类覆盖率 80% 的质量门；main 上的 CI（运行 46685531942）测得 94.19%、81.20% 和 90.74%，因此三个后端质量门均已通过。Web 函数覆盖率另行报告在 `coverage/web/index.html`。
 
 Playwright 和 k6 只能连接可丢弃的 QA 环境。E2E 和性能 workflow 会在隔离的 MySQL 服务中填充合成数据；不要在生产环境运行 `QualityGateSeeder`。运行 `npm run test:performance` 前请安装 k6。GitHub Actions 已配置为在每周一 UTC 05:00（或手动触发）把性能摘要保存为 `performance-baseline` 构建产物。该 workflow 尚未被 Actions 运行过。
 

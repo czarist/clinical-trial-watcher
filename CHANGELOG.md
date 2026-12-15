@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
 ### Added
 
 - `RegistryFetcher::get(..., decodeContent: false)` keeps a body as sent when a server labels a compressed file with `Content-Encoding`, and checks it against its declared length.
@@ -32,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The registry health check no longer fails every run because of a registry-side fault already recorded: a source listed in `registries.health.degraded` with its reason is still checked, its failure is reported as `"outcome":"degraded"` with the reason in `known_issue`, and only other unhealthy sources fail the run. TFDA is listed: since 2026-12-14 its server closes the open data 205 export before the ZIP is complete. The new TFDA trial information site (`e-sub.fda.gov.tw`) was reviewed as a replacement and is blocked: its data-use statement forbids republishing the records (see `docs/registries-evaluation.md`).
 - DRKS allows 300 seconds per request (`SourceAccess::$timeoutSeconds`), like TFDA. Its full JSON export is about 30 MB, and GitHub runners stopped after 60 s on every scheduled health run from 2026-12-09 to 2026-12-14.
 - MOZ Ukraine reads the protocol code when an annex writes "редакція" (edition) instead of "версія" (order 1993 of 09.12.2026). Until this fix, the health check failed from 2026-12-10.
 - Searching by registry no longer times out (HTTP 504): the page of results is chosen by id from new `(canonical_trial_id, sort column)` indexes and only its 20 studies are then loaded, instead of MySQL reading every candidate row with its raw registry record. Local MySQL gets a 1 GB buffer pool.
@@ -237,7 +240,8 @@ First release.
 - Laravel Sanctum; the API uses JWT only.
 - The framework's example tests and welcome page.
 
-[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/czarist/clinical-trial-watcher/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/czarist/clinical-trial-watcher/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/czarist/clinical-trial-watcher/compare/v0.3.0...v0.4.0

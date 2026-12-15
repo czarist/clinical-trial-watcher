@@ -47,6 +47,13 @@ final readonly class SourceHealthCheckRunner
 
     public function check(string $key): SourceHealthCheckResult
     {
+        $knownIssue = config("registries.health.degraded.{$key}");
+
+        return $this->probe($key)->withKnownIssue(is_string($knownIssue) && $knownIssue !== '' ? $knownIssue : null);
+    }
+
+    private function probe(string $key): SourceHealthCheckResult
+    {
         $started = hrtime(true);
 
         if (! $this->sources->has($key)) {

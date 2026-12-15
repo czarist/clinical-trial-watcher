@@ -26,7 +26,9 @@ final class CheckRegistryHealth extends Command
         foreach ($results as $result) {
             $this->line(json_encode($result->toArray(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
-            if (! $result->healthy) {
+            // A source listed in registries.health.degraded is still checked and reported, but its
+            // known failure does not fail the run.
+            if ($result->failsRun()) {
                 $failed = true;
             }
         }

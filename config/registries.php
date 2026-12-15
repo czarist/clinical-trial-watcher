@@ -194,6 +194,15 @@ return [
             'eda_egypt',
             'moz_ukraine',
         ],
+
+        /*
+        | Sources with a known upstream fault, keyed by source with the reason. They
+        | are still checked and reported ("degraded" when they fail), but their
+        | failure does not fail the run. Remove an entry once the source recovers.
+        */
+        'degraded' => [
+            'tfda' => 'Since 2026-12-14 the TFDA server closes the open data 205 export partway through (after 60-85 s, 18-27 MB), before the ZIP is complete, and cannot resume it. See docs/registries-evaluation.md.',
+        ],
     ],
 
 ];

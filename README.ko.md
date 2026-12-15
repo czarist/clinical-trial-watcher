@@ -371,7 +371,7 @@ npm run test:performance
 
 환경 변수로 QA를 설정할 때는 `php artisan serve --no-reload`로 시작하여 HTTP 프로세스가 해당 설정을 유지하도록 하세요.
 
-상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. 이 잡은 Redis 서비스가 없고 `.env.example`이 캐시 호스트를 `redis`로 가리키므로 `CACHE_STORE=array`를 설정합니다. 이 잡은 PDF 레지스트리를 위해 `poppler-utils`를 설치합니다. DRKS는 robots.txt가 모든 경로를 금지하는 동안 점검에서 제외됩니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. main의 CI(실행 46685531942) 결과는 각각 94.19%, 81.20%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
+상태 점검은 설정된 프로덕션 adapter를 통해 최소한으로 읽고 응답 구조를 검증하며 연구 데이터를 쓰지 않습니다. [registry-health.yml](.github/workflows/registry-health.yml)은 매일 UTC 00:00 및 12:00에 실행되고 수동 실행도 지원합니다. 이 잡은 Redis 서비스가 없고 `.env.example`이 캐시 호스트를 `redis`로 가리키므로 `CACHE_STORE=array`를 설정합니다. 이 잡은 PDF 레지스트리를 위해 `poppler-utils`를 설치합니다. 레지스트리 측에 알려진 장애가 있는 소스는 사유와 함께 `registries.health.degraded`(`config/registries.php`, TFDA는 2026-12-14부터)에 기록됩니다. 해당 소스도 계속 점검되며 실패는 `"outcome":"degraded"`와 `known_issue`의 사유로 보고되지만 전체 실행을 실패시키지 않습니다. CI는 `storage/app/coverage.xml`을 업로드하고 PHP 라인, 메서드, 클래스 커버리지에 80% 품질 게이트를 적용합니다. main의 CI(실행 46685531942) 결과는 각각 94.19%, 81.20%, 90.74%이므로 세 백엔드 게이트를 모두 통과했습니다. 웹 함수 커버리지는 `coverage/web/index.html`에 별도로 보고합니다.
 
 Playwright와 k6는 폐기 가능한 QA 환경에서만 실행해야 합니다. E2E 및 성능 workflow는 격리된 MySQL 서비스에 합성 데이터를 넣습니다. 운영 환경에서는 `QualityGateSeeder`를 실행하지 마세요. `npm run test:performance` 전에 k6를 설치하세요. GitHub Actions는 주간 성능 요약을 `performance-baseline` artifact로 저장하도록 구성되어 있습니다(매주 월요일 UTC 05:00 또는 수동 실행). 이 workflow는 아직 Actions에서 실행되지 않았습니다.
 
