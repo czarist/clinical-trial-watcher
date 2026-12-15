@@ -202,6 +202,7 @@ return [
         */
         'degraded' => [
             'tfda' => 'Since 2026-12-14 the TFDA server closes the open data 205 export partway through (after 60-85 s, 18-27 MB), before the ZIP is complete, and cannot resume it. See docs/registries-evaluation.md.',
+            'health_canada' => 'Since 2026-12-04 the API intermittently sends no byte within 60 s on all three attempts (4 of the 8 scheduled runs from 2026-12-12 to 2026-12-15, and once from Brazil on 2026-12-15), while it answers in 3-5 s when it responds; a longer timeout would not help. See docs/registries-evaluation.md.',
         ],
     ],
 
